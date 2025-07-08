@@ -21,6 +21,8 @@
 ### 現状のフロー
 - [敷地内マンホール売ってるサイト](https://www.gaikou.yamato8.biz/manh1/?yclid=YSS.1001169419.EAIaIQobChMI4NOEmP-IjgMVmugWBR3o8wETEAAYASAAEgKM0vD_BwE&sa_p=YSA&sa_cc=1001169419&sa_t=1750732049332&sa_ra=87)
 - [マンホールの作り方](https://www.nagashima-imono.co.jp/wp/wp-content/uploads/2019/12/HowToMakeManholeCovers.pdf)
+- [御当地マンホールミニ](https://ageless-goods.com/SHOP/19172/106539/list.html)
+- [埼玉県ご当地マンホールimgデータ](https://www.pref.saitama.lg.jp/c1501/manhole/designmanhole.html)
 
 ### 構築後のフロー
 - 自分の好きなマンホールを家に置くことができる
