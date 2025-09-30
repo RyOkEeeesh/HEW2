@@ -31,3 +31,21 @@ body {
   mask-repeat: no-repeat;
   mask-position: center;
 }
+.nv {
+  height: calc(100% - var(--spacing) * 20);
+}
+@keyframes navgationEffect {
+  0% {
+    transform: translate(-1, 0)
+  }
+  50% {
+    transform: translate(1, 0)
+  }
+  100% {
+    transform: translate(-1, 0)
+  }
+}
+.clicked {
+  animation: navgationEffect 0.3s ease-out;
+  animation-fill-mode: forwards;
+}
