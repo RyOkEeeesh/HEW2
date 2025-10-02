@@ -34,18 +34,9 @@ body {
 .nv {
   height: calc(100% - var(--spacing) * 20);
 }
-@keyframes navgationEffect {
-  0% {
-    transform: translate(-1, 0)
-  }
-  50% {
-    transform: translate(1, 0)
-  }
-  100% {
-    transform: translate(-1, 0)
-  }
+#nav-toggle:checked~.toggle-button .open-icon {
+  display: none;
 }
-.clicked {
-  animation: navgationEffect 0.3s ease-out;
-  animation-fill-mode: forwards;
+#nav-toggle:checked~.toggle-button .close-icon {
+  display: block;
 }

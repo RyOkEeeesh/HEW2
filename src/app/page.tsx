@@ -1,11 +1,10 @@
-import Hed from "./@hedder/page";
-import Navgation from "./@nav/page";
+import MainNavgation from "./@MainNavgation/page";
 
 export default function Home() {
   return (
-    <div className="size-full">
-      <Hed login={false} />
-      <Navgation />
-    </div>
+    <MainNavgation>
+      <div className="size-full bg-gray-300"></div>
+    </MainNavgation>
+
   );
 }
