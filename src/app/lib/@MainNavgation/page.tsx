@@ -1,5 +1,5 @@
-import Hed from "../@hedder/page";
-import Navgation from "../@nav/page";
+import Hed from "./@hedder/page";
+import Navgation from "./@nav/page";
 
 
 export default function MainNavgation({ children }: { children: React.ReactNode }) {

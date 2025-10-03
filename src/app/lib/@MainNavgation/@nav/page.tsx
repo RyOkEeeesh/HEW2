@@ -8,8 +8,8 @@ export default function Navgation({ children }: { children: React.ReactNode }) {
         className="
           h-full w-40
           sticky top-0
-          -ml-40
-          peer-checked:ml-0
+          peer-checked:-ml-40
+          ml-0
           transition-all duration-500 ease-in-out 
         "
       >
@@ -31,11 +31,12 @@ export default function Navgation({ children }: { children: React.ReactNode }) {
           toggle-button cursor-pointer z-30
           fixed
           transition-transform duration-500 ease-in-out
-          peer-checked:translate-x-40
+          translate-x-25
+          peer-checked:translate-x-0
         "
       >
-        <ArrowRightFromLine strokeWidth="1.25px" className="open-icon w-8 h-8 peer-checked:hidden" />
-        <ArrowLeftFromLine strokeWidth="1.25px" className="close-icon w-8 h-8 hidden peer-checked:block" />
+        <ArrowLeftFromLine strokeWidth="1.25px" className="open-icon w-8 h-8 peer-checked:hidden " />
+        <ArrowRightFromLine strokeWidth="1.25px" className="close-icon w-8 h-8 hidden peer-checked:block" />
       </label>
       {children}
     </div>
