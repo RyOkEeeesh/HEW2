@@ -20,7 +20,7 @@ export default function Home() {
   return (
     <MainNavgation>
       <div className="size-full ">
-        <Slider className="w-full h-96 bg-amber-500" viewItems={[createSlider({ url: "/ad1.png" }), createSlider({ url: "/ad1.png" })]}></Slider>
+        <Slider className="w-full h-96 bg-amber-500" time={2} viewItems={[createSlider({ url: "/ad1.png" }), createSlider({ url: "/ad2.png" })]}></Slider>
       </div>
     </MainNavgation>
 
