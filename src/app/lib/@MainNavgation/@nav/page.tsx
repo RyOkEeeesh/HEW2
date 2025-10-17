@@ -2,7 +2,7 @@ import { ArrowLeftFromLine, ArrowRightFromLine } from "lucide-react";
 
 export default function Navgation({ children }: { children: React.ReactNode }) {
   return (
-    <div className="nv flex">
+    <div className="nv flex w-full">
       <input type="checkbox" id="nav-toggle" className="hidden peer" />
       <nav
         className="

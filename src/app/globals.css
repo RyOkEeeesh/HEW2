@@ -18,6 +18,9 @@
     --foreground: #ededed;
   }
 }
+.grybg {
+  background-color: #D9D9D9;
+}
 
 body {
   background: var(--background);
