@@ -18,6 +18,9 @@
     --foreground: #ededed;
   }
 }
+.grybg {
+  background-color: #D9D9D9;
+}
 
 body {
   background: var(--background);
@@ -30,4 +33,13 @@ body {
   mask-image: url('/logo.svg');
   mask-repeat: no-repeat;
   mask-position: center;
+}
+.nv {
+  height: calc(100% - var(--spacing) * 20);
+}
+#nav-toggle:checked~.toggle-button .open-icon {
+  display: none;
+}
+#nav-toggle:checked~.toggle-button .close-icon {
+  display: block;
 }
