@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState, memo } from "react";
 import Image from "next/image";
 import { clearInterval } from "timers";
 export function Slider({ className = "", viewItems, time = 2 }: { className: string, viewItems: slider[], time: number }) {
-  // useMemo(() => { }, []);
   const [view, setView] = useState<number>(0);
   useEffect(() => {
     const intervalId = setInterval(() => {
@@ -15,7 +14,6 @@ export function Slider({ className = "", viewItems, time = 2 }: { className: str
     return () => clearInterval(intervalId);
   }, [time, viewItems.length]);
   return <div className={className}>
-
     <div className="size-full flex items-center justify-between relative p-5">
       <div className=" absolute bg-blue-300 size-full top-0 left-0 z-10">
         <Image src={viewItems[view].url} alt="" sizes="100vw" fill className="object-cover"></Image>

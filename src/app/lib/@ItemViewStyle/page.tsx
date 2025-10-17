@@ -2,7 +2,7 @@ import { itemview } from "@/app/types/item";
 import { ReactNode } from "react";
 
 export function ItemViewPoint({ items }: { items: itemview[] }): ReactNode {
-  if (items == null) return [];
+  if (items == null) return
 
   return (
     <div className="w-full h-fit grid grid-cols-[repeat(auto-fill,300px)] gap-10 justify-center">

@@ -8,7 +8,7 @@ import { ItemViewPoint } from "./lib/@ItemViewStyle/page";
 export default function Home() {
   // localhost/ ←の場所
 
-  const testData: itemview[] = [...Array(10)].map((_, i) => (
+  const testData: itemview[] = [...Array(100)].map((_, i) => (
     { title: `item${i}`, price: 500 + i, text: `item${i}の要素`, image: `${i}.png`, userid: `${i * 20}`, itemid: `is${i}` }
   ))
 
@@ -27,8 +27,8 @@ export default function Home() {
   }, []);
   return (
     <MainNavgation>
-      <div className="size-full ">
-        <Slider className="w-full h-96 bg-amber-500" time={2} viewItems={[createSlider({ url: "/ad1.png" }), createSlider({ url: "/ad2.png" })]}></Slider>
+      <div className="w-full h-fit">
+        <Slider className="w-full h-96 " time={2} viewItems={[createSlider({ url: "/ad1.png" }), createSlider({ url: "/ad2.png" })]}></Slider>
         <div className="pt-2">
           <ItemViewPoint items={testData} />
         </div>
