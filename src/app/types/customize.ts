@@ -7,7 +7,7 @@ type customize = {
 }
 
 type products = {
-    product: customize[]
+    product: Pick<customize, "image" | "product_name" | "price">
     similar: string[]
     hoge: string[]
     recommand: string[]
