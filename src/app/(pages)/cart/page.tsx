@@ -27,8 +27,14 @@ function ItemList({item} : {
   item: ItemInfo
 }) {
   return (
-    <div className='mx-auto p-4 m-4 h-30 w-100 rounded-lg flex items-center justify-center bg-amber-50'>
-      <img src={item.image} alt={`${item.title}の画像`} />
+    <div className='p-4 m-4 h-30 w-100 rounded-lg flex items-center justify-start bg-amber-50'>
+      <img src={item.image} alt={`${item.title}の画像`} className='h-25 w-25'/>
+      <div className='flex-col p-3'>
+        <p className='text-xs text-black '>出品者</p>
+        <p className='text-2xl text-blue-500 w-20'>商品名</p>
+        <p className='text-1xl font-medium text-amber-200'>料金</p>
+      </div>
+      <div className='ml-50 w-5 h-5 bg-amber-100'></div>
     </div>
   );
 }
@@ -36,7 +42,7 @@ function ItemList({item} : {
 
 export default function Home(){
     return <MainNavgation>
-        <div className='box-content h-auto w-130 border-2 bg-red-400 m-15' >
+        <div className='box-content h-auto w-130 rounded-lg border-2 bg-red-400 m-15' >
             <div className='flex-col mx-auto space-y-3'>
                 {
                   testData.items.map((item, i) => <ItemList key={i} item={item} />)
