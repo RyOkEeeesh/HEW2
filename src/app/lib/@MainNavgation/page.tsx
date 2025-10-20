@@ -30,7 +30,7 @@ export default function MainNavgation({ children }: { children: React.ReactNode 
       {children}
     </Navgation>
     {
-      loginBtn ? <SignIn />
+      loginBtn ? <SignIn isClose={setloginBtn} />
         : ''
     }
   </div>

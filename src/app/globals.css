@@ -26,6 +26,7 @@
     @apply justify-center items-center flex flex-col py-10 gap-10;
     input {
       @apply w-[90%] border-b-2 text-xl border-gray-400 outline-none pl-2 leading-none focus:border-[#FFAE46] duration-150 ease-in-out;
+      caret-color: var(--color-gray-700);
 
     }
   }
