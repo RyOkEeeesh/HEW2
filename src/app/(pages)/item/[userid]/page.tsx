@@ -11,6 +11,11 @@ export default async function ItemPage({ params }: Props) {
 
   const { userid, itemid } = await params;
 
+
+
+
+
+  }
   return (
     <MainNavgation>
       <h1>商品ページaaaa</h1>
