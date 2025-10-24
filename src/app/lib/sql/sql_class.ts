@@ -1,13 +1,6 @@
 "use server";
 import { relations } from "drizzle-orm";
-import {
-  date,
-  mysqlTable,
-  serial,
-  varchar,
-  text,
-  int,
-} from "drizzle-orm/mysql-core";
+import { date, mysqlTable, serial, varchar, int } from "drizzle-orm/mysql-core";
 
 //ユーザ
 export const users = mysqlTable("T_users", {
@@ -18,19 +11,18 @@ export const users = mysqlTable("T_users", {
   password: varchar("C_password", { length: 255 }).notNull(),
   birthday: date("C_birth_date"),
   phone: varchar("C_phone_number", { length: 20 }),
-  introduction: text("C_introduction"),
+  introduction: varchar("C_introduction"),
   prefecture: int("C_prefecture_id").references(() => prefectures.prefectureID),
 });
 
-export const ManyUsersRelations = relations(users, ({ many }) => ({
-  follows: many(follows),
-}));
-export const OneUsersRelations = relations(users, ({ one }) => ({
+export const usersRelations = relations(users, ({ many, one }) => ({
+  followers: many(follows),
+  following: one(follows),
+  favorite: many(favorite),
   prefectures: one(prefectures, {
     fields: [users.prefecture],
     references: [prefectures.prefectureID],
   }),
-  follows: one(follows),
   payment: one(payment),
 }));
 
@@ -40,13 +32,11 @@ export const follows = mysqlTable("T_follows", {
   user: int("C_follow_id").references(() => users.id),
 });
 
-export const oneFollowsRelations = relations(follows, ({ one }) => ({
+export const followsRelations = relations(follows, ({ one, many }) => ({
   user: one(users, {
     fields: [follows.user],
     references: [users.id],
   }),
-}));
-export const manyFollowsRelations = relations(follows, ({ many }) => ({
   followUserID: many(users),
 }));
 //支払い区分
@@ -117,6 +107,52 @@ export const categoriesRelations = relations(categories, ({ many }) => ({
   product: many(categories),
 }));
 //タグ
-
+export const tags = mysqlTable("T_tags", {
+  tagID: serial("C_tag_id").notNull().autoincrement().primaryKey(),
+  tag: varchar("C_tag").notNull().unique(),
+});
 //商品詳細
+export const productDetails = mysqlTable("T_product_details", {
+  /*
+  _product_detail_id INT AUTO_INCREMENT PRIMARY KEY,
+  C_product_id INT,
+  C_payment_type_id INT, //! ???????←これ価格じゃね
+  C_delivery_id INT, //! ???????←ここで管理する必要なくね
+  C_unit_price DECIMAL(10,2),
+  FOREIGN KEY (C_product_id) REFERENCES T_products(C_product_id),
+  FOREIGN KEY (C_delivery_id) REFERENCES T_deliveries(C_delivery_id)*/
+  productDetailID: serial("_product_detail_id")
+    .notNull()
+    .autoincrement()
+    .primaryKey(),
+  productID: int("C_product_id").references(() => products.productID),
+  value: int("value").notNull(),
+  object: int(""), //!後で
+});
+export const productDetailsRelations = relations(
+  productDetails,
+  ({ many }) => ({
+    favorite: many(favorite),
+  }),
+);
+
 //物のお気に入り
+export const favorite = mysqlTable("C_favorite_id", {
+  favoriteID: serial("C_favorite_id").notNull().autoincrement().primaryKey(),
+  productID: int("C_product_detail_id")
+    .notNull()
+    .references(() => productDetails.productDetailID),
+  userID: int("C_user_id")
+    .notNull()
+    .references(() => users.id),
+});
+export const favoriteRelations = relations(favorite, ({ one }) => ({
+  user: one(users, {
+    fields: [favorite.userID],
+    references: [users.id],
+  }),
+  products: one(productDetails, {
+    fields: [favorite.productID],
+    references: [productDetails.productDetailID],
+  }),
+}));
