@@ -2,7 +2,7 @@
 import { forwardRef, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
-import { TransformControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 
 
 
@@ -23,7 +23,7 @@ type MeshProps = {
 const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(function ManholeMesh(props, ref) {
   return (
     <mesh ref={ref} rotation={[Math.PI / 2, 0, 0]}>
-      <cylinderGeometry args={[2, 2, 1, 64]} />
+      <cylinderGeometry args={[2, 2, 0.2, 64]} />
       <meshStandardMaterial {...materialOfColor[props.mat]} />
     </mesh>
   )
@@ -33,10 +33,10 @@ export default function App() {
   const manholeRef = useRef<THREE.Mesh>(null!);
   return (
     <>
-      <Canvas style={{ background: 'aliceblue' }}>
+      <Canvas style={{ background: 'aliceblue', height: '100vh' }}>
+        <OrbitControls />
         <ambientLight color={0xffffff} intensity={1} />
         <ManholeMesh ref={manholeRef} mat='metal'/>
-        <TransformControls object={manholeRef} />
       </Canvas>
     </>
   )
