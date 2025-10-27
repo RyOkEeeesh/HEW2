@@ -1,5 +1,4 @@
-"use server";
-import { Many, not, relations } from "drizzle-orm";
+import { relations } from "drizzle-orm";
 import {
   date,
   mysqlTable,
@@ -18,7 +17,7 @@ export const users = mysqlTable("T_users", {
   password: varchar("C_password", { length: 255 }).notNull(),
   birthday: date("C_birth_date"),
   phone: varchar("C_phone_number", { length: 20 }),
-  introduction: varchar("C_introduction"),
+  introduction: varchar("C_introduction", { length: 255 }),
   prefecture: int("C_prefecture_id").references(() => prefectures.prefectureID),
 });
 
@@ -108,7 +107,7 @@ export const productsRelations = relations(products, ({ one }) => ({
 //カテゴリー
 export const categories = mysqlTable("T_categories", {
   categoryID: serial("C_category_id").notNull().primaryKey().autoincrement(),
-  categoryName: varchar("C_category_name").notNull().unique(),
+  categoryName: varchar("C_category_name", { length: 255 }).notNull().unique(),
 });
 export const categoriesRelations = relations(categories, ({ many }) => ({
   product: many(categories),
@@ -116,7 +115,7 @@ export const categoriesRelations = relations(categories, ({ many }) => ({
 //タグ
 export const tags = mysqlTable("T_tags", {
   tagID: serial("C_tag_id").notNull().autoincrement().primaryKey(),
-  tag: varchar("C_tag").notNull().unique(),
+  tag: varchar("C_tag", { length: 255 }).notNull().unique(),
 });
 //商品詳細
 export const productDetails = mysqlTable("T_product_details", {
@@ -183,8 +182,8 @@ export const sizeRelations = relations(size, ({ many }) => ({
 //材質
 export const material = mysqlTable("T_materials", {
   materialID: serial("C_material_id").notNull().autoincrement().primaryKey(),
-  materialName: varchar("C_material_name").notNull().unique(),
-  detail: varchar("C_detail").notNull().unique(), //! add
+  materialName: varchar("C_material_name", { length: 255 }).notNull().unique(),
+  detail: varchar("C_detail", { length: 255 }).notNull().unique(), //! add
 });
 export const materialRelations = relations(material, ({ many }) => ({
   object: many(object),
@@ -254,8 +253,10 @@ export const delivery = mysqlTable("T_deliveries", {
   deliveryStatusID: int("C_delivery_status_id")
     .notNull()
     .references(() => deliveryStatus.deliveryStatusID),
-  destinationAddress: varchar("C_destination_address").notNull(),
-  trackingNumber: varchar("C_tracking_number").notNull(),
+  destinationAddress: varchar("C_destination_address", {
+    length: 255,
+  }).notNull(),
+  trackingNumber: varchar("C_tracking_number", { length: 255 }).notNull(),
   deliveryDate: date("C_delivery_date").notNull(),
 });
 export const deliveryRelations = relations(delivery, ({ one }) => ({
@@ -270,30 +271,31 @@ export const deliveryRelations = relations(delivery, ({ one }) => ({
     references: [deliveryCompanies.deliveryCompanyID],
   }),
 }));
-//配送ステータス
-export const deliveryStatus = mysqlTable("T_delivery_statuses", {
-  deliveryStatusID: serial("C_delivery_status_id")
-    .notNull()
-    .autoincrement()
-    .primaryKey(),
-  status: varchar("C_status").notNull().unique(),
-});
-export const deliveryStatusRelations = relations(
-  deliveryStatus,
-  ({ many }) => ({
-    delivery: many(delivery),
-  }),
-);
 //配送業者
 export const deliveryCompanies = mysqlTable("T_delivery_companies", {
   deliveryCompanyID: serial("C_delivery_company_id")
     .notNull()
     .autoincrement()
     .primaryKey(),
-  company: varchar("C_company_name").notNull().unique(),
+  company: varchar("C_company_name", { length: 255 }).notNull().unique(),
 });
 export const deliveryCompaniesRelations = relations(
   deliveryCompanies,
+  ({ many }) => ({
+    delivery: many(delivery),
+  }),
+);
+
+//配送ステータス
+export const deliveryStatus = mysqlTable("T_delivery_statuses", {
+  deliveryStatusID: serial("C_delivery_status_id")
+    .notNull()
+    .autoincrement()
+    .primaryKey(),
+  status: varchar("C_status", { length: 255 }).notNull().unique(),
+});
+export const deliveryStatusRelations = relations(
+  deliveryStatus,
   ({ many }) => ({
     delivery: many(delivery),
   }),

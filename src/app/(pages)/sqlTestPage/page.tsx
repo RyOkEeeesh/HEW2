@@ -1,7 +1,7 @@
 'use client';
 
-import { addUser } from "@/app/lib/sql/page";
-import { useState } from "react";
+import { addUser, getUsers, getProducts } from "@/app/lib/sql/page";
+import { useEffect, useState } from "react";
 
 
 
@@ -9,6 +9,7 @@ export default function Home() {
   const [user, setUser] = useState<string>("")
   const [password, setPassword] = useState<string>("");
   const [email, setEmail] = useState<string>("");
+  useEffect(() => { console.log(getProducts()); }, [])
   const inputDatas = [
     { type: "text", text: "user", view: user, set: setUser },
     { type: "password", text: "password", view: password, set: setPassword },
