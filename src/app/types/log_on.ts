@@ -1,8 +1,8 @@
-type LogOn = {
-    username: string;
-    email: string;
-    password: string;
-    confirmPWD: string;
-};
+type log_on = {
+    username: string
+    email: string
+    password: string
+    confirm_pwd: string
+}
 
-type LogINn = Pick<LogOn, "username" | "email" | "password">;
+type log_in = Pick<log_on, "username" | "email" | "password">

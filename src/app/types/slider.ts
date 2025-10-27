@@ -1,16 +1,11 @@
-export type Slider = {
-  url: string;
-  clickLink?: string;
+export type slider = {
+  url: string,
+  clickLink?: string
 }
 
-const slider: Slider = {
-  url: 'http//...',
-  clickLink: 'http//'
+export const createSlider = (props: slider): slider => {
+  return {
+    url: props.url,
+    clickLink: props.clickLink
+  }
 }
-
-export function createSlider(props: Slider): Slider {
-  const { url, clickLink } = props;
-  return { url, clickLink };
-}
-
-console.log(createSlider(slider));

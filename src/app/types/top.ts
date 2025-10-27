@@ -1,4 +1,4 @@
-type TopPage = {
+type top_page = {
     banner: string[]
-    items: Customize[]
+    items: customize[]
 }

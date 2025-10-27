@@ -1,8 +1,9 @@
-export type ItemView = {
-  title: string;
-  text: string;
-  image: string;
-  price: number;
-  userid: string;
-  itemid: string;
-};
+export type itemview = {
+  title: string,
+  text: string,
+  image: string,
+  price: number,
+  userid: string,
+  itemid: string,
+
+}
