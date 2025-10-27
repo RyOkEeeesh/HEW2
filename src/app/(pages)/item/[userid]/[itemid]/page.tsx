@@ -1,4 +1,6 @@
+"use client"
 import MainNavgation from "@/app/lib/@MainNavgation/page";
+import { useState } from "react";
 
 type Props = {
   params: Promise<{
@@ -7,7 +9,41 @@ type Props = {
   }>;
 };
 
-export default async function ItemPage({ params }: Props) {
+function StarRating({ rating }: { rating: number}) {
+  const fullStars = Math.floor(rating);
+  const hasHalfStar = rating % 1 >= 0.5;
+  const emptyStars = 5 - fullStars - (hasHalfStar ? 1:0);
+
+  // 星の実装
+  return (
+    <div className="flex items-center">
+      {/* ★ 満点分 */}
+      {Array(fullStars)
+      .fill(0)
+      .map((_, i) => (
+        <span key={i} className="text-yellow-400 text-xl" >★</span>
+      ))}
+      {/* ☆ 半分の星 */}
+      {hasHalfStar && (
+        <span className="relative  text-gray-300 text-xl">
+          ★
+            <span className="absolute left-0 top-0 w-1/2 overflow-hidden text-yellow-400 text-xl">
+          ★
+            </span>
+        </span>
+      )}
+      {/* ☆ 空白分 */}
+      {Array(emptyStars)
+        .fill(0)
+        .map((_,i) => (
+          <span key={i} className="text-gray-300 text-xl">★</span>
+        ))}  
+    </div>
+  );
+}
+
+export default  function ItemPage() {
+  const [favorite,setFavorite] = useState(false);
   let itemImage = ""
   let itemName = ""
   let explanation = ""
@@ -15,12 +51,11 @@ export default async function ItemPage({ params }: Props) {
   let tag;
   let amount = ""
   let userName = ""
-  const { userid, itemid } = await params;
-  if (userid == "1") {
-    itemImage = `/image ${itemid}.png`;
+  if (true) {
+    itemImage = `/manhole_osaka.png`;
     itemName = "万博マンホール";
-    explanation = "2025万博"
-    rating = "3"
+    explanation = "2025万博~"
+    rating = "3.5"
     tag = ["大阪","ご当地","期間限定","セール中"]
     amount = "500"
     userName = "公式"
@@ -29,40 +64,51 @@ export default async function ItemPage({ params }: Props) {
   return (
     <MainNavgation>
       <div className="flex w-full justify-around">
-    <div>
+    <div className="flex justify-center items-center w-96 h-96 bg-white overflow-hidden object-contain mt-15">
       <img src={itemImage}></img>
     </div>
     <div className="bg-white p-8 rounded-2xl max-w-lg w-full">
 
-      <h1>商品ページ</h1>
+      {/* <h1>商品ページ</h1> */}
       {/* <p>ユーザーID: {userid}</p> */}
       {/* <p>アイテムID: {itemid}</p> */}
 
-      <p className="text-2xl font-bold text-gray-900 mb-4">商品名:{itemName}</p>
-      <div className="flex flex-col gap-2 mb-2">
-    <div className="flex-wrap items-center gap-4 mb-4">
-      <p className="flex items-center"><span className="font-semibold
-      text-gray-700 mr-1">評価:⭐{rating}</span></p>
+      <p className="text-2xl font-bold text-gray-900 mb-4">{itemName}</p>
 
+    <div className="flex flex-wrap item-center gap-4 mb-4">
+{/* 評価 */}
+      <div className="flex flex-col gap-2 mb-2">
+      <div className="flex items-center gap-2">
+        <span className="font-semibold text-gray-700"></span>
+        <StarRating rating={parseFloat(rating)}/>
+        <span className="text-sm text-gray-600">({rating})</span>
+
+
+{/* タグ */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-semibold text-gray-700">タグ:</span>
+        <span className="font-semibold text-gray-700"></span>
         {tag?.map((e,k)=> ( <span key={k} className="bg-gray-300
-        text-gray-800 px-3 py-1 rounded-full text-sm font-medium shadow-sm" >{e} </span>))}</div>
+        text-gray-800 px-2 py-1 rounded-full text-sm font-medium shadow-sm" >{e} </span>))}</div>
       </div>
     </div>
+    </div>  {/* 評価・タグflex */}
+
+      <p className="text-x1 font-bold text-gray-900 mb-3">￥{amount}</p>
 
       <button className='bg-amber-400 hover:bg-amber-500
-      text-black text-2xl font-semibold  px-8 py-2 round-lg
+      text-white text-2xl font-semibold  px-8 py-2 rounded-full
       shadow-md transition mb-3' >カートに入れる</button>
 
-      <p className="text-x1 font-bold text-gray-900 mt-3">金額:{amount}</p>
-
       <div className="mt-6 space-y-2 text-gray-700 leading-relaxed">
-      <p>商品説明:{explanation}</p>
+        <p className="font-bold text-gray-900 text-lg">商品説明</p>
+      <div className="h-40 overflow-hidden border border-gray-200 p-3 rounded-md bg-gray-50">
+      
+      <p className="line-clamp-6">{explanation}</p>
+      </div>
       </div>
 
 
-      <p className="text-gray-500">出品者:{userName}</p>
+      <p className="text-gray-500 mt-10">出品者:{userName}</p>
       </div>
 
       </div>
