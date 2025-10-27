@@ -48,11 +48,11 @@ function ItemList({item} : {
       <div className="flex flex-col items-center ">
         <div className="flex items-center  rounded-lg px-3 py-1 text-lg text-gray-700">
         <button onClick={decrease}
-          className={`px-2 text-xl ${amount === 1 ? 'text-gray-400 cursor-not-allowed' : ' hover:text-black'}`} disabled={amount === 1}>
+          className={`px-2 text-xl ${amount === 1 ? 'text-gray-400 cursor-not-allowed' : 'text-red-600 hover:text-red-800'}`} disabled={amount === 1}>
             -
         </button>
           <span className="mx-2 text-gray-800 font-medium">{amount}</span>
-          <button onClick={increase} className="px-2 text-black text-xl">+</button>
+          <button onClick={increase} className="px-2 text-black text-xl hover:text-green-800">+</button>
         </div>
         <button className="mt-1 text-red-400 hover:text-red-600 text-sm">
           <Trash2/>
