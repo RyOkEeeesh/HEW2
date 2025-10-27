@@ -1,6 +1,13 @@
 "use server";
-import { relations } from "drizzle-orm";
-import { date, mysqlTable, serial, varchar, int } from "drizzle-orm/mysql-core";
+import { Many, not, relations } from "drizzle-orm";
+import {
+  date,
+  mysqlTable,
+  serial,
+  varchar,
+  int,
+  decimal,
+} from "drizzle-orm/mysql-core";
 
 //ユーザ
 export const users = mysqlTable("T_users", {
@@ -154,5 +161,46 @@ export const favoriteRelations = relations(favorite, ({ one }) => ({
   products: one(productDetails, {
     fields: [favorite.productID],
     references: [productDetails.productDetailID],
+  }),
+}));
+//サイズ
+export const size = mysqlTable("T_sizes", {
+  sizeID: serial("C_size_id").notNull().autoincrement().primaryKey(),
+  height: decimal("C_height", { precision: 5, scale: 2 }),
+  width: decimal("C_width", { precision: 5, scale: 2 }),
+  depth: decimal("C_depth", { precision: 5, scale: 2 }),
+  //! 単位って計算で出すもんじゃね
+});
+export const sizeRelations = relations(size, ({ many }) => ({
+  object: many(object),
+}));
+
+export const material = mysqlTable("T_materials", {
+  materialID: serial("C_material_id").notNull().autoincrement().primaryKey(),
+  materialName: varchar("C_material_name").notNull().unique(),
+  detail: varchar("C_detail").notNull().unique(), //! add
+});
+export const materialRelations = relations(material, ({ many }) => ({
+  object: many(object),
+}));
+
+export const object = mysqlTable("T_items", {
+  itemID: serial("C_item_id").notNull().autoincrement().primaryKey(),
+  sizeID: int("C_size_id")
+    .notNull()
+    .references(() => size.sizeID),
+  materialID: int("C_material_id")
+    .notNull()
+    .references(() => material.materialID),
+  stock: int("C_stock").notNull(),
+});
+export const objectRelations = relations(object, ({ one }) => ({
+  size: one(size, {
+    fields: [object.sizeID],
+    references: [size.sizeID],
+  }),
+  material: one(material, {
+    fields: [object.materialID],
+    references: [material.materialID],
   }),
 }));
