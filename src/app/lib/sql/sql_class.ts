@@ -134,17 +134,23 @@ export const productDetails = mysqlTable("T_product_details", {
     .primaryKey(),
   productID: int("C_product_id").references(() => products.productID),
   value: int("value").notNull(),
-  object: int(""), //!後で
+  object: int("C_object_id")
+    .notNull()
+    .references(() => object.itemID), //!後で .sql内にないから追加
 });
 export const productDetailsRelations = relations(
   productDetails,
-  ({ many }) => ({
+  ({ many, one }) => ({
     favorite: many(favorite),
+    object: one(object, {
+      fields: [productDetails.object],
+      references: [object.itemID],
+    }),
   }),
 );
 
 //物のお気に入り
-export const favorite = mysqlTable("C_favorite_id", {
+export const favorite = mysqlTable("T_favorites", {
   favoriteID: serial("C_favorite_id").notNull().autoincrement().primaryKey(),
   productID: int("C_product_detail_id")
     .notNull()
@@ -174,7 +180,7 @@ export const size = mysqlTable("T_sizes", {
 export const sizeRelations = relations(size, ({ many }) => ({
   object: many(object),
 }));
-
+//材質
 export const material = mysqlTable("T_materials", {
   materialID: serial("C_material_id").notNull().autoincrement().primaryKey(),
   materialName: varchar("C_material_name").notNull().unique(),
@@ -183,7 +189,7 @@ export const material = mysqlTable("T_materials", {
 export const materialRelations = relations(material, ({ many }) => ({
   object: many(object),
 }));
-
+//もの
 export const object = mysqlTable("T_items", {
   itemID: serial("C_item_id").notNull().autoincrement().primaryKey(),
   sizeID: int("C_size_id")
@@ -194,7 +200,7 @@ export const object = mysqlTable("T_items", {
     .references(() => material.materialID),
   stock: int("C_stock").notNull(),
 });
-export const objectRelations = relations(object, ({ one }) => ({
+export const objectRelations = relations(object, ({ one, many }) => ({
   size: one(size, {
     fields: [object.sizeID],
     references: [size.sizeID],
@@ -203,4 +209,92 @@ export const objectRelations = relations(object, ({ one }) => ({
     fields: [object.materialID],
     references: [material.materialID],
   }),
+  productDetails: many(productDetails),
 }));
+//売上明細
+export const salesDetails = mysqlTable("T_sales_details", {
+  detailsID: serial("C_detail_id").notNull().autoincrement().primaryKey(),
+  salesID: int("C_sales_id")
+    .notNull()
+    .references(() => sales.salesID),
+  quantity: int("C_quantity").notNull(),
+  price: int("C_price").notNull(),
+});
+export const salesDetailsRelations = relations(salesDetails, ({ one }) => ({
+  sales: one(sales, {
+    fields: [salesDetails.salesID],
+    references: [sales.salesID],
+  }),
+}));
+//セールス
+export const sales = mysqlTable("T_sales", {
+  salesID: serial("C_sales_id").notNull().autoincrement().primaryKey(),
+  userID: serial("C_user_id")
+    .notNull()
+    .references(() => users.id),
+  saleDate: date("C_sales_date").notNull(),
+  deliveryID: int("C_delivery_id")
+    .notNull()
+    .references(() => delivery.deliveryID), //! add
+});
+export const salesRelations = relations(sales, ({ many, one }) => ({
+  salesDetails: many(salesDetails),
+  delivery: one(delivery, {
+    fields: [sales.deliveryID],
+    references: [delivery.deliveryID],
+  }), ///! 1対1じゃね
+}));
+
+//配送
+export const delivery = mysqlTable("T_deliveries", {
+  deliveryID: serial("C_delivery_id").notNull().autoincrement().primaryKey(),
+  deliveryCompanyID: int("C_delivery_company_id")
+    .notNull()
+    .references(() => deliveryCompanies.deliveryCompanyID),
+  deliveryStatusID: int("C_delivery_status_id")
+    .notNull()
+    .references(() => deliveryStatus.deliveryStatusID),
+  destinationAddress: varchar("C_destination_address").notNull(),
+  trackingNumber: varchar("C_tracking_number").notNull(),
+  deliveryDate: date("C_delivery_date").notNull(),
+});
+export const deliveryRelations = relations(delivery, ({ one }) => ({
+  sales: one(sales),
+
+  deliveryStatus: one(deliveryStatus, {
+    fields: [delivery.deliveryStatusID],
+    references: [deliveryStatus.deliveryStatusID],
+  }),
+  deliveryCompanies: one(deliveryCompanies, {
+    fields: [delivery.deliveryCompanyID],
+    references: [deliveryCompanies.deliveryCompanyID],
+  }),
+}));
+//配送ステータス
+export const deliveryStatus = mysqlTable("T_delivery_statuses", {
+  deliveryStatusID: serial("C_delivery_status_id")
+    .notNull()
+    .autoincrement()
+    .primaryKey(),
+  status: varchar("C_status").notNull().unique(),
+});
+export const deliveryStatusRelations = relations(
+  deliveryStatus,
+  ({ many }) => ({
+    delivery: many(delivery),
+  }),
+);
+//配送業者
+export const deliveryCompanies = mysqlTable("T_delivery_companies", {
+  deliveryCompanyID: serial("C_delivery_company_id")
+    .notNull()
+    .autoincrement()
+    .primaryKey(),
+  company: varchar("C_company_name").notNull().unique(),
+});
+export const deliveryCompaniesRelations = relations(
+  deliveryCompanies,
+  ({ many }) => ({
+    delivery: many(delivery),
+  }),
+);
