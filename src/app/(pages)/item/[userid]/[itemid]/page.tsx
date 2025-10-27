@@ -11,16 +11,6 @@ type Props = {
   }>;
 };
 
-//  拡大画像を自動で読み込む関数
-function getProductImages(baseName: string, count: number) {
-  const images = [`/products/${baseName}.png`];
-  for (let i = 1; i <= count; i++) {
-    images.push(`/products/${baseName}_zoom${i}.png`);
-  }
-  return images;
-}
-
-//  星の描画
 function StarRating({ rating }: { rating: number }) {
   const fullStars = Math.floor(rating);
   const hasHalfStar = rating % 1 >= 0.5;
@@ -31,8 +21,9 @@ function StarRating({ rating }: { rating: number }) {
       {Array(fullStars)
         .fill(0)
         .map((_, i) => (
-          <span key={i} className="text-yellow-400 text-xl">★</span>
+          <span key={i} className="text-yellow-400 text-xl" >★</span>
         ))}
+      {/* ☆ 半分の星 */}
       {hasHalfStar && (
         <span className="relative text-gray-300 text-xl">
           ★
@@ -44,7 +35,7 @@ function StarRating({ rating }: { rating: number }) {
       {Array(emptyStars)
         .fill(0)
         .map((_, i) => (
-          <span key={`empty-${i}`} className="text-gray-300 text-xl">★</span>
+          <span key={i} className="text-gray-300 text-xl">★</span>
         ))}
     </div>
   );
@@ -52,67 +43,82 @@ function StarRating({ rating }: { rating: number }) {
 
 export default function ItemPage() {
   const [favorite, setFavorite] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  let itemImage = ""
+  let itemName = ""
+  let explanation = ""
+  let rating = ""
+  let tag;
+  let amount = ""
+  let userName = ""
+  if (true) {
+    itemImage = `/manhole_osaka.png`;
+    itemName = "万博マンホール";
+    explanation = "2025万博~"
+    rating = "3.5"
+    tag = ["大阪", "ご当地", "期間限定", "セール中"]
+    amount = "500"
+    userName = "公式"
 
-  const images = getProductImages("manhole_osaka", 3);
-  const nextImage = () => setCurrentIndex((prev) => (prev + 1) % images.length);
-  const prevImage = () =>
-    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-
-  // 商品情報
-  const itemImage = "/manhole_osaka.png";
-  const itemName = "万博マンホール";
-  const explanation = "2025万博~";
-  const rating = "3.5";
-  const tag = ["大阪", "ご当地", "期間限定", "セール中"];
-  const amount = "500";
-  const userName = "公式";
-  const userImage = "/manhole_osaka.png";
-
+  }
   return (
     <MainNavgation>
       <div className="flex w-full justify-around">
-    <div className="flex justify-center items-center w-96 h-96 bg-white overflow-hidden object-contain mt-15">
-      <img src={itemImage}></img>
-    </div>
-    <div className="bg-white p-8 rounded-2xl max-w-lg w-full">
+        <div className="flex justify-center items-center w-96 h-96 bg-white overflow-hidden object-contain mt-15">
+            <div className=" relative">
+            <img src={itemImage}></img>
+            {
+              favorite == true ?
+                <FaRegHeart onClick={() => setFavorite((i) => !i)} className="size-10 text-black absolute bottom-0 right-0"></FaRegHeart> :
+                <FaHeart onClick={() => setFavorite((i) => !i)} className="size-10 text-pink-400 absolute bottom-0 right-0" ></FaHeart>
+            }
 
-      {/* <h1>商品ページ</h1> */}
-      {/* <p>ユーザーID: {userid}</p> */}
-      {/* <p>アイテムID: {itemid}</p> */}
+          </div>
+        </div>
+        
+        <div className="bg-white p-8 rounded-2xl max-w-lg w-full">
 
-      <p className="text-2xl font-bold text-gray-900 mb-4">{itemName}</p>
+          {/* <h1>商品ページ</h1> */}
+          {/* <p>ユーザーID: {userid}</p> */}
+          {/* <p>アイテムID: {itemid}</p> */}
 
-    <div className="flex flex-wrap item-center gap-4 mb-4">
-{/* 評価 */}
-      <div className="flex flex-col gap-2 mb-2">
-      <div className="flex items-center gap-2">
-        <span className="font-semibold text-gray-700"></span>
-        <StarRating rating={parseFloat(rating)}/>
-        <span className="text-sm text-gray-600">({rating})</span>
+          <p className="text-2xl font-bold text-gray-900 mb-4">{itemName}</p>
+
+          <div className="flex flex-wrap item-center gap-4 mb-4">
+            {/* 評価 */}
+            <div className="flex flex-col gap-2 mb-2">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-gray-700"></span>
+                <StarRating rating={parseFloat(rating)} />
+                <span className="text-sm text-gray-600">({rating})</span>
 
 
-{/* タグ */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-semibold text-gray-700"></span>
-        {tag?.map((e,k)=> ( <span key={k} className="bg-gray-300
+                {/* タグ */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-gray-700"></span>
+                  {tag?.map((e, k) => (<span key={k} className="bg-gray-300
         text-gray-800 px-2 py-1 rounded-full text-sm font-medium shadow-sm" >{e} </span>))}</div>
-      </div>
-    </div>
-    </div>  {/* 評価・タグflex */}
+              </div>
+            </div>
+          </div>  {/* 評価・タグflex */}
 
-      <p className="text-x1 font-bold text-gray-900 mb-3">￥{amount}</p>
+          <p className="text-x1 font-bold text-gray-900 mb-3">￥{amount}</p>
 
-      <button className='bg-amber-400 hover:bg-amber-500
+          <button className='bg-amber-400 hover:bg-amber-500
       text-white text-2xl font-semibold  px-8 py-2 rounded-full
       shadow-md transition mb-3' >カートに入れる</button>
 
-      <div className="mt-6 space-y-2 text-gray-700 leading-relaxed">
-        <p className="font-bold text-gray-900 text-lg">商品説明</p>
-      <div className="h-40 overflow-hidden border border-gray-200 p-3 rounded-md bg-gray-50">
-      
-      <p className="line-clamp-6">{explanation}</p>
-      </div>
+          <div className="mt-6 space-y-2 text-gray-700 leading-relaxed">
+            <p className="font-bold text-gray-900 text-lg">商品説明</p>
+            <div className="h-40 overflow-hidden border border-gray-200 p-3 rounded-md bg-gray-50">
+
+              <p className="line-clamp-6">{explanation}</p>
+            </div>
+          </div>
+        <div className="relative">
+          <p className="text-gray-500 mt-10 absolute top-10 right-10">出品者:{userName}</p>
+        </div>
+        </div>
+
       </div>
 
 
