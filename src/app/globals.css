@@ -37,6 +37,13 @@
     }
   }
 }
+
+@layer custamize {
+  .customize__canvas {
+    @apply flex;
+    display: block;
+  }
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
