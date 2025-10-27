@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 500 500" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g>
+        <g transform="matrix(1.09091,0,0,1.06667,-11.8182,-22)">
+            <ellipse cx="240" cy="255" rx="220" ry="225" style="fill:none;stroke:black;stroke-width:13.9px;"/>
+        </g>
+        <g transform="matrix(1.72,0,0,1.79167,-188.6,-197.917)">
+            <clipPath id="_clip1">
+                <path d="M119.826,254.186L255,254.186L390.174,254.186C390.174,323.697 329.655,380.047 255,380.047C180.345,380.047 119.826,323.697 119.826,254.186Z"/>
+            </clipPath>
+            <g clip-path="url(#_clip1)">
+                <clipPath id="_clip2">
+                    <path d="M255,110.465C335.22,110.465 400.349,172.989 400.349,250C400.349,327.011 335.22,389.535 255,389.535C174.78,389.535 109.651,327.011 109.651,250C109.651,172.989 174.78,110.465 255,110.465ZM255,198.433C284.647,198.433 308.716,221.539 308.716,250C308.716,278.461 284.647,301.567 255,301.567C225.353,301.567 201.284,278.461 201.284,250C201.284,221.539 225.353,198.433 255,198.433Z"/>
+                </clipPath>
+                <g clip-path="url(#_clip2)">
+                    <ellipse cx="255" cy="250" rx="125" ry="120" style="fill:white;fill-opacity:0;"/>
+                    <clipPath id="_clip3">
+                        <ellipse cx="255" cy="250" rx="125" ry="120"/>
+                    </clipPath>
+                    <g clip-path="url(#_clip3)">
+                        <g transform="matrix(0.368277,0.353561,-0.368292,0.353546,240.272,73.2233)">
+                            <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            <g transform="matrix(1,0,0,1,1.13687e-13,80)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,2.27374e-13,160)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,3.41061e-13,240)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,4.54747e-13,320)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,5.68434e-13,400)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,6.82121e-13,480)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                        </g>
+                        <g transform="matrix(0.368285,-0.353553,0.368285,0.353553,85.589,249.927)">
+                            <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            <g transform="matrix(1,0,0,1,1.13687e-13,80)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,2.27374e-13,160)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,3.41061e-13,240)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,4.54747e-13,320)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,5.68434e-13,400)">
+                                <path d="M0,10L500,10" style="fill:none;stroke:black;stroke-width:5.58px;"/>
+                            </g>
+                        </g>
+                    </g>
+                    <ellipse cx="255" cy="250" rx="125" ry="120" style="fill:none;stroke:white;stroke-width:2.85px;"/>
+                </g>
+            </g>
+        </g>
+    </g>
+    <g transform="matrix(1.72,0,0,1.79124,-188.6,-197.76)">
+        <ellipse cx="255" cy="250" rx="125" ry="120" style="fill:none;stroke:black;stroke-width:2.85px;"/>
+    </g>
+    <g transform="matrix(1,0,0,1,0.353495,0.197362)">
+        <g transform="matrix(1,0,0,1,-0.353495,-0.146505)">
+            <circle cx="250" cy="250" r="90" style="fill:none;stroke:black;stroke-width:5px;"/>
+        </g>
+        <g transform="matrix(1.55556,0,0,1.55556,-124.004,-154.444)">
+            <circle cx="240" cy="260" r="45" style="fill:none;stroke:black;stroke-width:9.64px;"/>
+        </g>
+        <g transform="matrix(1,0,0,1,9.62451,-10.1465)">
+            <circle cx="240" cy="260" r="45" style="fill:none;stroke:black;stroke-width:5px;"/>
+        </g>
+    </g>
+    <g transform="matrix(1,0,0,1,0.75,-1)">
+        <g transform="matrix(1.16446,0,0,1.14701,-54.0213,24.2361)">
+            <g transform="matrix(90.8049,0,0,90.8049,170.805,190)">
+            </g>
+            <text x="80px" y="190px" style="font-family:'MS-UIGothic', 'MS UI Gothic', sans-serif;font-size:90.805px;stroke:black;stroke-width:0.87px;stroke-linecap:butt;stroke-miterlimit:2;">本</text>
+        </g>
+        <g transform="matrix(1.15071,0,0,1.14701,250.597,24.2361)">
+            <g transform="matrix(90.8049,0,0,90.8049,170.805,190)">
+            </g>
+            <text x="80px" y="190px" style="font-family:'MS-UIGothic', 'MS UI Gothic', sans-serif;font-size:90.805px;stroke:black;stroke-width:0.87px;stroke-linecap:butt;stroke-miterlimit:2;">舗</text>
+        </g>
+    </g>
+    <g transform="matrix(0.69403,8.41158e-17,-2.29875e-16,0.737705,85.6884,133.131)">
+        <path d="M253.5,440.061L253.5,475.939C253.5,482.872 247.517,488.5 240.149,488.5L233.351,488.5C225.983,488.5 220,482.872 220,475.939L220,440.061C220,433.128 225.983,427.5 233.351,427.5L240.149,427.5C247.517,427.5 253.5,433.128 253.5,440.061Z"/>
+    </g>
+</svg>
