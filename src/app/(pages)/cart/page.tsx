@@ -111,7 +111,7 @@ function ItemList({ item }: { item: ItemInfo }) {
             -
           </button>
           <span className="mx-2 text-gray-800 font-medium">{amount}</span>
-          <button onClick={increase} className="px-2 text-black text-xl hover:text-green-800">+</button>
+          <button onClick={increase} className="px-2 text-black text-xl">+</button>
         </div>
         <button className="mt-1 text-red-400 hover:text-red-600 text-sm">
           <Trash2/>
