@@ -1,0 +1,1043 @@
+{
+  "version": "5",
+  "dialect": "mysql",
+  "id": "f72a3773-3304-4dc0-b93c-65b06c08f85f",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "T_categories": {
+      "name": "T_categories",
+      "columns": {
+        "C_category_id": {
+          "name": "C_category_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_category_name": {
+          "name": "C_category_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "T_categories_C_category_id": {
+          "name": "T_categories_C_category_id",
+          "columns": [
+            "C_category_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "T_categories_C_category_name_unique": {
+          "name": "T_categories_C_category_name_unique",
+          "columns": [
+            "C_category_name"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "T_deliveries": {
+      "name": "T_deliveries",
+      "columns": {
+        "C_delivery_id": {
+          "name": "C_delivery_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_delivery_company_id": {
+          "name": "C_delivery_company_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_delivery_status_id": {
+          "name": "C_delivery_status_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_destination_address": {
+          "name": "C_destination_address",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_tracking_number": {
+          "name": "C_tracking_number",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_delivery_date": {
+          "name": "C_delivery_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_deliveries_C_delivery_company_id_T_delivery_companies_C_delivery_company_id_fk": {
+          "name": "T_deliveries_C_delivery_company_id_T_delivery_companies_C_delivery_company_id_fk",
+          "tableFrom": "T_deliveries",
+          "tableTo": "T_delivery_companies",
+          "columnsFrom": [
+            "C_delivery_company_id"
+          ],
+          "columnsTo": [
+            "C_delivery_company_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_deliveries_C_delivery_status_id_T_delivery_statuses_C_delivery_status_id_fk": {
+          "name": "T_deliveries_C_delivery_status_id_T_delivery_statuses_C_delivery_status_id_fk",
+          "tableFrom": "T_deliveries",
+          "tableTo": "T_delivery_statuses",
+          "columnsFrom": [
+            "C_delivery_status_id"
+          ],
+          "columnsTo": [
+            "C_delivery_status_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "T_deliveries_C_delivery_id": {
+          "name": "T_deliveries_C_delivery_id",
+          "columns": [
+            "C_delivery_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_delivery_companies": {
+      "name": "T_delivery_companies",
+      "columns": {
+        "C_delivery_company_id": {
+          "name": "C_delivery_company_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_company_name": {
+          "name": "C_company_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "T_delivery_companies_C_delivery_company_id": {
+          "name": "T_delivery_companies_C_delivery_company_id",
+          "columns": [
+            "C_delivery_company_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "T_delivery_companies_C_company_name_unique": {
+          "name": "T_delivery_companies_C_company_name_unique",
+          "columns": [
+            "C_company_name"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "T_delivery_statuses": {
+      "name": "T_delivery_statuses",
+      "columns": {
+        "C_delivery_status_id": {
+          "name": "C_delivery_status_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_status": {
+          "name": "C_status",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "T_delivery_statuses_C_delivery_status_id": {
+          "name": "T_delivery_statuses_C_delivery_status_id",
+          "columns": [
+            "C_delivery_status_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "T_delivery_statuses_C_status_unique": {
+          "name": "T_delivery_statuses_C_status_unique",
+          "columns": [
+            "C_status"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "T_favorites": {
+      "name": "T_favorites",
+      "columns": {
+        "C_favorite_id": {
+          "name": "C_favorite_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_product_detail_id": {
+          "name": "C_product_detail_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_user_id": {
+          "name": "C_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_favorites_C_product_detail_id_T_product_details__product_detail_id_fk": {
+          "name": "T_favorites_C_product_detail_id_T_product_details__product_detail_id_fk",
+          "tableFrom": "T_favorites",
+          "tableTo": "T_product_details",
+          "columnsFrom": [
+            "C_product_detail_id"
+          ],
+          "columnsTo": [
+            "_product_detail_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_favorites_C_user_id_T_users_C_user_id_fk": {
+          "name": "T_favorites_C_user_id_T_users_C_user_id_fk",
+          "tableFrom": "T_favorites",
+          "tableTo": "T_users",
+          "columnsFrom": [
+            "C_user_id"
+          ],
+          "columnsTo": [
+            "C_user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "T_favorites_C_favorite_id": {
+          "name": "T_favorites_C_favorite_id",
+          "columns": [
+            "C_favorite_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_follows": {
+      "name": "T_follows",
+      "columns": {
+        "C_follow_id": {
+          "name": "C_follow_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_follows_C_follow_id_T_users_C_user_id_fk": {
+          "name": "T_follows_C_follow_id_T_users_C_user_id_fk",
+          "tableFrom": "T_follows",
+          "tableTo": "T_users",
+          "columnsFrom": [
+            "C_follow_id"
+          ],
+          "columnsTo": [
+            "C_user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_materials": {
+      "name": "T_materials",
+      "columns": {
+        "C_material_id": {
+          "name": "C_material_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_material_name": {
+          "name": "C_material_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_detail": {
+          "name": "C_detail",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "T_materials_C_material_id": {
+          "name": "T_materials_C_material_id",
+          "columns": [
+            "C_material_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "T_materials_C_material_name_unique": {
+          "name": "T_materials_C_material_name_unique",
+          "columns": [
+            "C_material_name"
+          ]
+        },
+        "T_materials_C_detail_unique": {
+          "name": "T_materials_C_detail_unique",
+          "columns": [
+            "C_detail"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "T_items": {
+      "name": "T_items",
+      "columns": {
+        "C_item_id": {
+          "name": "C_item_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_size_id": {
+          "name": "C_size_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_material_id": {
+          "name": "C_material_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_stock": {
+          "name": "C_stock",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_items_C_size_id_T_sizes_C_size_id_fk": {
+          "name": "T_items_C_size_id_T_sizes_C_size_id_fk",
+          "tableFrom": "T_items",
+          "tableTo": "T_sizes",
+          "columnsFrom": [
+            "C_size_id"
+          ],
+          "columnsTo": [
+            "C_size_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_items_C_material_id_T_materials_C_material_id_fk": {
+          "name": "T_items_C_material_id_T_materials_C_material_id_fk",
+          "tableFrom": "T_items",
+          "tableTo": "T_materials",
+          "columnsFrom": [
+            "C_material_id"
+          ],
+          "columnsTo": [
+            "C_material_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "T_items_C_item_id": {
+          "name": "T_items_C_item_id",
+          "columns": [
+            "C_item_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_payments": {
+      "name": "T_payments",
+      "columns": {
+        "C_payment_id": {
+          "name": "C_payment_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_user_id": {
+          "name": "C_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "C_payment_method_id": {
+          "name": "C_payment_method_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_payments_C_user_id_T_users_C_user_id_fk": {
+          "name": "T_payments_C_user_id_T_users_C_user_id_fk",
+          "tableFrom": "T_payments",
+          "tableTo": "T_users",
+          "columnsFrom": [
+            "C_user_id"
+          ],
+          "columnsTo": [
+            "C_user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_payments_C_payment_method_id_T_payment_methods_C_payment_method_id_fk": {
+          "name": "T_payments_C_payment_method_id_T_payment_methods_C_payment_method_id_fk",
+          "tableFrom": "T_payments",
+          "tableTo": "T_payment_methods",
+          "columnsFrom": [
+            "C_payment_method_id"
+          ],
+          "columnsTo": [
+            "C_payment_method_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "T_payments_C_payment_id": {
+          "name": "T_payments_C_payment_id",
+          "columns": [
+            "C_payment_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_payment_methods": {
+      "name": "T_payment_methods",
+      "columns": {
+        "C_payment_method_id": {
+          "name": "C_payment_method_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_method_name": {
+          "name": "C_method_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "T_payment_methods_C_method_name_unique": {
+          "name": "T_payment_methods_C_method_name_unique",
+          "columns": [
+            "C_method_name"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "T_prefectures": {
+      "name": "T_prefectures",
+      "columns": {
+        "C_prefecture_id": {
+          "name": "C_prefecture_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_prefecture_name": {
+          "name": "C_prefecture_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "T_prefectures_C_prefecture_id": {
+          "name": "T_prefectures_C_prefecture_id",
+          "columns": [
+            "C_prefecture_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_product_details": {
+      "name": "T_product_details",
+      "columns": {
+        "_product_detail_id": {
+          "name": "_product_detail_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_product_id": {
+          "name": "C_product_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_object_id": {
+          "name": "C_object_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_product_details_C_product_id_T_products_C_product_id_fk": {
+          "name": "T_product_details_C_product_id_T_products_C_product_id_fk",
+          "tableFrom": "T_product_details",
+          "tableTo": "T_products",
+          "columnsFrom": [
+            "C_product_id"
+          ],
+          "columnsTo": [
+            "C_product_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_product_details_C_object_id_T_items_C_item_id_fk": {
+          "name": "T_product_details_C_object_id_T_items_C_item_id_fk",
+          "tableFrom": "T_product_details",
+          "tableTo": "T_items",
+          "columnsFrom": [
+            "C_object_id"
+          ],
+          "columnsTo": [
+            "C_item_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "T_product_details__product_detail_id": {
+          "name": "T_product_details__product_detail_id",
+          "columns": [
+            "_product_detail_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_products": {
+      "name": "T_products",
+      "columns": {
+        "C_product_id": {
+          "name": "C_product_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_product_name": {
+          "name": "C_product_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_product_description": {
+          "name": "C_product_description",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_creator_id": {
+          "name": "C_creator_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "C_listing_date": {
+          "name": "C_listing_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_category_id": {
+          "name": "C_category_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_products_C_creator_id_T_users_C_user_id_fk": {
+          "name": "T_products_C_creator_id_T_users_C_user_id_fk",
+          "tableFrom": "T_products",
+          "tableTo": "T_users",
+          "columnsFrom": [
+            "C_creator_id"
+          ],
+          "columnsTo": [
+            "C_user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_products_C_category_id_T_categories_C_category_id_fk": {
+          "name": "T_products_C_category_id_T_categories_C_category_id_fk",
+          "tableFrom": "T_products",
+          "tableTo": "T_categories",
+          "columnsFrom": [
+            "C_category_id"
+          ],
+          "columnsTo": [
+            "C_category_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "T_products_C_product_id": {
+          "name": "T_products_C_product_id",
+          "columns": [
+            "C_product_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_sales": {
+      "name": "T_sales",
+      "columns": {
+        "C_sales_id": {
+          "name": "C_sales_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_user_id": {
+          "name": "C_user_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_sales_date": {
+          "name": "C_sales_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_delivery_id": {
+          "name": "C_delivery_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_sales_C_user_id_T_users_C_user_id_fk": {
+          "name": "T_sales_C_user_id_T_users_C_user_id_fk",
+          "tableFrom": "T_sales",
+          "tableTo": "T_users",
+          "columnsFrom": [
+            "C_user_id"
+          ],
+          "columnsTo": [
+            "C_user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_sales_C_delivery_id_T_deliveries_C_delivery_id_fk": {
+          "name": "T_sales_C_delivery_id_T_deliveries_C_delivery_id_fk",
+          "tableFrom": "T_sales",
+          "tableTo": "T_deliveries",
+          "columnsFrom": [
+            "C_delivery_id"
+          ],
+          "columnsTo": [
+            "C_delivery_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "T_sales_C_sales_id": {
+          "name": "T_sales_C_sales_id",
+          "columns": [
+            "C_sales_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_sales_details": {
+      "name": "T_sales_details",
+      "columns": {
+        "C_detail_id": {
+          "name": "C_detail_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_sales_id": {
+          "name": "C_sales_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_quantity": {
+          "name": "C_quantity",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_price": {
+          "name": "C_price",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_sales_details_C_sales_id_T_sales_C_sales_id_fk": {
+          "name": "T_sales_details_C_sales_id_T_sales_C_sales_id_fk",
+          "tableFrom": "T_sales_details",
+          "tableTo": "T_sales",
+          "columnsFrom": [
+            "C_sales_id"
+          ],
+          "columnsTo": [
+            "C_sales_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "T_sales_details_C_detail_id": {
+          "name": "T_sales_details_C_detail_id",
+          "columns": [
+            "C_detail_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_sizes": {
+      "name": "T_sizes",
+      "columns": {
+        "C_size_id": {
+          "name": "C_size_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_height": {
+          "name": "C_height",
+          "type": "decimal(5,2)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "C_width": {
+          "name": "C_width",
+          "type": "decimal(5,2)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "C_depth": {
+          "name": "C_depth",
+          "type": "decimal(5,2)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "T_sizes_C_size_id": {
+          "name": "T_sizes_C_size_id",
+          "columns": [
+            "C_size_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "T_tags": {
+      "name": "T_tags",
+      "columns": {
+        "C_tag_id": {
+          "name": "C_tag_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_tag": {
+          "name": "C_tag",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "T_tags_C_tag_id": {
+          "name": "T_tags_C_tag_id",
+          "columns": [
+            "C_tag_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "T_tags_C_tag_unique": {
+          "name": "T_tags_C_tag_unique",
+          "columns": [
+            "C_tag"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "T_users": {
+      "name": "T_users",
+      "columns": {
+        "C_user_id": {
+          "name": "C_user_id",
+          "type": "serial",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "C_full_name": {
+          "name": "C_full_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "C_nickname": {
+          "name": "C_nickname",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_email": {
+          "name": "C_email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_password": {
+          "name": "C_password",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "C_birth_date": {
+          "name": "C_birth_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "C_phone_number": {
+          "name": "C_phone_number",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "C_introduction": {
+          "name": "C_introduction",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "C_prefecture_id": {
+          "name": "C_prefecture_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_users_C_prefecture_id_T_prefectures_C_prefecture_id_fk": {
+          "name": "T_users_C_prefecture_id_T_prefectures_C_prefecture_id_fk",
+          "tableFrom": "T_users",
+          "tableTo": "T_prefectures",
+          "columnsFrom": [
+            "C_prefecture_id"
+          ],
+          "columnsTo": [
+            "C_prefecture_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "T_users_C_user_id": {
+          "name": "T_users_C_user_id",
+          "columns": [
+            "C_user_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "T_users_C_nickname_unique": {
+          "name": "T_users_C_nickname_unique",
+          "columns": [
+            "C_nickname"
+          ]
+        },
+        "T_users_C_email_unique": {
+          "name": "T_users_C_email_unique",
+          "columns": [
+            "C_email"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    }
+  },
+  "views": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "tables": {},
+    "indexes": {}
+  }
+}

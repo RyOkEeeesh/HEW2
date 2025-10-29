@@ -1,31 +1,64 @@
 'use client';
 
-import { addUser } from "@/app/lib/sql/page";
-import { useState } from "react";
+import { addUser, getBuyHistory, getUsers, getItems } from "@/app/lib/sql/page";
+import { users } from "@/app/lib/sql/sql_class";
+import { useEffect, useState } from "react";
 
-
+type User = typeof users.$inferSelect;
+type UserWithoutPassword = Omit<User, 'password'>;
 
 export default function Home() {
-  const [user, setUser] = useState<string>("")
-  const [password, setPassword] = useState<string>("");
-  const [email, setEmail] = useState<string>("");
-  const inputDatas = [
-    { type: "text", text: "user", view: user, set: setUser },
-    { type: "password", text: "password", view: password, set: setPassword },
-    { type: "email", text: "email", view: email, set: setEmail }
-  ]
+  const [users, setUsers] = useState<UserWithoutPassword[]>([]);
+  const [buyhistory, setBuyHistory] = useState<any[]>([]);
+  const [item, setItem] = useState<any[]>([]);
 
-  return <div>
-    {
-      inputDatas.map((e, k) =>
-        <div key={k} className="w-52 h-20 flex gap-5 bg-stone-400">
-          <p>{e.text}</p>
-          <input type={e.type} className="size-full" value={e.view} onChange={(i) => e.set(i.target.value)} />
-        </div>)
-    }
-    <button onClick={() => {
-      if (user != "" && password != "" && email != "")
-        addUser({ nickName: user, password: password, email: email })
-    }}>aaa</button>
-  </div>
+  useEffect(() => {
+    getBuyHistory().then(res => {
+      setBuyHistory(res);
+    })
+    getUsers().then(res => {
+      console.log(res);
+      setUsers(res);
+    });
+    getItems({ id: 1 }).then(res => {
+      setItem(res)
+    })
+
+  }, []);
+
+  return (<div>
+    <p>sqlテスト</p>
+    <div>
+      {users.length === 0 ? (
+        <p>データを読み込み中...</p>
+      ) : (
+        <pre style={{
+          padding: '15px',
+          borderRadius: '5px'
+        }}>
+          {JSON.stringify(users, null, 2)}
+        </pre>
+      )}
+      {buyhistory.length === 0 ? (
+        <p>データを読み込み中...</p>
+      ) : (
+        <pre style={{
+          padding: '15px',
+          borderRadius: '5px'
+        }}>
+          {JSON.stringify(buyhistory, null, 2)}
+        </pre>
+      )}
+      {item.length === 0 ? (
+        <p>データを読み込み中...</p>
+      ) : (
+        <pre style={{
+          padding: '15px',
+          borderRadius: '5px'
+        }}>
+          {JSON.stringify(item, null, 2)}
+        </pre>
+      )}
+    </div>
+  </div>);
 }
