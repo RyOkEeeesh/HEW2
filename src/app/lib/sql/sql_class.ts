@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { Many, not, relations } from "drizzle-orm";
 import {
   date,
   mysqlTable,
@@ -63,7 +63,6 @@ export const payment = mysqlTable("T_payments", {
   paymentMethodID: int("C_payment_method_id").references(
     () => paymentMethods.paymentID,
   ),
-  paymentTypeID: int("C_payment_type_id"), //!←いらなくね
 });
 export const paymentRelations = relations(payment, ({ one }) => ({
   user: one(users, {
@@ -94,14 +93,13 @@ export const products = mysqlTable("T_products", {
   product_description: varchar("C_product_description", {
     length: 255,
   }).notNull(),
-  creatorID: int("C_creator_id").references(() => users.id),
+  creatorID: int("C_user_id").references(() => users.id),
   listingDate: date("C_listing_date").notNull(),
-  categoryID: int("C_category_id").references(() => categories.categoryID),
 });
 export const productsRelations = relations(products, ({ one }) => ({
-  categorie: one(categories, {
-    fields: [products.categoryID],
-    references: [categories.categoryID],
+  creator: one(users, {
+    fields: [products.creatorID],
+    references: [users.id],
   }),
 }));
 //カテゴリー
@@ -119,14 +117,6 @@ export const tags = mysqlTable("T_tags", {
 });
 //商品詳細
 export const productDetails = mysqlTable("T_product_details", {
-  /*
-  _product_detail_id INT AUTO_INCREMENT PRIMARY KEY,
-  C_product_id INT,
-  C_payment_type_id INT, //! ???????←これ価格じゃね
-  C_delivery_id INT, //! ???????←ここで管理する必要なくね
-  C_unit_price DECIMAL(10,2),
-  FOREIGN KEY (C_product_id) REFERENCES T_products(C_product_id),
-  FOREIGN KEY (C_delivery_id) REFERENCES T_deliveries(C_delivery_id)*/
   productDetailID: serial("_product_detail_id")
     .notNull()
     .autoincrement()
@@ -135,7 +125,7 @@ export const productDetails = mysqlTable("T_product_details", {
   value: int("value").notNull(),
   object: int("C_object_id")
     .notNull()
-    .references(() => object.itemID), //!後で .sql内にないから追加
+    .references(() => object.itemID),
 });
 export const productDetailsRelations = relations(
   productDetails,
@@ -271,6 +261,20 @@ export const deliveryRelations = relations(delivery, ({ one }) => ({
     references: [deliveryCompanies.deliveryCompanyID],
   }),
 }));
+//配送ステータス
+export const deliveryStatus = mysqlTable("T_delivery_statuses", {
+  deliveryStatusID: serial("C_delivery_status_id")
+    .notNull()
+    .autoincrement()
+    .primaryKey(),
+  status: varchar("C_status", { length: 255 }).notNull().unique(),
+});
+export const deliveryStatusRelations = relations(
+  deliveryStatus,
+  ({ many }) => ({
+    delivery: many(delivery),
+  }),
+);
 //配送業者
 export const deliveryCompanies = mysqlTable("T_delivery_companies", {
   deliveryCompanyID: serial("C_delivery_company_id")
