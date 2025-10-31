@@ -20,7 +20,7 @@ const item: ItemInfo = {
   price: 25100,
   userid: '12345',
   itemid: '98765',
-  amount: 2,
+  amount: 1,
 }
 
 const testData: TestData = {
@@ -64,12 +64,30 @@ function ItemList({item} : {
 
 export default function Home(){
     return <MainNavgation>
-        <div className='box-content h-auto w-fit rounded-lg border-2 bg-white m-15' >
+      <div className='flex  w-auto h-auto'>
+        <div className='box-content max-h-48 w-fit rounded-lg border-2 bg-white m-5' >
             <div className='flex-col mx-auto space-y-3 w-fit'>
                 {
                   testData.items.map((item, i) => <ItemList key={i} item={item} />)
                 }
             </div>
         </div>
+        <div className='box-content h-96 w-48 rounded-lg border-2 bg-white m-7 '>
+          <div>
+            <p className="text-2xl  text-black">￥  円</p>
+            <p className='text-black'>消費税: xxxx</p>
+            <p className="mt-2 text-black">配送業者: </p>
+            <p className='text-black'>送料: xxxx</p>
+            <div className="mt-4">
+              <p className='text-black'>お届け先: </p>
+              <p className='text-black'>到着日</p>
+            </div>
+          </div>
+ 
+          <button className="w-48 absolute bottom-4 bg-orange-400 text-black font-medium py-3 rounded-full hover:bg-orange-500 ">
+            お支払い
+          </button>
+        </div>
+      </div>
     </MainNavgation>
 }
