@@ -1,6 +1,6 @@
 'use client';
 
-import { addUser, getBuyHistory, getUsers, getItems } from "@/app/lib/sql/page";
+import { addUser, getBuyHistory, getUsers, getItems, getUserItems } from "@/app/lib/sql/page";
 import { users } from "@/app/lib/sql/sql_class";
 import { useEffect, useState } from "react";
 
@@ -10,8 +10,9 @@ type UserWithoutPassword = Omit<User, 'password'>;
 export default function Home() {
   const [users, setUsers] = useState<UserWithoutPassword[]>([]);
   const [buyhistory, setBuyHistory] = useState<any[]>([]);
+  const [itemUser, setItemUser] = useState<any[]>([]);
   const [item, setItem] = useState<any[]>([]);
-
+  const [seed, setSeed] = useState<number>();
   useEffect(() => {
     getBuyHistory().then(res => {
       setBuyHistory(res);
@@ -20,8 +21,9 @@ export default function Home() {
       console.log(res);
       setUsers(res);
     });
-    getItems({ id: 1 }).then(res => {
-      setItem(res)
+    getItems({ limit: 10 }).then(res => {
+      setItem(res.data)
+      setSeed(res.seed)
     })
 
   }, []);
@@ -49,7 +51,7 @@ export default function Home() {
           {JSON.stringify(buyhistory, null, 2)}
         </pre>
       )}
-      {item.length === 0 ? (
+      {itemUser.length === 0 ? (
         <p>データを読み込み中...</p>
       ) : (
         <pre style={{
@@ -58,6 +60,21 @@ export default function Home() {
         }}>
           {JSON.stringify(item, null, 2)}
         </pre>
+      )}
+
+      {item.length === 0 ? (
+        <p>データを読み込み中...</p>
+      ) : (
+        <div>
+          {seed}
+          <pre style={{
+            padding: '15px',
+            borderRadius: '5px'
+          }}>
+            {JSON.stringify(item, null, 2)}
+          </pre>
+        </div>
+
       )}
     </div>
   </div>);
