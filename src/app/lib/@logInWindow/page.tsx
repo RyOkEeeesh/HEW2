@@ -2,7 +2,7 @@
 import { PiGoogleLogoBold, } from "react-icons/pi";
 import { FaDiscord, FaXTwitter } from "react-icons/fa6";
 import { FiGithub } from "react-icons/fi";
-import { FaFigma } from "react-icons/fa";
+import { FaInstagram } from "react-icons/fa";
 
 import { handleSignIn } from "./actions"
 import { signIn } from "next-auth/react";
@@ -48,9 +48,8 @@ export function SignIn({ isClose }: { isClose: Dispatch<SetStateAction<boolean>>
             {
               [
                 { pv: "google", dom: <PiGoogleLogoBold size={30} /> },
-                { pv: "github", dom: <FiGithub size={30} /> },
                 { pv: "discord", dom: <FaDiscord size={30} /> },
-                { pv: "figma", dom: <FaFigma size={30} /> },
+                { pv: "instagram", dom: <FaInstagram size={30} /> },
                 { pv: "twitter", dom: <FaXTwitter size={30} /> }].map((e, k) => <button key={k} onClick={() => signIn(e.pv, { callbackUrl: "/" })}>
                   {e.dom}
                 </button>)
