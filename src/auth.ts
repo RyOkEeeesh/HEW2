@@ -5,7 +5,6 @@ import Discord from "next-auth/providers/discord";
 import Instagram from "next-auth/providers/instagram";
 import Twitter from "next-auth/providers/twitter";
 import Credentials from "next-auth/providers/credentials";
-
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Google,
