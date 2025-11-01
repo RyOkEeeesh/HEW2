@@ -1,7 +1,7 @@
-import { itemview } from "@/app/types/item";
+import { ItemView } from "@/app/types/item";
 import { ReactNode } from "react";
 
-export function ItemViewPoint({ items }: { items: itemview[] }): ReactNode {
+export function ItemViewPoint({ items }: { items: ItemView[] }): ReactNode {
   if (items == null) return
 
   return (
