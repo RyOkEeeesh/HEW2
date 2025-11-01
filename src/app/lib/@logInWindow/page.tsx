@@ -1,10 +1,7 @@
 'use client'
 import { PiGoogleLogoBold, } from "react-icons/pi";
 import { FaDiscord, FaXTwitter } from "react-icons/fa6";
-import { FiGithub } from "react-icons/fi";
 import { FaInstagram } from "react-icons/fa";
-
-import { handleSignIn } from "./actions"
 import { signIn, useSession } from "next-auth/react";
 import { X } from "lucide-react";
 import { Dispatch, SetStateAction, useState } from "react";
