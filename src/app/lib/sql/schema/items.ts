@@ -1,3 +1,4 @@
+import "server-only";
 import { relations } from "drizzle-orm";
 import { pgTable, integer, decimal, varchar } from "drizzle-orm/pg-core";
 import { productDetails } from "./products";

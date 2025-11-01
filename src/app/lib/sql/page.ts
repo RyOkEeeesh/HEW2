@@ -1,8 +1,11 @@
 "use server";
+import "server-only";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { eq } from "drizzle-orm";
 import pg from "pg";
 import { products, sales, users } from "./schema";
+import { FunctionParameter } from "three/examples/jsm/transpiler/AST.js";
+import bcrypt from "bcryptjs";
 
 const { Pool } = pg;
 
@@ -50,17 +53,16 @@ export async function getBuyHistory() {
   return await db.select().from(sales);
 }
 
-export async function addUser(params: {
-  nickName: string;
-  password: string;
-  email: string;
-}) {
-  await db.insert(users).values({
-    nickName: params.nickName,
-    password: params.password,
+export async function addUser(params: { password: string; email: string }) {
+  const hashedPassword = await bcrypt.hash(params.password, 10);
+
+  const t = await db.insert(users).values({
+    nickName: params.email,
+    password: hashedPassword,
     email: params.email,
   });
-  return { success: true };
+  console.log(t);
+  return {};
 }
 
 // シード値を使った疑似乱数生成器
@@ -122,4 +124,24 @@ export async function getUserItems(params: { id: number }) {
     console.error("Error fetching items:", error);
     throw error;
   }
+}
+
+export async function getuserLogInEmail(params: {
+  email: string;
+  password: string;
+}) {
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, params.email));
+
+  if (result.length === 0) {
+    return false;
+  }
+
+  const isPasswordValid = await bcrypt.compare(
+    params.password,
+    result[0].password,
+  );
+  return isPasswordValid;
 }
