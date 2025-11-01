@@ -1,38 +1,29 @@
-/**
- * @fileoverview 繧ｿ繧ｰ髢｢騾｣縺ｮ繝・・繝悶Ν螳夂ｾｩ
- */
-
 import { relations } from "drizzle-orm";
-import { mysqlTable, bigint, int } from "drizzle-orm/mysql-core";
-import { categories } from "./masters";
+import { mysqlTable, int, varchar } from "drizzle-orm/mysql-core";
 import { products } from "./products";
-
-/**
- * 繧ｿ繧ｰ繝槭せ繧ｿ繝・・繝悶Ν (T_tags)
- *
- * @description 蝠・刀縺ｫ莉倥￠繧九ち繧ｰ諠・ｱ繧堤ｮ｡逅・
- */
 export const tags = mysqlTable("T_tags", {
-  /** 繧ｿ繧ｰID - serial().notNull().primaryKey() */
-  tagID: bigint("C_tag_id", { mode: "number", unsigned: true }).notNull().primaryKey().autoincrement(),
-  /** 繧ｫ繝・ざ繝ｪ繝ｼID - int().notNull().references(categories.categoryID) */
+  tagID: int("C_tag_id").autoincrement().primaryKey(),
   categorieID: int("C_categorie_id")
     .notNull()
-    .references(() => categories.categoryID),
-  /** 蝠・刀ID - int().notNull().references(products.productID) */
+    .references(() => categories.categoriesID),
   productID: int("C_product_id")
     .notNull()
     .references(() => products.productID),
 });
-
+export const categories = mysqlTable("T_categories", {
+  categoriesID: int("C_categories_id").autoincrement().primaryKey(),
+  name: varchar("C_categories_name").notNull().unique(),
+});
+export const categoriesRelations = relations(categories, ({ many }) => ({
+  tag: many(tags),
+}));
 export const tagsRelations = relations(tags, ({ one }) => ({
   category: one(categories, {
     fields: [tags.categorieID],
-    references: [categories.categoryID],
+    references: [categories.categoriesID],
   }),
   product: one(products, {
     fields: [tags.productID],
     references: [products.productID],
   }),
 }));
-
