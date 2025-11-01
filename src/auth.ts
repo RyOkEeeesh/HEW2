@@ -1,9 +1,11 @@
+import "server-only";
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Discord from "next-auth/providers/discord";
 import Instagram from "next-auth/providers/instagram";
 import Twitter from "next-auth/providers/twitter";
 import Credentials from "next-auth/providers/credentials";
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Google,
@@ -12,17 +14,39 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     Twitter,
     Credentials({
       credentials: {
-        email: { type: "Email", label: "Email" },
+        email: { type: "email", label: "Email" },
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        const response = await fetch("http://localhost:3000/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(credentials),
-        });
-        if (!response.ok) return null;
-        return (await response.json()) ?? null;
+        if (!credentials?.email || !credentials?.password) {
+          return null;
+        }
+
+        const email = credentials.email as string;
+        const password = credentials.password as string;
+
+        // サーバー専用のユーザー検証関数は動的 import する
+        // これによりトップレベルで server-only なモジュールが読み込まれず、
+        // middleware がこのファイルを import しても Edge ランタイムが壊れない
+        const userModule = await import("@/app/api/(sqlcall)/user");
+        const isValid = await userModule.getuserLogInEmail({ email, password });
+
+        if (!isValid) {
+          return null;
+        }
+
+        const user = await userModule.getUserByEmail(email);
+
+        if (!user) {
+          return null;
+        }
+
+        // NextAuthに返すユーザーオブジェクト
+        return {
+          id: user.id.toString(),
+          email: user.email,
+          name: user.name || user.nickName,
+        };
       },
     }),
   ],
