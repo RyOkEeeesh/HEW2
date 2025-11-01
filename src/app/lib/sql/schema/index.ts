@@ -1,51 +1,13 @@
 /**
- * @fileoverview チE�Eタベ�Eススキーマ定義 - メインエクスポ�EチE
- *
- * ## チE�Eブル一覧
- *
- * ### マスタチE�Eブル
- * - `material`: 素材�Eスタ (materialID, materialName, detail)
- * - `size`: サイズマスタ (sizeID, height, width, depth)
- * - `categories`: カチE��リーマスタ
- * - `prefectures`: 都道府県マスタ
- * - `paymentMethods`: 支払い方法�Eスタ
- * - `deliveryStatus`: 配送スチE�Eタスマスタ
- * - `deliveryCompanies`: 配送業老E�Eスタ
- * - `tags`: タグマスタ
- *
- * ### メインチE�Eブル
- * - `users`: ユーザー惁E��
- * - `products`: 啁E��基本惁E��
- * - `productDetails`: 啁E��詳細惁E�� (価格、アイチE��との紐付け)
- * - `object`: アイチE��(物)惁E��
- * - `sales`: 売上情報
- * - `salesDetails`: 売上�E細惁E��
- * - `delivery`: 配送情報
- *
- * ### 関連チE�Eブル
- * - `favorite`: お気に入めE
- * - `follows`: フォロー関俁E
- * - `payment`: 支払い惁E��
+ * @fileoverview テーブルスキーマ
  */
 
-// ユーザー関連
 export * from "./users";
 export * from "./follows";
-
-// 啁E��関連
 export * from "./products";
 export * from "./tags";
 export * from "./items";
-
-// お気に入めE
 export * from "./favorites";
-
-// 支払い
 export * from "./payment";
-
-// 売上�E配送E
 export * from "./sales";
 export * from "./delivery";
-
-// マスタ
-export * from "./masters";

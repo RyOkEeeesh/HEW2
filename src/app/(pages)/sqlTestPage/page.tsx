@@ -1,7 +1,7 @@
 'use client';
 
 import { addUser, getBuyHistory, getUsers, getItems, getUserItems } from "@/app/lib/sql/page";
-import { users } from "@/app/lib/sql/sql_class";
+import { users } from "@/app/lib/sql/schema";
 import { useEffect, useState } from "react";
 
 type User = typeof users.$inferSelect;

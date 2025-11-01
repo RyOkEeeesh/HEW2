@@ -1,32 +1,32 @@
-/**
- * @fileoverview 繧｢繧､繝・Β(迚ｩ)髢｢騾｣縺ｮ繝・・繝悶Ν螳夂ｾｩ
- */
-
 import { relations } from "drizzle-orm";
-import { mysqlTable, bigint, int } from "drizzle-orm/mysql-core";
-import { size, material } from "./masters";
+import { mysqlTable, int, decimal, varchar } from "drizzle-orm/mysql-core";
 import { productDetails } from "./products";
-
-/**
- * 繧｢繧､繝・Β(迚ｩ)繝・・繝悶Ν (T_items)
- *
- * @description 螳滄圀縺ｮ迚ｩ逅・噪縺ｪ繧｢繧､繝・Β縺ｮ諠・ｱ(繧ｵ繧､繧ｺ縲∫ｴ譚舌∝惠蠎ｫ)繧堤ｮ｡逅・
- */
 export const object = mysqlTable("T_items", {
-  /** 繧｢繧､繝・ΒID - serial().notNull().primaryKey() */
-  itemID: bigint("C_item_id", { mode: "number", unsigned: true }).notNull().primaryKey().autoincrement(),
-  /** 繧ｵ繧､繧ｺID - int().notNull().references(size.sizeID) */
+  itemID: int("C_item_id").autoincrement().primaryKey(),
   sizeID: int("C_size_id")
     .notNull()
     .references(() => size.sizeID),
-  /** 邏譚蝕D - int().notNull().references(material.materialID) */
   materialID: int("C_material_id")
     .notNull()
     .references(() => material.materialID),
-  /** 蝨ｨ蠎ｫ謨ｰ - int().notNull() */
   stock: int("C_stock").notNull(),
 });
-
+export const size = mysqlTable("T_size", {
+  sizeID: int("C_size_id").autoincrement().primaryKey(),
+  width: decimal("C_width", { precision: 5, scale: 2 }),
+  height: decimal("C_height", { precision: 5, scale: 2 }),
+  depth: decimal("C_depth", { precision: 5, scale: 2 }),
+});
+export const sizeRelations = relations(size, ({ many }) => ({
+  object: many(object),
+}));
+export const material = mysqlTable("T_material", {
+  materialID: int("C_material_id").autoincrement().primaryKey(),
+  name: varchar("C_name", { length: 255 }).unique(),
+});
+export const materialRelations = relations(material, ({ many }) => ({
+  object: many(object),
+}));
 export const objectRelations = relations(object, ({ one, many }) => ({
   size: one(size, {
     fields: [object.sizeID],
@@ -38,4 +38,3 @@ export const objectRelations = relations(object, ({ one, many }) => ({
   }),
   productDetails: many(productDetails),
 }));
-
