@@ -3,12 +3,13 @@ import { defineConfig } from "drizzle-kit";
 export default defineConfig({
   schema: "./src/app/lib/sql/schema/index.ts",
   out: "./drizzle",
-  dialect: "mysql",
+  dialect: "postgresql",
   dbCredentials: {
     host: "127.0.0.1",
-    port: 3307,
-    user: "root",
+    port: 5433,
+    user: "postgres",
     password: "qqq",
     database: "hew2_db",
+    ssl: false,
   },
 });

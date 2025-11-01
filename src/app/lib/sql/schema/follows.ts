@@ -1,13 +1,13 @@
 import { relations } from "drizzle-orm";
-import { mysqlTable, int } from "drizzle-orm/mysql-core";
+import { pgTable, integer } from "drizzle-orm/pg-core";
 import { users } from "./users";
 
-export const follows = mysqlTable("T_follows", {
-  followID: int("C_follow_id").autoincrement().primaryKey(),
-  userID: int("C_user_id")
+export const follows = pgTable("T_follows", {
+  followID: integer("C_follow_id").primaryKey().generatedAlwaysAsIdentity(),
+  userID: integer("C_user_id")
     .notNull()
     .references(() => users.id),
-  followingID: int("C_following_id")
+  followingID: integer("C_following_id")
     .notNull()
     .references(() => users.id),
 });

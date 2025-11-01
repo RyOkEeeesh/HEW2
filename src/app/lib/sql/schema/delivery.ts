@@ -1,12 +1,12 @@
 import { relations } from "drizzle-orm";
-import { date, mysqlTable, varchar, int } from "drizzle-orm/mysql-core";
+import { date, pgTable, varchar, integer } from "drizzle-orm/pg-core";
 
-export const delivery = mysqlTable("T_delivery", {
-  deliveryID: int("C_delivery_id").primaryKey().autoincrement(),
-  companyID: int("C_delivery_company_id")
+export const delivery = pgTable("T_delivery", {
+  deliveryID: integer("C_delivery_id").primaryKey().generatedAlwaysAsIdentity(),
+  companyID: integer("C_delivery_company_id")
     .notNull()
     .references(() => deliveryCompany.companyID),
-  status: int("C_delivery_status_id")
+  status: integer("C_delivery_status_id")
     .notNull()
     .references(() => deliveryStatus.statusID),
   address: varchar("C_destination_address", {
@@ -16,8 +16,8 @@ export const delivery = mysqlTable("T_delivery", {
   deliveryDate: date("C_delivery_date"),
 });
 
-export const deliveryStatus = mysqlTable("T_delivery_status", {
-  statusID: int("C_status_id").autoincrement().primaryKey(),
+export const deliveryStatus = pgTable("T_delivery_status", {
+  statusID: integer("C_status_id").primaryKey().generatedAlwaysAsIdentity(),
   status: varchar("C_status", { length: 255 }).notNull().unique(),
 });
 export const deliveryStatusRelations = relations(
@@ -27,8 +27,8 @@ export const deliveryStatusRelations = relations(
   }),
 );
 
-export const deliveryCompany = mysqlTable("T_delivery_company", {
-  companyID: int("C_company_id").autoincrement().primaryKey(),
+export const deliveryCompany = pgTable("T_delivery_company", {
+  companyID: integer("C_company_id").primaryKey().generatedAlwaysAsIdentity(),
   companyName: varchar("C_company_name", { length: 255 }),
 });
 export const deliveryCompanyRelations = relations(

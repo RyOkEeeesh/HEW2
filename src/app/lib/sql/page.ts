@@ -1,19 +1,20 @@
 "use server";
-import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { eq } from "drizzle-orm";
-import mysql from "mysql2/promise";
+import pg from "pg";
 import { products, sales, users } from "./schema";
 
+const { Pool } = pg;
+
 // コネクションプールを作成（シングルトン）
-const pool = mysql.createPool({
+const pool = new Pool({
   host: "127.0.0.1",
-  port: 3307,
-  user: "root",
+  port: 5433,
+  user: "postgres",
   password: "qqq",
   database: "hew2_db",
-  waitForConnections: true,
-  connectionLimit: 10, // 最大接続数
-  queueLimit: 0,
+  max: 10, // 最大接続数
+  ssl: false, // SSL無効化
 });
 
 const db = drizzle(pool);

@@ -1,22 +1,22 @@
 import { relations } from "drizzle-orm";
-import { date, mysqlTable, int } from "drizzle-orm/mysql-core";
+import { date, pgTable, integer } from "drizzle-orm/pg-core";
 import { users } from "./users";
-export const sales = mysqlTable("T_sales", {
-  salesID: int("C_sales_id").autoincrement().primaryKey(),
-  userID: int("C_user_id")
+export const sales = pgTable("T_sales", {
+  salesID: integer("C_sales_id").primaryKey().generatedAlwaysAsIdentity(),
+  userID: integer("C_user_id")
     .notNull()
     .references(() => users.id),
   saleDate: date("C_sales_date").notNull(),
-  deliveryID: int("C_delivery_id").notNull(),
+  deliveryID: integer("C_delivery_id").notNull(),
 });
 
-export const salesDetails = mysqlTable("T_sales_details", {
-  detailsID: int("C_detail_id").autoincrement().primaryKey(),
-  salesID: int("C_sales_id")
+export const salesDetails = pgTable("T_sales_details", {
+  detailsID: integer("C_detail_id").primaryKey().generatedAlwaysAsIdentity(),
+  salesID: integer("C_sales_id")
     .notNull()
     .references(() => sales.salesID),
-  quantity: int("C_quantity").notNull(),
-  price: int("C_price").notNull(),
+  quantity: integer("C_quantity").notNull(),
+  price: integer("C_price").notNull(),
 });
 
 export const salesDetailsRelations = relations(salesDetails, ({ one }) => ({

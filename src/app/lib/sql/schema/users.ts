@@ -1,24 +1,24 @@
 import { relations } from "drizzle-orm";
-import { date, mysqlTable, serial, varchar, int } from "drizzle-orm/mysql-core";
+import { date, pgTable, varchar, integer } from "drizzle-orm/pg-core";
 import { favorite } from "./favorites";
 import { follows } from "./follows";
 import { payment } from "./payment";
 import { sales } from "./sales";
 
-export const users = mysqlTable("T_users", {
-  id: serial("C_user_id").autoincrement().primaryKey(),
+export const users = pgTable("T_users", {
+  id: integer("C_user_id").primaryKey().generatedAlwaysAsIdentity(),
   name: varchar("C_full_name", { length: 255 }),
-  nickName: varchar("C_nickname", { length: 255 }).unique().notNull(),
-  email: varchar("C_email", { length: 255 }).unique().notNull(),
+  nickName: varchar("C_nickname", { length: 255 }).notNull().unique(),
+  email: varchar("C_email", { length: 255 }).notNull().unique(),
   password: varchar("C_password", { length: 255 }).notNull(),
   birthday: date("C_birth_date"),
   phone: varchar("C_phone_number", { length: 20 }),
   introduction: varchar("C_introduction", { length: 255 }),
-  prefecture: int("C_prefecture_id").references(() => prefectures.prefectureID),
+  prefecture: integer("C_prefecture_id").references(() => prefectures.prefectureID),
 });
-export const prefectures = mysqlTable("T_prefectures", {
-  prefectureID: int("C_prefecture_id").autoincrement().primaryKey(),
-  name: varchar("C_prefecture_name").notNull().unique(),
+export const prefectures = pgTable("T_prefectures", {
+  prefectureID: integer("C_prefecture_id").primaryKey().generatedAlwaysAsIdentity(),
+  name: varchar("C_prefecture_name", { length: 255 }).notNull().unique(),
 });
 export const prefecturesRelations = relations(prefectures, ({ many }) => ({
   user: many(users),
@@ -30,7 +30,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   }),
   sales: many(sales),
   favorites: many(favorite),
-  following: many(follows, { relationName: "follower" }),
-  followers: many(follows, { relationName: "following" }),
+  following: many(follows),
+  followers: many(follows),
   payment: many(payment),
 }));

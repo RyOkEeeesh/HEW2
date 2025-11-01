@@ -1,18 +1,20 @@
 import { relations } from "drizzle-orm";
-import { mysqlTable, int, varchar } from "drizzle-orm/mysql-core";
+import { pgTable, integer, varchar } from "drizzle-orm/pg-core";
 import { products } from "./products";
-export const tags = mysqlTable("T_tags", {
-  tagID: int("C_tag_id").autoincrement().primaryKey(),
-  categorieID: int("C_categorie_id")
+export const tags = pgTable("T_tags", {
+  tagID: integer("C_tag_id").primaryKey().generatedAlwaysAsIdentity(),
+  categorieID: integer("C_categorie_id")
     .notNull()
     .references(() => categories.categoriesID),
-  productID: int("C_product_id")
+  productID: integer("C_product_id")
     .notNull()
     .references(() => products.productID),
 });
-export const categories = mysqlTable("T_categories", {
-  categoriesID: int("C_categories_id").autoincrement().primaryKey(),
-  name: varchar("C_categories_name").notNull().unique(),
+export const categories = pgTable("T_categories", {
+  categoriesID: integer("C_categories_id")
+    .primaryKey()
+    .generatedAlwaysAsIdentity(),
+  name: varchar("C_categories_name", { length: 255 }).notNull().unique(),
 });
 export const categoriesRelations = relations(categories, ({ many }) => ({
   tag: many(tags),
