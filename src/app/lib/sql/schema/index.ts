@@ -1,7 +1,7 @@
 /**
  * @fileoverview テーブルスキーマ
  */
-
+import "server-only";
 export * from "./users";
 export * from "./follows";
 export * from "./products";
