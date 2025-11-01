@@ -1,3 +1,4 @@
+import "server-only";
 import { relations } from "drizzle-orm";
 import { date, pgTable, varchar, integer } from "drizzle-orm/pg-core";
 import { favorite } from "./favorites";
@@ -14,10 +15,14 @@ export const users = pgTable("T_users", {
   birthday: date("C_birth_date"),
   phone: varchar("C_phone_number", { length: 20 }),
   introduction: varchar("C_introduction", { length: 255 }),
-  prefecture: integer("C_prefecture_id").references(() => prefectures.prefectureID),
+  prefecture: integer("C_prefecture_id").references(
+    () => prefectures.prefectureID,
+  ),
 });
 export const prefectures = pgTable("T_prefectures", {
-  prefectureID: integer("C_prefecture_id").primaryKey().generatedAlwaysAsIdentity(),
+  prefectureID: integer("C_prefecture_id")
+    .primaryKey()
+    .generatedAlwaysAsIdentity(),
   name: varchar("C_prefecture_name", { length: 255 }).notNull().unique(),
 });
 export const prefecturesRelations = relations(prefectures, ({ many }) => ({
