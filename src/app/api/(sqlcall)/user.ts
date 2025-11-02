@@ -3,6 +3,7 @@ import "server-only";
 import { products, sales, users } from "@/app/lib/sql/schema";
 import { db } from "@/app/lib/sql/sqlConnect";
 import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 export async function getUsers() {
   return await db
