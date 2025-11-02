@@ -2,13 +2,16 @@ import "server-only";
 import { relations } from "drizzle-orm";
 import { date, pgTable, integer } from "drizzle-orm/pg-core";
 import { users } from "./users";
+import { delivery } from "./delivery";
 export const sales = pgTable("T_sales", {
   salesID: integer("C_sales_id").primaryKey().generatedAlwaysAsIdentity(),
   userID: integer("C_user_id")
     .notNull()
     .references(() => users.id),
   saleDate: date("C_sales_date").notNull(),
-  deliveryID: integer("C_delivery_id").notNull(),
+  deliveryID: integer("C_delivery_id")
+    .notNull()
+    .references(() => delivery.deliveryID),
 });
 
 export const salesDetails = pgTable("T_sales_details", {
@@ -27,6 +30,10 @@ export const salesDetailsRelations = relations(salesDetails, ({ one }) => ({
   }),
 }));
 export const salesRelations = relations(sales, ({ many, one }) => ({
+  delivery: one(delivery, {
+    fields: [sales.deliveryID],
+    references: [delivery.deliveryID],
+  }),
   salesDetails: many(salesDetails),
   user: one(users, {
     fields: [sales.userID],
