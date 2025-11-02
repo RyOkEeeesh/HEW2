@@ -1,4 +1,3 @@
-import "server-only";
 import { relations } from "drizzle-orm";
 import { date, pgTable, varchar, integer } from "drizzle-orm/pg-core";
 import { users } from "./users";

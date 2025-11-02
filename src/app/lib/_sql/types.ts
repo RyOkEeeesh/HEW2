@@ -1,4 +1,3 @@
-import "server-only";
 /**
  * @fileoverview データベース型定義
  */
