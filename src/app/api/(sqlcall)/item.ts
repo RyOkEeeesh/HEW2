@@ -1,7 +1,7 @@
 "use server";
 import "server-only";
-import { products, sales, users } from "@/app/lib/sql/schema";
-import { db } from "@/app/lib/sql/sqlConnect";
+import { products, sales, users } from "@/app/lib/_sql/_schema";
+import { db } from "@/app/lib/_sql/sqlConnect";
 import { eq } from "drizzle-orm";
 
 // シード値を使った疑似乱数生成器
