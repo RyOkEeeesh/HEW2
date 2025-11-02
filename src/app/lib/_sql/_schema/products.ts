@@ -3,6 +3,7 @@ import { date, pgTable, varchar, integer } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { tags } from "./tags";
 import { object } from "./items";
+import { salesDetails } from "./sales";
 
 export const products = pgTable("T_products", {
   productID: integer("C_product_id").primaryKey().generatedAlwaysAsIdentity(),
@@ -34,13 +35,17 @@ export const productDetails = pgTable("T_product_details", {
     .references(() => object.itemID),
 });
 
-export const productDetailsRelations = relations(productDetails, ({ one }) => ({
-  object: one(object, {
-    fields: [productDetails.object],
-    references: [object.itemID],
+export const productDetailsRelations = relations(
+  productDetails,
+  ({ one, many }) => ({
+    sales: many(salesDetails),
+    object: one(object, {
+      fields: [productDetails.object],
+      references: [object.itemID],
+    }),
+    product: one(products, {
+      fields: [productDetails.productID],
+      references: [products.productID],
+    }),
   }),
-  product: one(products, {
-    fields: [productDetails.productID],
-    references: [products.productID],
-  }),
-}));
+);

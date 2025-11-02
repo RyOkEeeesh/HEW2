@@ -1,6 +1,6 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
-import { updateUserNickname } from "../../(sqlcall)/user";
+import { updateUserNickname } from "../../_sqlcall/user";
 import { auth } from "@/auth";
 
 export async function PATCH(req: NextRequest) {

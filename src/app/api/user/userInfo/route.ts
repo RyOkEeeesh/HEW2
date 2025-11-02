@@ -1,6 +1,6 @@
 "use server";
 import "server-only";
-import { getIntroduction, getUserEmailToUserID } from "../../(sqlcall)/user";
+import { getIntroduction, getUserIdByEmail } from "../../_sqlcall/user";
 import { auth, signOut } from "@/auth";
 import { readFile } from "fs/promises";
 import { join } from "path";
@@ -14,7 +14,7 @@ export async function info() {
   }
 
   if (session.user && session.user.email) {
-    const userid = await getUserEmailToUserID({
+    const userid = await getUserIdByEmail({
       email: session.user.email,
     });
     if (!userid) {
@@ -44,7 +44,7 @@ export async function getAvatar() {
   }
 
   if (session.user && session.user.email) {
-    const userid = await getUserEmailToUserID({
+    const userid = await getUserIdByEmail({
       email: session.user.email,
     });
     if (!userid) {

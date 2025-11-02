@@ -11,7 +11,7 @@ import {
   categories,
   delivery,
   sales,
-} from "./schema";
+} from "./_schema";
 
 // ===== 型定義 =====
 // これらの型を使用することで、VSCodeのインテリセンスが改善されます
