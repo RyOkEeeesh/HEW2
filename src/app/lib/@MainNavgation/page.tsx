@@ -5,11 +5,13 @@ import { ShoppingCart, Search } from "lucide-react";
 import Navgation from "./@nav/page";
 import { SignIn } from "../@logInWindow/page";
 import { useSession, signOut } from "next-auth/react";
+import { getAvatar } from "@/app/api/user/userInfo/route";
 
-export default function MainNavgation({ children }: { children: React.ReactNode }) {
+export default function MainNavgation({ children, isLoginWindow = false }: { children: React.ReactNode, isLoginWindow?: boolean }) {
   const [isHover, setIsHover] = useState(false);
   const [loginBtn, setloginBtn] = useState(false)
   const { data: session, status } = useSession();
+  const [image, setImage] = useState<string | undefined>();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleMouseEnter = () => {
@@ -28,6 +30,24 @@ export default function MainNavgation({ children }: { children: React.ReactNode 
       setIsHover(false);
     }, 500); // 0.5秒後に閉じる
   };
+  useEffect(() => {
+    if (isLoginWindow && status === "unauthenticated") {
+      setloginBtn(true);
+    }
+
+
+    if (status === "authenticated") {
+      getAvatar().then((result) => {
+        if (result) {
+          if (result?.error) {
+            console.error("アバター取得エラー:", result.error);
+          } else if (result?.data) {
+            setImage(result.data);
+          }
+        }
+      });
+    }
+  }, [status])
 
   useEffect(() => {
     return () => {
@@ -52,8 +72,7 @@ export default function MainNavgation({ children }: { children: React.ReactNode 
         {
           status === "authenticated" ?
             <div className="relative" onMouseLeave={handleMouseLeave} onMouseEnter={handleMouseEnter}>
-              <div className="size-10 bg-amber-50 rounded-full cursor-pointer">
-              </div>
+              <img src={image} alt="" className=" size-10 rounded-full object-center " />
 
               {isHover ? <div className="w-52 bg-white border border-gray-200 shadow-lg rounded-lg absolute z-50 top-12 right-0 py-2">
                 <a href="/userInfo" className="block px-4 py-2 text-gray-800 hover:bg-gray-100 transition-colors">
@@ -70,7 +89,7 @@ export default function MainNavgation({ children }: { children: React.ReactNode 
                 </a>
                 <hr className="my-2" />
                 <button
-                  onClick={() => signOut()}
+                  onClick={() => signOut({ callbackUrl: "/" })}
                   className="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100 transition-colors"
                 >
                   ログアウト

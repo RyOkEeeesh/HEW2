@@ -8,19 +8,18 @@ export async function POST(req: NextRequest) {
   const signIn = await getuserLogInEmail({ email, password });
 
   try {
-    console.log(signIn);
     if (signIn)
       return new NextResponse(JSON.stringify({ message: "Success" }), {
         status: 201,
       });
     else
       return new NextResponse(
-        JSON.stringify({ errors: "メールアドレスかパスワードが違います" }),
+        JSON.stringify({ error: "メールアドレスかパスワードが違います" }),
         { status: 400 },
       );
   } catch {
     return new NextResponse(
-      JSON.stringify({ errors: "メールアドレスかパスワードが違います" }),
+      JSON.stringify({ error: "メールアドレスかパスワードが違います" }),
       { status: 400 },
     );
   }
