@@ -21,14 +21,14 @@ export const salesDetails = pgTable("T_sales_details", {
     .references(() => sales.salesID),
   quantity: integer("C_quantity").notNull(),
   price: integer("C_price").notNull(),
-  productID: integer("C_product_id")
+  productDetailID: integer("C_product_detail_id")
     .notNull()
-    .references(() => productDetails.productID),
+    .references(() => productDetails.productDetailID),
 });
 
 export const salesDetailsRelations = relations(salesDetails, ({ one }) => ({
   product: one(productDetails, {
-    fields: [salesDetails.productID],
+    fields: [salesDetails.productDetailID],
     references: [productDetails.productDetailID],
   }),
 

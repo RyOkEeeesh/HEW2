@@ -38,7 +38,7 @@ export const productDetails = pgTable("T_product_details", {
 export const productDetailsRelations = relations(
   productDetails,
   ({ one, many }) => ({
-    sales: many(salesDetails),
+    productDetailID: many(salesDetails),
     object: one(object, {
       fields: [productDetails.object],
       references: [object.itemID],
