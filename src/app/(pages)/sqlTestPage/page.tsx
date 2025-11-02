@@ -15,17 +15,17 @@ export default function Home() {
   const [item, setItem] = useState<any[]>([]);
   const [seed, setSeed] = useState<number>();
   useEffect(() => {
-    getBuyHistory().then(res => {
-      setBuyHistory(res);
-    })
-    getUsers().then(res => {
-      console.log(res);
-      setUsers(res);
-    });
-    getItems({ limit: 10 }).then(res => {
-      setItem(res.data)
-      setSeed(res.seed)
-    })
+    // getBuyHistory().then(res => {
+    //   setBuyHistory(res);
+    // })
+    // getUsers().then(res => {
+    //   console.log(res);
+    //   setUsers(res);
+    // });
+    // getItems({ limit: 10 }).then(res => {
+    //   setItem(res.data)
+    //   setSeed(res.seed)
+    // })
 
   }, []);
 

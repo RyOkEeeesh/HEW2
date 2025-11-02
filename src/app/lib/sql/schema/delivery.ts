@@ -1,6 +1,6 @@
-import "server-only";
 import { relations } from "drizzle-orm";
 import { date, pgTable, varchar, integer } from "drizzle-orm/pg-core";
+import { sales } from "./sales";
 
 export const delivery = pgTable("T_delivery", {
   deliveryID: integer("C_delivery_id").primaryKey().generatedAlwaysAsIdentity(),
@@ -40,6 +40,7 @@ export const deliveryCompanyRelations = relations(
 );
 
 export const deliveryRelations = relations(delivery, ({ one }) => ({
+  sales: one(sales),
   status: one(deliveryStatus, {
     fields: [delivery.status],
     references: [deliveryStatus.statusID],
