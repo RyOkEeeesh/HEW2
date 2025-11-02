@@ -1,8 +1,8 @@
 "use server";
+import "server-only";
 import { productDetails, sales, salesDetails } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
 import { eq, and } from "drizzle-orm";
-import "server-only";
 export async function createSales(params: { deliveryID: number }) {}
 export async function showCart(params: { userID: number }) {
   try {
@@ -12,14 +12,14 @@ export async function showCart(params: { userID: number }) {
         salesID: salesDetails.salesID,
         quantity: salesDetails.quantity,
         price: salesDetails.price,
-        productID: salesDetails.productID,
+        productDetailID: salesDetails.productDetailID,
         productDetails: productDetails,
       })
       .from(sales)
       .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
       .innerJoin(
         productDetails,
-        eq(salesDetails.productID, productDetails.productID),
+        eq(salesDetails.productDetailID, productDetails.productDetailID),
       )
       .where(and(eq(sales.userID, params.userID), eq(sales.deliveryID, -1)));
 
@@ -30,9 +30,12 @@ export async function showCart(params: { userID: number }) {
   }
 }
 
+/**
+ * カートにアイテムを追加または更新
+ */
 export async function addToCart(params: {
   userID: number;
-  productID: number;
+  productDetailID: number;
   quantity: number;
 }) {
   try {
@@ -67,7 +70,7 @@ export async function addToCart(params: {
       .where(
         and(
           eq(salesDetails.salesID, salesID),
-          eq(salesDetails.productID, params.productID),
+          eq(salesDetails.productDetailID, params.productDetailID),
         ),
       )
       .limit(1);
@@ -92,14 +95,14 @@ export async function addToCart(params: {
       const getprice = await db
         .select()
         .from(productDetails)
-        .where(eq(productDetails.value, params.productID));
+        .where(eq(productDetails.value, params.productDetailID));
       const inserted = await db
         .insert(salesDetails)
         .values({
           salesID: salesID,
           quantity: params.quantity,
           price: getprice[0].value,
-          productID: params.productID,
+          productDetailID: params.productDetailID,
         })
         .returning();
 
