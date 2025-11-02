@@ -18,7 +18,13 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await addUser({ password, email });
+    const t = await addUser({ password, email });
+    if (!t)
+      return NextResponse.json(
+        { error: "ユーザー登録に失敗しました" },
+        { status: 500 },
+      );
+
     return NextResponse.json({ message: "Success" }, { status: 201 });
   } catch (error) {
     console.error("Error creating user:", error);

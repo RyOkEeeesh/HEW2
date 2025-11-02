@@ -1,4 +1,5 @@
-import "server-only";
+"use server";
+
 import { products, sales, users } from "@/app/lib/sql/schema";
 import { db } from "@/app/lib/sql/sqlConnect";
 import { eq } from "drizzle-orm";
@@ -76,12 +77,16 @@ export async function addUser(params: { password: string; email: string }) {
   // ユニークなニックネームを生成
   const uniqueNickname = await generateUniqueNickname();
 
-  const t = await db.insert(users).values({
-    nickName: uniqueNickname,
-    password: hashedPassword,
-    email: params.email,
-  });
-  return t;
+  try {
+    const t = await db.insert(users).values({
+      nickName: uniqueNickname,
+      password: hashedPassword,
+      email: params.email,
+    });
+    return true;
+  } catch (err) {
+    return false;
+  }
 }
 
 export async function getUserItems(params: { id: number }) {
@@ -144,9 +149,28 @@ export async function updateUserNickname(params: {
   return result.length > 0 ? result[0] : null;
 }
 export async function getUserEmailToUserID(params: { email: string }) {
+  try {
+    const result = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, params.email));
+    console.log("AAA", result);
+    if (result.length > 1 || !result[0]) {
+      return null;
+    }
+
+    return result[0];
+  } catch (err) {
+    return null;
+  }
+}
+export async function getIntroduction(params: { id: number }) {
   const result = await db
-    .select({ id: users.id })
+    .select({ introduction: users.introduction })
     .from(users)
-    .where(eq(users.email, params.email));
-  return result;
+    .where(eq(users.id, params.id));
+  if (result.length > 1 || !result[0]) {
+    return null;
+  }
+  return result[0];
 }

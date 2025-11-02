@@ -50,4 +50,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
     }),
   ],
+  pages: {
+    signOut: "/", // サインアウト後にリダイレクト
+  },
 });
