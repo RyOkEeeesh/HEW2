@@ -140,14 +140,12 @@ export async function getUserIdByEmail(params: { email: string }) {
       .select({ id: users.id })
       .from(users)
       .where(eq(users.email, params.email));
-    console.log("AAA", result);
     if (result.length > 1 || !result[0]) {
-      return null;
+      return { data: result, error: "Multiple IDs" };
     }
-
-    return result[0];
+    return { data: result[0], error: null };
   } catch (err) {
-    return null;
+    return { data: null, error: `${err}` };
   }
 }
 export async function getIntroduction(params: { id: number }) {

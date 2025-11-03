@@ -34,8 +34,6 @@ export default function MainNavgation({ children, isLoginWindow = false }: { chi
     if (isLoginWindow && status === "unauthenticated") {
       setloginBtn(true);
     }
-
-
     if (status === "authenticated") {
       getAvatar().then((result) => {
         if (result) {

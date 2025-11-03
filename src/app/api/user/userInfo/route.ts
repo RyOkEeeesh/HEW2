@@ -1,108 +1,79 @@
 "use server";
 import "server-only";
 import { getIntroduction, getUserIdByEmail } from "../../_sqlcall/user";
-import { auth, signOut } from "@/auth";
 import { readFile } from "fs/promises";
 import { join } from "path";
+import { getAuth } from "../utilities/authentication";
 
 export async function info() {
-  // セッションチェック(認証済みユーザーのみ)
-  const session = await auth();
+  const au = await getAuth();
+  if (au.error || !au.data) return null;
 
-  if (!session || !session.user) {
-    return { error: "認証が必要です", data: null };
-  }
+  const [avatar, introduction] = await Promise.all([
+    getAvatar(),
+    getIntroduction(au.data),
+  ]);
 
-  if (session.user && session.user.email) {
-    const userid = await getUserIdByEmail({
-      email: session.user.email,
-    });
-    if (!userid) {
-      console.log(`signOUT${userid} ${session.user.email}`);
-      await signOut();
-      return null;
-    }
-
-    async function Introduction() {
-      if (!userid) return null;
-      const intr = getIntroduction({ id: userid.id });
-
-      return intr;
-    }
-    const av = getAvatar();
-    const inf = Introduction();
-    return { avatar: await av, introduction: await inf };
-  }
-  return null;
+  return {
+    avatar: avatar?.error ? avatar.error : avatar?.data ?? null,
+    introduction: introduction?.introduction ?? null,
+  };
 }
 
 export async function getAvatar() {
-  const session = await auth();
+  const au = await getAuth();
+  if (au.error || !au.data) return null;
 
-  if (!session || !session.user) {
-    return { error: "認証が必要です", data: null };
-  }
+  const getAVa = async (imagePath: string, imageBuffer: NonSharedBuffer) => {
+    const ext = imagePath.split(".").pop()?.toLowerCase();
+    const mimeType =
+      ext === "png"
+        ? "image/png"
+        : ext === "jpg" || ext === "jpeg"
+        ? "image/jpeg"
+        : ext === "gif"
+        ? "image/gif"
+        : ext === "webp"
+        ? "image/webp"
+        : "image/jpeg";
 
-  if (session.user && session.user.email) {
-    const userid = await getUserIdByEmail({
-      email: session.user.email,
-    });
-    if (!userid) {
-      console.log(`signOUT${userid} ${session.user.email}`);
-      await signOut();
-      return null;
-    }
-    const getAVa = async (imagePath: string, imageBuffer: NonSharedBuffer) => {
-      const ext = imagePath.split(".").pop()?.toLowerCase();
-      const mimeType =
-        ext === "png"
-          ? "image/png"
-          : ext === "jpg" || ext === "jpeg"
-          ? "image/jpeg"
-          : ext === "gif"
-          ? "image/gif"
-          : ext === "webp"
-          ? "image/webp"
-          : "image/jpeg";
+    // Base64エンコード
+    const base64Image = imageBuffer.toString("base64");
+    const dataUrl = `data:${mimeType};base64,${base64Image}`;
 
-      // Base64エンコード
-      const base64Image = imageBuffer.toString("base64");
-      const dataUrl = `data:${mimeType};base64,${base64Image}`;
-
-      return {
-        error: null,
-        data: dataUrl,
-      };
+    return {
+      error: null,
+      data: dataUrl,
     };
+  };
+
+  try {
+    // ユーザーIDに基づいて画像パスを決定
+    // 本番環境では userid を使って個別の画像を取得
+    const imagePath = join(
+      process.cwd(),
+      "public",
+      "userIcon",
+      `userIcon${au.data}.jpg`,
+    );
 
     try {
-      // ユーザーIDに基づいて画像パスを決定
-      // 本番環境では userid を使って個別の画像を取得
+      // 画像ファイルを読み込む
+      const imageBuffer = await readFile(imagePath);
+
+      return getAVa(imagePath, imageBuffer);
+    } catch (fileError) {
       const imagePath = join(
         process.cwd(),
         "public",
         "userIcon",
-        `userIcon${userid.id}.jpg`,
+        "userIcon2.png",
       );
-
-      try {
-        // 画像ファイルを読み込む
-        const imageBuffer = await readFile(imagePath);
-
-        return getAVa(imagePath, imageBuffer);
-      } catch (fileError) {
-        const imagePath = join(
-          process.cwd(),
-          "public",
-          "userIcon",
-          "userIcon2.png",
-        );
-        const imageBuffer = await readFile(imagePath);
-        return getAVa(imagePath, imageBuffer);
-      }
-    } catch (err) {
-      console.error("アバター取得エラー:", err);
-      return { error: "サーバーエラー", data: null };
+      const imageBuffer = await readFile(imagePath);
+      return getAVa(imagePath, imageBuffer);
     }
+  } catch (err) {
+    console.error("アバター取得エラー:", err);
+    return { error: "サーバーエラー", data: null };
   }
 }
