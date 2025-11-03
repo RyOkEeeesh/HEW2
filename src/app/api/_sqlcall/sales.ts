@@ -2,7 +2,7 @@
 import "server-only";
 import { productDetails, sales, salesDetails } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, and } from "drizzle-orm";
+import { eq, and, not } from "drizzle-orm";
 export async function createSales(params: { deliveryID: number }) {}
 export async function showCart(params: { userID: number }) {
   try {
@@ -281,5 +281,18 @@ export async function checkoutCart(params: {
   } catch (error) {
     console.error("チェックアウトエラー:", error);
     return { success: false, error: "注文の確定に失敗しました", data: null };
+  }
+}
+
+export async function getOderHistory(params: { id: number }) {
+  try {
+    const result = await db
+      .select()
+      .from(sales)
+      .where(and(eq(sales.userID, params.id), not(eq(sales.deliveryID, -1))));
+
+    return { data: result, error: null };
+  } catch (err) {
+    return { data: null, error: err };
   }
 }
