@@ -134,20 +134,32 @@ export async function updateUserNickname(params: {
 
   return result.length > 0 ? result[0] : null;
 }
-export async function getUserIdByEmail(params: { email: string }) {
+export async function getUserIdByEmail(params: {
+  email: string;
+}): Promise<getUserIdByEmailType> {
   try {
     const result = await db
       .select({ id: users.id })
       .from(users)
       .where(eq(users.email, params.email));
     if (result.length > 1 || !result[0]) {
-      return { data: result, error: "Multiple IDs" };
+      return { data: result.map((e) => e.id), error: "Multiple IDs" };
     }
-    return { data: result[0], error: null };
+    return { data: result[0].id, error: null };
   } catch (err) {
     return { data: null, error: `${err}` };
   }
 }
+type getUserIdByEmailreqOk = {
+  data: number;
+  error: null;
+};
+type getUserIdByEmailreqEr = {
+  data: null | number[];
+  error: string;
+};
+type getUserIdByEmailType = getUserIdByEmailreqOk | getUserIdByEmailreqEr;
+
 export async function getIntroduction(params: { id: number }) {
   const result = await db
     .select({ introduction: users.introduction })
