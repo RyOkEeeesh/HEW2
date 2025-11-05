@@ -6,6 +6,7 @@ import Navgation from "./@nav/page";
 import { SignIn } from "../@logInWindow/page";
 import { useSession, signOut } from "next-auth/react";
 import { getAvatar } from "@/app/api/user/userInfo/route";
+import HoverMenu from "./hoverMenu";
 
 export default function MainNavgation({ children, isLoginWindow = false }: { children: React.ReactNode, isLoginWindow?: boolean }) {
   const [isHover, setIsHover] = useState(false);
@@ -35,14 +36,21 @@ export default function MainNavgation({ children, isLoginWindow = false }: { chi
       setloginBtn(true);
     }
     if (status === "authenticated") {
-      getAvatar().then((result) => {
-        if (result) {
-          if (result?.error) {
-            console.error("アバター取得エラー:", result.error);
-          } else if (result?.data) {
-            setImage(result.data);
-          }
+      getAvatar().then(async (result) => {
+        if (result == null) {
+          await signOut({ redirectTo: "/", redirect: true });
+          return;
         }
+        if (result?.error) {
+          console.error("アバター取得エラー:", result.error);
+          return;
+        } else if (result?.data) {
+          setImage(result.data);
+          return;
+        }
+
+
+
       });
     }
   }, [status])
@@ -72,27 +80,8 @@ export default function MainNavgation({ children, isLoginWindow = false }: { chi
             <div className="relative" onMouseLeave={handleMouseLeave} onMouseEnter={handleMouseEnter}>
               <img src={image} alt="" className=" size-10 rounded-full object-center " />
 
-              {isHover ? <div className="w-52 bg-white border border-gray-200 shadow-lg rounded-lg absolute z-50 top-12 right-0 py-2">
-                <a href="/userInfo" className="block px-4 py-2 text-gray-800 hover:bg-gray-100 transition-colors">
-                  ユーザー情報
-                </a>
-                <a href="/history" className="block px-4 py-2 text-gray-800 hover:bg-gray-100 transition-colors">
-                  注文履歴
-                </a>
-                <a href="/like" className="block px-4 py-2 text-gray-800 hover:bg-gray-100 transition-colors">
-                  お気に入り
-                </a>
-                <a href="/original" className="block px-4 py-2 text-gray-800 hover:bg-gray-100 transition-colors">
-                  オリジナル商品
-                </a>
-                <hr className="my-2" />
-                <button
-                  onClick={() => signOut({ callbackUrl: "/" })}
-                  className="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100 transition-colors"
-                >
-                  ログアウト
-                </button>
-              </div> : null}
+
+              {isHover ? <HoverMenu /> : null}
             </div>
             : <button className="text-white" onClick={() => setloginBtn(true)}>ログイン</button>
         }

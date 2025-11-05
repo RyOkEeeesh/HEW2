@@ -4,14 +4,16 @@ import { getIntroduction, getUserIdByEmail } from "../../_sqlcall/user";
 import { readFile } from "fs/promises";
 import { join } from "path";
 import { getAuth } from "../utilities/authentication";
+import { signOut } from "@/auth";
 
 export async function info() {
   const au = await getAuth();
-  if (au.error || !au.data) return null;
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error != null) return null;
 
   const [avatar, introduction] = await Promise.all([
     getAvatar(),
-    getIntroduction(au.data),
+    getIntroduction({ id: au.data }),
   ]);
 
   return {
@@ -22,7 +24,8 @@ export async function info() {
 
 export async function getAvatar() {
   const au = await getAuth();
-  if (au.error || !au.data) return null;
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error != null) return null;
 
   const getAVa = async (imagePath: string, imageBuffer: NonSharedBuffer) => {
     const ext = imagePath.split(".").pop()?.toLowerCase();
