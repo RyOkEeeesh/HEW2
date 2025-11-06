@@ -1,6 +1,10 @@
 "use server";
 import "server-only";
-import { getIntroduction, getUserIdByEmail } from "../../_sqlcall/user";
+import {
+  getIntroduction,
+  getUserIdByEmail,
+  updateUserNickname,
+} from "../../_sqlcall/user";
 import { readFile } from "fs/promises";
 import { join } from "path";
 import { getAuth } from "../utilities/authentication";
@@ -78,5 +82,29 @@ export async function getAvatar() {
   } catch (err) {
     console.error("アバター取得エラー:", err);
     return { error: "サーバーエラー", data: null };
+  }
+}
+export async function chengeProfile(params: {
+  user?: string;
+  mail?: string;
+  intrd?: string;
+  pref?: string;
+  paym?: string;
+}) {
+  const au = await getAuth();
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error != null) return null;
+  if (params.user) {
+    updateUserNickname({ userId: au.data, newNickname: params.user });
+  }
+  if (params.mail) {
+  }
+  if (params.intrd) {
+  }
+  if (params.pref) {
+    return;
+  }
+  if (params.paym) {
+    return;
   }
 }
