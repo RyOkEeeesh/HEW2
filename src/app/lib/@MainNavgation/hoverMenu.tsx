@@ -1,4 +1,5 @@
-import { signOut } from "@/auth"
+"use client"
+import { signOut } from "next-auth/react"
 import { ChartNoAxesGantt, Heart, ShieldUser, SquarePen } from "lucide-react";
 import { PiSparkleFill } from "react-icons/pi";
 
@@ -26,7 +27,7 @@ export default function HoverMenu() {
       <hr className="my-2" />
       <button
         onClick={() => signOut()}
-        className="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100 transition-colors"
+        className="w-full text-left px-4 py-2 text-[#FF6868] hover:bg-gray-100 transition-colors"
       >
         ログアウト
       </button>
