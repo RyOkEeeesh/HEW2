@@ -1,6 +1,8 @@
 'use client';
+import { ItemViewPoint } from '@/app/lib/@ItemViewStyle/page';
 import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { ItemView } from '@/app/types/item';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 
@@ -9,48 +11,92 @@ interface ItemInfo extends ItemView {
   role: 'creator' | 'other';
 }
 
-type TestData = {
-  items: ItemInfo[];
-}
-
-const item: ItemInfo = {
-  title: '大阪万博',
-  role: 'creator',
-  text: '',
-  image: '/万博.png',
-  price: 25100,
-  userid: '12345',
-  itemid: '98765',
-  amount: 1,
-}
-
-const testData: TestData = {
-  items: [item]
-}
+export default function Home() {
 
 
-const recommendData = [
-  { id: 1, title: 'マンホール１', image: '', text: '紹介1' },
-  { id: 2, title: 'マンホール2', image: '', text: '紹介2' },
-  { id: 3, title: 'マンホール3', image: '', text: '紹介3' },
-  { id: 4, title: 'マンホール4', image: '', text: '紹介4' },
-];
+  const testData = {
+    items: [
 
-function ItemList({item} : { item: ItemInfo }) {
-  const [amount, setAmount] = useState(item.amount);
-  const increase = () => setAmount(prev => prev + 1);
-  const decrease = () => setAmount(prev => (prev > 1 ? prev -1 : 1));
+      {
+        title: '大阪万博',
+        role: 'creator' as const,
+        text: '',
+        image: '/万博.png',
+        price: 25100,
+        userid: '12345',
+        itemid: '98765',
+        amount: 1,
+      }
+    ]
+  }
+  const recommendData = [
+    { id: 1, title: 'マンホール１', image: '', text: '紹介1' },
+    { id: 2, title: 'マンホール2', image: '', text: '紹介2' },
+    { id: 3, title: 'マンホール3', image: '', text: '紹介3' },
+    { id: 4, title: 'マンホール4', image: '', text: '紹介4' },
+  ];
 
   return (
-    <div className='relative p-4 m-4 h-30 w-fit rounded-lg flex items-center justify-start bg-white shadow-sm'>
-      <img src={item.image} alt={`${item.title}の画像`} className='h-24 w-24 rounded-lg'/>
+    <MainNavgation>
+      <div className='size-full flex flex-col items-center justify-center '>
+        <div className='w-full flex justify-center gap-10 pt-10
+                        flex-col items-center
+                        lg:flex-row lg:items-start'>
+          <div className='w-full h-full lg:w-auto rounded-lg flex flex-col gap-5'>
+            {
+              testData.items && testData.items.length > 0 ? testData.items.map((item, i) => <ItemList key={i} item={item} />) :
+                <div className='h-full w-full flex flex-col items-center justify-center'><p className='text-2xl'>カートには何も入っていません</p></div>
+            }
+          </div>
+          <CartSummary />
+        </div>
+
+        <div className="w-[65%] border-0 rounded-xl p-4 mx-5 mt-8 bg-white">
+          <h2 className="text-2xl font-semibold text-black mb-3">おすすめ</h2>
+
+          <div className="h-[4px] bg-amber-300 w-full mb-5"></div>
+
+          <ItemViewPoint items={recommendData} />
+        </div>
+      </div>
+    </MainNavgation>
+  );
+}
+function CartSummary() {
+  return (
+    <div className="w-full lg:w-52 min-h-96 h-auto rounded-xl border-gray-200 bg-[#F5F6F2] shadow-sm flex flex-col justify-between lg:sticky lg:top-24 transition-all duration-300">
+      <div className="flex flex-col gap-2 px-5 pt-5">
+        <p className="text-2xl text-black mb-2">￥ 円</p>
+        <p className="text-black">消費税: </p>
+        <p className="mt-1 text-black">配送業者: </p>
+        <p className="text-black">送料: </p>
+        <div className="mt-3">
+          <p className="text-black">お届け先: </p>
+          <p className="text-black">到着日: </p>
+        </div>
+      </div>
+
+      <button className="w-full bg-orange-400 text-black font-medium py-3 rounded-xl hover:bg-orange-500">
+        お支払い
+      </button>
+    </div>
+  );
+}
+function ItemList({ item }: { item: ItemInfo }) {
+  const [amount, setAmount] = useState(item.amount);
+  const increase = () => setAmount(prev => prev + 1);
+  const decrease = () => setAmount(prev => (prev > 1 ? prev - 1 : 1));
+
+  return (
+    <div className='h-30 lg:w-fit md:w-full flex items-center justify-between bg-[#F5F6F2] p-5 rounded-xl'>
+      <div className='size-24'><img src={item.image} alt={`${item.title}の画像`} className='size-full object-cover' /></div>
       <div className='flex-col p-3'>
         <p className='text-xs text-gray-400 '>出品者</p>
         <p className='text-2xl text-black w-20'>商品名</p>
         <p className='text-1xl font-medium text-black'>料金</p>
       </div>
-      { item.role === 'creator' ? (
-        <div className='rounded-lg bg-orange-400 w-48 text-center py-2 text-white font-medium'>
+      {item.role === 'creator' ? (
+        <div className='rounded-4xl bg-orange-400 w-48 text-center py-1 text-white font-medium'>
           クリエイターを支援
         </div>
       ) : (
@@ -71,64 +117,6 @@ function ItemList({item} : { item: ItemInfo }) {
           <Trash2/>
         </button>
       </div>
-    </div>  
-  );
-}
-
-function RecommendItem({ item }: { item: { id: number, title: string, image: string, text: string } }) {
-  return (
-    <div className="flex flex-col items-center justify-start bg-gray-100 rounded-lg p-3 m-2 w-40 shadow-sm hover:shadow-md transition">
-      <img src={item.image} alt={item.title} className="h-24 w-24 object-cover rounded-md mb-2" />
-      <p className="text-sm font-medium text-gray-800">{item.title}</p>
-      <p className="text-xs text-gray-500 text-center">{item.text}</p>
     </div>
-  );
-}
-
-export default function Home() {
-  return (
-    <MainNavgation>
-      <div className='flex flex-col items-start'>
-        <div className='flex w-full'>
-          <div className='box-content max-h-48 w-fit rounded-lg border-2 bg-white m-5'>
-            <div className='flex-col mx-auto space-y-3 w-fit'>
-              { testData.items.map((item, i) => <ItemList key={i} item={item} />) }
-            </div>
-          </div>
-
-          <div className="box-content h-[28rem] w-[14rem] rounded-xl border border-gray-200 bg-white m-7 shadow-sm flex flex-col justify-between">
-            <div className="flex flex-col gap-2 px-5 pt-5">
-              <p className="text-2xl text-black mb-2">￥ 円</p>
-              <p className="text-black">消費税: </p>
-              <p className="mt-1 text-black">配送業者: </p>
-              <p className="text-black">送料: </p>
-              <div className="mt-3">
-                <p className="text-black">お届け先: </p>
-                <p className="text-black">到着日: </p>
-              </div>
-            </div>
-
-            <div className="mt-auto">
-              <button className="w-full bg-orange-400 text-black font-medium py-3 rounded-xl hover:bg-orange-500">
-                お支払い
-              </button>
-            </div>
-          </div>
-
-        </div>
-
-        <div className="w-[65%] border-2 border-0 rounded-xl p-4 mx-5 mt-8 bg-white">
-          <h2 className="text-2xl font-semibold text-black mb-3">おすすめ</h2>
-
-          <div className="h-[4px] bg-amber-300 w-full mb-5"></div>
-
-          <div className="flex flex-row flex-wrap justify-between mt-2">
-            {recommendData.map((item) => (
-            <RecommendItem key={item.id} item={item} />
-          ))}
-          </div>
-        </div>
-      </div>
-    </MainNavgation>
   );
 }
