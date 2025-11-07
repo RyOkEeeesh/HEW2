@@ -1,4 +1,4 @@
-import "server-only";
+// import "server-only";
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Discord from "next-auth/providers/discord";
@@ -28,14 +28,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // サーバー専用のユーザー検証関数は動的 import する
         // これによりトップレベルで server-only なモジュールが読み込まれず、
         // middleware がこのファイルを import しても Edge ランタイムが壊れない
-        const userModule = await import("@/app/api/(sqlcall)/user");
-        const isValid = await userModule.getuserLogInEmail({ email, password });
+        const userModule = await import("@/app/api/_sqlcall/user");
+        const isValid = await userModule.getuserLogInEmail_sql({
+          email,
+          password,
+        });
 
         if (!isValid) {
           return null;
         }
 
-        const user = await userModule.getUserByEmail(email);
+        const user = await userModule.getUserByEmail_sql(email);
 
         if (!user) {
           return null;

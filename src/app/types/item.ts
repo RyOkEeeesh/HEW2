@@ -3,6 +3,6 @@ export type ItemView = {
   text: string;
   image: string;
   price: number;
-  userid: string;
-  itemid: string;
+  userid: number;
+  itemid: number;
 };

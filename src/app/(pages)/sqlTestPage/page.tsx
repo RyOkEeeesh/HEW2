@@ -2,8 +2,9 @@
 
 import { getItems } from "@/app/api/(sqlcall)/item";
 import { getBuyHistory, getUsers } from "@/app/api/(sqlcall)/user";
-import { users } from "@/app/lib/sql/schema";
+import { users } from "@/app/lib/_sql/_schema";
 import { useEffect, useState } from "react";
+
 
 type User = typeof users.$inferSelect;
 type UserWithoutPassword = Omit<User, 'password'>;

@@ -13,26 +13,24 @@ interface ItemInfo extends ItemView {
 export default function Home() {
 
 
-  const testData = {
-    items: [
+  const testData = [
+    {
+      title: '大阪万博',
+      role: 'creator' as const,
+      text: '',
+      image: '/万博.png',
+      price: 25100,
+      userid: 12345,
+      itemid: 98765,
+      amount: 1,
+    }
+  ];
 
-      {
-        title: '大阪万博',
-        role: 'creator' as const,
-        text: '',
-        image: '/万博.png',
-        price: 25100,
-        userid: '12345',
-        itemid: '98765',
-        amount: 1,
-      }
-    ]
-  }
-  const recommendData = [
-    { id: 1, title: 'マンホール１', image: '', text: '紹介1' },
-    { id: 2, title: 'マンホール2', image: '', text: '紹介2' },
-    { id: 3, title: 'マンホール3', image: '', text: '紹介3' },
-    { id: 4, title: 'マンホール4', image: '', text: '紹介4' },
+  const recommendData: ItemView[] = [
+    { userid: 1, title: 'マンホール１', image: '', text: '紹介1', price: 0, itemid: 1 },
+    { userid: 2, title: 'マンホール2', image: '', text: '紹介2', price: 0, itemid: 2 },
+    { userid: 3, title: 'マンホール3', image: '', text: '紹介3', price: 0, itemid: 3 },
+    { userid: 4, title: 'マンホール4', image: '', text: '紹介4', price: 0, itemid: 4 },
   ];
 
   return (
@@ -43,7 +41,7 @@ export default function Home() {
                         lg:flex-row lg:items-start'>
           <div className='w-full h-full lg:w-auto rounded-lg flex flex-col gap-5'>
             {
-              testData.items && testData.items.length > 0 ? testData.items.map((item, i) => <ItemList key={i} item={item} />) :
+              testData ? testData.map((item, i) => <ItemList key={i} item={item} />) :
                 <div className='h-full w-full flex flex-col items-center justify-center'><p className='text-2xl'>カートには何も入っていません</p></div>
             }
           </div>
