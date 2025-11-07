@@ -1,6 +1,8 @@
 'use client';
 
-import { addUser, getUsers, getProducts } from "@/app/lib/sql/page";
+import { getItems } from "@/app/api/(sqlcall)/item";
+import { getBuyHistory, getUsers } from "@/app/api/(sqlcall)/user";
+import { users } from "@/app/lib/_sql/_schema";
 import { useEffect, useState } from "react";
 
 
