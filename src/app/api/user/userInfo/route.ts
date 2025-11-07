@@ -1,6 +1,9 @@
 "use server";
 import "server-only";
-import { getIntroduction, updateUserNickname } from "../../_sqlcall/user";
+import {
+  getIntroduction_sql,
+  updateUserNickname_sql,
+} from "../../_sqlcall/user";
 import { readFile } from "fs/promises";
 import { join } from "path";
 import { getAuth } from "../utilities/authentication";
@@ -13,7 +16,7 @@ export async function info() {
 
   const [avatar, introduction] = await Promise.all([
     getAvatar(),
-    getIntroduction({ id: au.data }),
+    getIntroduction_sql({ id: au.data }),
   ]);
 
   return {
@@ -71,6 +74,7 @@ export async function getAvatar() {
     try {
       // 画像ファイルを読み込む
       const imageBuffer = await readFile(imagePath);
+
       return getAVa(imagePath, imageBuffer);
     } catch (fileError) {
       const imagePath = join(
@@ -87,6 +91,11 @@ export async function getAvatar() {
     return { error: "サーバーエラー", data: null };
   }
 }
+export async function getPrefecture() {
+  const au = await getAuth();
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error != null) return null;
+}
 export async function chengeProfile(params: {
   user?: string;
   mail?: string;
@@ -98,7 +107,7 @@ export async function chengeProfile(params: {
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
   if (params.user) {
-    updateUserNickname({ userId: au.data, newNickname: params.user });
+    updateUserNickname_sql({ userId: au.data, newNickname: params.user });
   }
   if (params.mail) {
   }
