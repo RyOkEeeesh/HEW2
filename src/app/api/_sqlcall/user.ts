@@ -1,9 +1,15 @@
 "use server";
 
 import "server-only";
-import { products, sales, users } from "@/app/lib/_sql/_schema";
+import {
+  delivery,
+  products,
+  sales,
+  salesDetails,
+  users,
+} from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq } from "drizzle-orm";
+import { eq, param, desc, sql, sum } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 export async function getUsers_sql() {
@@ -20,8 +26,36 @@ export async function getUsers_sql() {
     })
     .from(users);
 }
-export async function getBuyHistory_sql() {
-  return await db.select().from(sales);
+export async function getBuyHistory_sql(params: {
+  id: number;
+  min: number;
+  max: number;
+}) {
+  const result = await db
+    .select({
+      salesID: sales.salesID,
+      saleDate: sales.saleDate,
+      status: delivery.status,
+      deliveryID: delivery.deliveryID,
+      totalAmount: sum(
+        sql`${salesDetails.price} * ${salesDetails.quantity}`,
+      ).mapWith(Number),
+    })
+    .from(sales)
+    .leftJoin(delivery, eq(sales.deliveryID, delivery.deliveryID))
+    .leftJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
+    .where(eq(sales.userID, params.id))
+    .groupBy(
+      sales.salesID,
+      sales.saleDate,
+      delivery.status,
+      delivery.deliveryID,
+    )
+    .orderBy(desc(sales.saleDate))
+    .limit(params.max - params.min)
+    .offset(params.min);
+
+  return result;
 }
 
 export async function getUserByEmail_sql(email: string) {
@@ -173,5 +207,9 @@ export async function getIntroduction_sql(params: { id: number }) {
   return result[0];
 }
 export async function getPrefecture_sql(params: { id: number }) {
-  // const result = await db.select(params)
+  const result = await db
+    .select({ pref: users.prefecture })
+    .from(users)
+    .where(eq(users.id, params.id));
+  return result;
 }

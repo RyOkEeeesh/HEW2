@@ -1,6 +1,6 @@
 "use client"
 
-import { chengeProfile, info } from "@/app/api/user/userInfo/route";
+import { chengeProfile, getBuyHistory, info } from "@/app/api/user/userInfo/route";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
 import { Session } from "next-auth";
 import { useSession } from "next-auth/react"
@@ -35,7 +35,7 @@ export default function Info() {
               <Prof session={session} status={status} setChAMI={setChAMI} chAMI={chAMI} />
               <Pref />
               <Paym />
-              <Hist />
+              <Hist session={session} status={status} />
             </div>
           </div>
           :
@@ -145,28 +145,20 @@ function Paym() {
 
   );
 }
-function Hist() {
-  // サンプルの注文履歴データ
-  const orderHistory = [
-    {
-      id: 1,
-      status: "お届けステータス（国旗不明日・配達中・配達完了日等）",
-      productName: "商品名",
-      price: "料金"
-    },
-    {
-      id: 2,
-      status: "お届けステータス（国旗不明日・配達中・配達完了日等）",
-      productName: "商品名",
-      price: "料金"
-    },
-    {
-      id: 3,
-      status: "お届けステータス（国旗不明日・配達中・配達完了日等）",
-      productName: "商品名",
-      price: "料金"
-    }
-  ];
+function Hist({ session, status }: { session: Session, status: string }) {
+  const [his, setHis] = useState<{
+    salesID: number;
+    saleDate: string;
+    status: number | null;
+    deliveryID: number | null;
+    totalAmount: number;
+  }[] | null>();
+  useEffect(() => {
+    if (status === "authenticated")
+      getBuyHistory(0, 5).then((result) => {
+        setHis(result)
+      });
+  }, []);
 
   return (<div className="p-6">
     <h2 className="text-lg font-bold mb-4">
@@ -174,16 +166,16 @@ function Hist() {
     </h2>
 
     <div className="space-y-4">
-      {orderHistory.map((order) => (
-        <div key={order.id} className="flex gap-4 p-4 border border-gray-200 rounded hover:bg-gray-50 transition-colors cursor-pointer">
+      {his?.map((order, key) => (
+        <div key={key} className="flex gap-4 p-4 border border-gray-200 rounded hover:bg-gray-50 transition-colors cursor-pointer">
           {/* 商品画像プレースホルダー */}
           <div className="w-20 h-20 bg-gray-300 rounded shrink-0"></div>
 
           {/* 注文情報 */}
           <div className="flex-1">
-            <div className="text-sm text-gray-600 mb-2">{order.status}</div>
-            <div className="font-medium mb-1">{order.productName}</div>
-            <div className="text-sm text-gray-600">{order.price}</div>
+            <div className="text-sm text-gray-600 mb-2">{order.deliveryID}</div>
+            <div className="font-medium mb-1">{order.status}</div>
+            <div className="text-sm text-gray-600">{order.totalAmount}</div>
           </div>
         </div>
       ))}

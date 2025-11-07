@@ -1,13 +1,16 @@
 "use server";
 import "server-only";
 import {
+  getBuyHistory_sql,
   getIntroduction_sql,
+  getPrefecture_sql,
   updateUserNickname_sql,
 } from "../../_sqlcall/user";
 import { readFile } from "fs/promises";
 import { join } from "path";
 import { getAuth } from "../utilities/authentication";
 import { signOut } from "@/auth";
+import { sales } from "@/app/lib/_sql/_schema";
 
 export async function info() {
   const au = await getAuth();
@@ -95,6 +98,13 @@ export async function getPrefecture() {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
+  return getPrefecture_sql({ id: au.data });
+}
+export async function getBuyHistory(min: number, limit: number) {
+  const au = await getAuth();
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error != null) return null;
+  return getBuyHistory_sql({ id: au.data, min: min, max: limit });
 }
 export async function chengeProfile(params: {
   user?: string;
