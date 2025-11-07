@@ -1,10 +1,6 @@
 "use server";
 import "server-only";
-import {
-  getIntroduction,
-  getUserIdByEmail,
-  updateUserNickname,
-} from "../../_sqlcall/user";
+import { getIntroduction, updateUserNickname } from "../../_sqlcall/user";
 import { readFile } from "fs/promises";
 import { join } from "path";
 import { getAuth } from "../utilities/authentication";
@@ -21,7 +17,12 @@ export async function info() {
   ]);
 
   return {
-    avatar: avatar?.error ? avatar.error : avatar?.data ?? null,
+    avatar: avatar
+      ? {
+          error: avatar.error ? avatar.error : null,
+          data: avatar.error ? null : avatar.data,
+        }
+      : null,
     introduction: introduction?.introduction ?? null,
   };
 }
@@ -31,7 +32,10 @@ export async function getAvatar() {
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
 
-  const getAVa = async (imagePath: string, imageBuffer: NonSharedBuffer) => {
+  const getAVa = async (
+    imagePath: string,
+    imageBuffer: Buffer<ArrayBufferLike>,
+  ) => {
     const ext = imagePath.split(".").pop()?.toLowerCase();
     const mimeType =
       ext === "png"
@@ -67,7 +71,6 @@ export async function getAvatar() {
     try {
       // 画像ファイルを読み込む
       const imageBuffer = await readFile(imagePath);
-
       return getAVa(imagePath, imageBuffer);
     } catch (fileError) {
       const imagePath = join(

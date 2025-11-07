@@ -134,6 +134,17 @@ export async function updateUserNickname(params: {
 
   return result.length > 0 ? result[0] : null;
 }
+
+type getUserIdByEmailreqOk = {
+  data: number;
+  error: null;
+};
+type getUserIdByEmailreqEr = {
+  data: null | number[];
+  error: string;
+};
+type getUserIdByEmailType = getUserIdByEmailreqOk | getUserIdByEmailreqEr;
+
 export async function getUserIdByEmail(params: {
   email: string;
 }): Promise<getUserIdByEmailType> {
@@ -150,15 +161,6 @@ export async function getUserIdByEmail(params: {
     return { data: null, error: `${err}` };
   }
 }
-type getUserIdByEmailreqOk = {
-  data: number;
-  error: null;
-};
-type getUserIdByEmailreqEr = {
-  data: null | number[];
-  error: string;
-};
-type getUserIdByEmailType = getUserIdByEmailreqOk | getUserIdByEmailreqEr;
 
 export async function getIntroduction(params: { id: number }) {
   const result = await db
