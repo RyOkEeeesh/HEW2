@@ -41,11 +41,8 @@ export default function MainNavgation({ children, isLoginWindow = false }: { chi
           await signOut({ redirectTo: "/", redirect: true });
           return;
         }
-        if (result?.error) {
-          console.error("アバター取得エラー:", result.error);
-          return;
-        } else if (result?.data) {
-          setImage(result.data);
+        if (result) {
+          setImage(result);
           return;
         }
 

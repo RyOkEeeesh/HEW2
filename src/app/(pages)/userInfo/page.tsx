@@ -59,8 +59,8 @@ function Prof({ session, status, setChAMI, chAMI }:
       info().then((result) => {
         if (!result)
           return;
-        if (result.avatar?.data)
-          setImage(result.avatar.data)
+        if (result.avatar)
+          setImage(result.avatar)
         if (result.introduction)
           setIntr({ p: result.introduction, d: result.introduction })
       });

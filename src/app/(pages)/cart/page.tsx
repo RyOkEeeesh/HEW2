@@ -3,28 +3,24 @@ import { ItemViewPoint } from '@/app/lib/@ItemViewStyle/page';
 import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { ItemView } from '@/app/types/item';
 import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { getCart, ItemInfo, updateCart } from './action';
 
-interface ItemInfo extends ItemView {
-  amount: number;
-  role: 'creator' | 'other';
-}
+
 
 export default function Home() {
+  const [cartItems, setCartItems] = useState<ItemInfo[]>();
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    setIsLoading(true);
+    getCart().then((result) => {
+      setCartItems(result);
+      setIsLoading(false);
+    })
+  }, []);
 
 
-  const testData = [
-    {
-      title: '大阪万博',
-      role: 'creator' as const,
-      text: '',
-      image: '/万博.png',
-      price: 25100,
-      userid: 12345,
-      itemid: 98765,
-      amount: 1,
-    }
-  ];
 
   const recommendData: ItemView[] = [
     { userid: 1, title: 'マンホール１', image: '', text: '紹介1', price: 0, itemid: 1 },
@@ -41,7 +37,7 @@ export default function Home() {
                         lg:flex-row lg:items-start'>
           <div className='w-full h-full lg:w-auto rounded-lg flex flex-col gap-5'>
             {
-              testData ? testData.map((item, i) => <ItemList key={i} item={item} />) :
+              cartItems?.length ? cartItems.map((item, i) => <ItemList key={i} item={item} />) :
                 <div className='h-full w-full flex flex-col items-center justify-center'><p className='text-2xl'>カートには何も入っていません</p></div>
             }
           </div>
@@ -53,7 +49,7 @@ export default function Home() {
 
           <div className="h-[4px] bg-amber-300 w-full mb-5"></div>
 
-          <ItemViewPoint items={recommendData} />
+          <ItemViewPoint items={recommendData} isValue={false} isExplanation={false} />
         </div>
       </div>
     </MainNavgation>
@@ -92,7 +88,7 @@ function ItemList({ item }: { item: ItemInfo }) {
         <p className='text-2xl text-black w-20'>商品名</p>
         <p className='text-1xl font-medium text-black'>料金</p>
       </div>
-      {item.role === 'creator' ? (
+      {item.userid === 0 ? (
         <div className='rounded-4xl bg-orange-400 w-48 text-center py-1 text-white font-medium'>
           クリエイターを支援
         </div>
@@ -110,7 +106,7 @@ function ItemList({ item }: { item: ItemInfo }) {
           <span className="mx-2 text-gray-800 font-medium">{amount}</span>
           <button onClick={increase} className="px-2 text-black text-xl">+</button>
         </div>
-        <button className="mt-1 text-red-400 hover:text-red-600 text-sm">
+        <button className="mt-1 text-red-400 hover:text-red-600 text-sm" onClick={() => { }}>
           <Trash2 />
         </button>
       </div>
