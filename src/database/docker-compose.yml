@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres
+    container_name: my_postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: 'qqq'
+    volumes:
+      - ./db_data:/var/lib/postgresql
+    ports:
+      - "5433:5432"
+    networks:
+      - pma_net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -h localhost -p 5432" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  pgweb:
+    image: sosedoff/pgweb
+    container_name: my_pgweb
+    restart: always
+    environment:
+      # Use PGWEB_DATABASE_URL (new format) and disable SSL for local development
+      PGWEB_DATABASE_URL: "postgres://postgres:qqq@db:5432/postgres?sslmode=disable"
+    ports:
+      # map host 8080 -> pgweb default 8081 so you can open http://localhost:8080
+      - "8080:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - pma_net
+
+networks:
+  pma_net:
+    driver: bridge
