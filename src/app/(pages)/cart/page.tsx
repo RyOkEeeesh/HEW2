@@ -4,7 +4,6 @@ import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { ItemView } from '@/app/types/item';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
 
 interface ItemInfo extends ItemView {
   amount: number;
