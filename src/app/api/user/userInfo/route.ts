@@ -6,12 +6,9 @@ import {
   getPrefecture_sql,
   updateUserNickname_sql,
 } from "../../_sqlcall/user";
-import { readFile } from "fs/promises";
-import { join } from "path";
 import { getAuth } from "../utilities/authentication";
 import { signOut } from "@/auth";
-import { sales } from "@/app/lib/_sql/_schema";
-import { getImage } from "../utilities/getImage";
+import { getAvatar } from "../utilities/getavator";
 
 export async function info() {
   const au = await getAuth();
@@ -19,7 +16,7 @@ export async function info() {
   if (au.error != null) return null;
 
   const [avatar, introduction] = await Promise.all([
-    getAvatar(),
+    getAvatar(au.data),
     getIntroduction_sql({ id: au.data }),
   ]);
 
@@ -29,17 +26,6 @@ export async function info() {
   };
 }
 
-export async function getAvatar() {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
-  if (au.error != null) return null;
-
-  const d = await getImage(["public", "userIcon", `userIcon${au.data}.jpg`]);
-  if (d.error) {
-    return (await getImage(["public", "userIcon", "userIcon2.png"])).data;
-  }
-  return d.data;
-}
 export async function getPrefecture() {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });

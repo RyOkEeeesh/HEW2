@@ -1,8 +1,14 @@
 "use server";
 import "server-only";
-import { products, sales, users } from "@/app/lib/_sql/_schema";
+import {
+  categories,
+  products,
+  sales,
+  tags,
+  users,
+} from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 // シード値を使った疑似乱数生成器
 function seededRandom(seed: number) {
@@ -59,5 +65,35 @@ export async function getItemByUserID(params: { id: number }) {
     return { data: result, error: null };
   } catch (err) {
     console.log(err);
+  }
+}
+export async function getItemByUserNameAndProductName(params: {
+  name: string;
+  productName: string;
+}) {
+  try {
+    const result = await db
+      .select()
+      .from(products)
+      .leftJoin(users, eq(users.id, products.creatorID))
+      .where(
+        and(eq(users.nickName, params.name), eq(products.name, params.productName)),
+      );
+    return { data: result, error: null };
+  } catch (err) {
+    return { data: null, error: err };
+  }
+}
+export async function getTagByItemID(params: { productID: number }) {
+  try {
+    const result = await db
+      .select()
+      .from(tags)
+      .leftJoin(categories, eq(tags.categorieID, categories.categoriesID))
+      .where(eq(tags.productID, params.productID));
+    return { data: result, error: null };
+  } catch (err) {
+    console.error("Error fetching tags:", err);
+    return { data: null, error: err };
   }
 }

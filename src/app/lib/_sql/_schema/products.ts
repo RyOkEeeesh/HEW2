@@ -13,6 +13,7 @@ export const products = pgTable("T_products", {
   }).notNull(),
   creatorID: integer("C_creator_id").references(() => users.id),
   listingDate: date("C_listing_date").notNull(),
+  amount: integer("C_amount"),
 });
 
 export const productsRelations = relations(products, ({ one, many }) => ({

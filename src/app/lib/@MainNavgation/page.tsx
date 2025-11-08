@@ -5,8 +5,8 @@ import { ShoppingCart, Search } from "lucide-react";
 import Navgation from "./@nav/page";
 import { SignIn } from "../@logInWindow/page";
 import { useSession, signOut } from "next-auth/react";
-import { getAvatar } from "@/app/api/user/userInfo/route";
 import HoverMenu from "./hoverMenu";
+import { getAvatarAndAuth } from "@/app/api/user/utilities/getavator";
 
 export default function MainNavgation({ children, isLoginWindow = false }: { children: React.ReactNode, isLoginWindow?: boolean }) {
   const [isHover, setIsHover] = useState(false);
@@ -36,7 +36,7 @@ export default function MainNavgation({ children, isLoginWindow = false }: { chi
       setloginBtn(true);
     }
     if (status === "authenticated") {
-      getAvatar().then(async (result) => {
+      getAvatarAndAuth().then(async (result) => {
         if (result == null) {
           await signOut({ redirectTo: "/", redirect: true });
           return;
