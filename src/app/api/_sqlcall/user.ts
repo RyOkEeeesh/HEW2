@@ -12,7 +12,7 @@ import { db } from "@/app/lib/_sql/sqlConnect";
 import { eq, param, desc, sql, sum } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
-export async function getUsers_sql() {
+export async function getAllUsers() {
   return await db
     .select({
       id: users.id,
@@ -26,7 +26,7 @@ export async function getUsers_sql() {
     })
     .from(users);
 }
-export async function getBuyHistory_sql(params: {
+export async function getPurchaseHistory(params: {
   id: number;
   min: number;
   max: number;
@@ -58,12 +58,12 @@ export async function getBuyHistory_sql(params: {
   return result;
 }
 
-export async function getUserByEmail_sql(email: string) {
+export async function findUserByEmail(email: string) {
   const result = await db.select().from(users).where(eq(users.email, email));
   return result.length > 0 ? result[0] : null;
 }
 
-export async function getUserByNickname_sql(nickname: string) {
+export async function findUserByNickname(nickname: string) {
   const result = await db
     .select()
     .from(users)
@@ -94,7 +94,7 @@ async function generateUniqueNickname(): Promise<string> {
     // user${randomStr}${timestamp}${counter} の形式
     const nickname = `${randomStr}${timestamp}${counter}`.slice(0, 25);
 
-    const existing = await getUserByNickname_sql(nickname);
+    const existing = await findUserByNickname(nickname);
     if (!existing) {
       return nickname;
     }
@@ -106,7 +106,7 @@ async function generateUniqueNickname(): Promise<string> {
   throw new Error("ユニークなニックネームの生成に失敗しました");
 }
 
-export async function addUser_sql(params: { password: string; email: string }) {
+export async function createUser(params: { password: string; email: string }) {
   const hashedPassword = await bcrypt.hash(params.password, 10);
 
   // ユニークなニックネームを生成
@@ -124,7 +124,7 @@ export async function addUser_sql(params: { password: string; email: string }) {
   }
 }
 
-export async function getuserLogInEmail_sql(params: {
+export async function validateUserLogin(params: {
   email: string;
   password: string;
 }) {
@@ -148,12 +148,12 @@ export async function getuserLogInEmail_sql(params: {
  * ニックネームを更新する関数
  * 新しいニックネームが既に使用されていないかチェックし、更新する
  */
-export async function updateUserNickname_sql(params: {
+export async function updateNickname(params: {
   userId: number;
   newNickname: string;
 }) {
   // 新しいニックネームが既に使用されていないかチェック
-  const existing = await getUserByNickname_sql(params.newNickname);
+  const existing = await findUserByNickname(params.newNickname);
 
   if (existing && existing.id !== params.userId) {
     throw new Error("このニックネームは既に使用されています");
@@ -179,7 +179,7 @@ type getUserIdByEmailreqEr = {
 };
 type getUserIdByEmailType = getUserIdByEmailreqOk | getUserIdByEmailreqEr;
 
-export async function getUserIdByEmail_sql(params: {
+export async function getUserIdByEmail(params: {
   email: string;
 }): Promise<getUserIdByEmailType> {
   try {
@@ -196,7 +196,7 @@ export async function getUserIdByEmail_sql(params: {
   }
 }
 
-export async function getIntroduction_sql(params: { id: number }) {
+export async function getUserIntroduction(params: { id: number }) {
   const result = await db
     .select({ introduction: users.introduction })
     .from(users)
@@ -206,7 +206,7 @@ export async function getIntroduction_sql(params: { id: number }) {
   }
   return result[0];
 }
-export async function getPrefecture_sql(params: { id: number }) {
+export async function getUserPrefecture(params: { id: number }) {
   const result = await db
     .select({ pref: users.prefecture })
     .from(users)

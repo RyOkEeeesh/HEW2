@@ -2,61 +2,15 @@
 import "server-only";
 import {
   categories,
+  productDetails,
   products,
-  sales,
   tags,
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
 import { and, eq } from "drizzle-orm";
 
-// シード値を使った疑似乱数生成器
-function seededRandom(seed: number) {
-  let state = seed;
-  return function () {
-    state = (state * 1103515245 + 12345) & 0x7fffffff;
-    return state / 0x7fffffff;
-  };
-}
-
-// シード値付きFisher-Yatesシャッフル
-function seededShuffle<T>(array: T[], seed: number): T[] {
-  const shuffled = [...array];
-  const random = seededRandom(seed);
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled;
-}
-
-export async function getItems(params?: {
-  seed?: number;
-  offset?: number;
-  limit: number;
-}) {
-  try {
-    const result = await db.select().from(products);
-
-    // シード値を使ってシャッフル（デフォルトは日付ベース）
-    const seed = params?.seed ?? new Date().setHours(0, 0, 0, 0);
-    const shuffled = seededShuffle(result, seed);
-
-    const offset = params?.offset ?? 0;
-    const limit = params?.limit ?? shuffled.length;
-    const paginatedResult = shuffled.slice(offset, offset + limit);
-
-    console.log("Query result:", paginatedResult);
-    return { data: paginatedResult, seed: seed };
-  } catch (error) {
-    console.error("Error fetching items:", error);
-    throw error;
-  }
-}
-
-export async function getItemByUserID(params: { id: number }) {
+export async function getItemsByUserId(params: { id: number }) {
   try {
     const result = await db
       .select()
@@ -67,7 +21,7 @@ export async function getItemByUserID(params: { id: number }) {
     console.log(err);
   }
 }
-export async function getItemByUserNameAndProductName(params: {
+export async function getItemByUserAndProductName(params: {
   name: string;
   productName: string;
 }) {
@@ -77,14 +31,41 @@ export async function getItemByUserNameAndProductName(params: {
       .from(products)
       .leftJoin(users, eq(users.id, products.creatorID))
       .where(
-        and(eq(users.nickName, params.name), eq(products.name, params.productName)),
+        and(
+          eq(users.nickName, params.name),
+          eq(products.name, params.productName),
+        ),
       );
     return { data: result, error: null };
   } catch (err) {
     return { data: null, error: err };
   }
 }
-export async function getTagByItemID(params: { productID: number }) {
+export async function getProductDetailsById(params: { id: number }) {
+  try {
+    const result = await db
+      .select()
+      .from(productDetails)
+      .where(eq(productDetails.productDetailID, params.id));
+    return { data: result, error: null };
+  } catch (err) {
+    return { data: null, error: err };
+  }
+}
+export async function getUserByProductDetailId(params: { id: number }) {
+  try {
+    const result = await db
+      .select({ user: users })
+      .from(productDetails)
+      .leftJoin(products, eq(productDetails.productID, products.productID))
+      .leftJoin(users, eq(products.creatorID, users.id))
+      .where(eq(productDetails.productDetailID, params.id));
+    return { data: result, error: null };
+  } catch (err) {
+    return { data: null, error: err };
+  }
+}
+export async function getItemTags(params: { productID: number }) {
   try {
     const result = await db
       .select()
@@ -94,6 +75,50 @@ export async function getTagByItemID(params: { productID: number }) {
     return { data: result, error: null };
   } catch (err) {
     console.error("Error fetching tags:", err);
+    return { data: null, error: err };
+  }
+}
+export async function getProductByDetailId(params: { id: number }) {
+  try {
+    const result = await db
+      .select()
+      .from(productDetails)
+      .where(eq(productDetails.productDetailID, params.id));
+    return { data: result, error: null };
+  } catch (err) {
+    return { data: null, error: err };
+  }
+}
+export async function findProductDetails(params: {
+  productID: number;
+  objectID: number;
+}) {
+  try {
+    const result = await db
+      .select()
+      .from(productDetails)
+      .where(
+        and(
+          eq(productDetails.productID, params.productID),
+          eq(productDetails.object, params.objectID),
+        ),
+      );
+    return { data: result, error: null };
+  } catch (err) {
+    return { data: null, error: err };
+  }
+}
+export async function createProductDetails(params: {
+  productID: number;
+  objectID: number;
+}) {
+  try {
+    const result = await db
+      .insert(productDetails)
+      .values({ object: params.objectID, productID: params.productID })
+      .returning();
+    return { data: result[0], error: null };
+  } catch (err) {
     return { data: null, error: err };
   }
 }

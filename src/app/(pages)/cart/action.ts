@@ -1,50 +1,43 @@
 "use server";
-import { addToCart, checkoutCart, showCart } from "@/app/api/_sqlcall/cart";
+import {
+  addOrUpdateCartItem,
+  confirmOrder,
+  getCart as getCartFromDb,
+} from "@/app/api/_sqlcall/cart";
+import {
+  getItemByUserAndProductName,
+  getUserByProductDetailId,
+} from "@/app/api/_sqlcall/item";
 import { getAuth } from "@/app/api/user/utilities/authentication";
 import { getImage } from "@/app/api/user/utilities/getImage";
 import { ItemView } from "@/app/types/item";
 import { signOut } from "@/auth";
 import "server-only";
-import { _uuidv7 } from "zod/v4/core";
 export interface ItemInfo extends ItemView {
   amount: number;
 }
-// const result: {
-//     success: boolean;
-//     data: {
-//         quantity: number;
-//         price: number;
-//         creatorID: number | null;
-//         productName: string;
-//         materialName: string | null;
-//         size: {
-//             wid: string | null;
-//             hed: string | null;
-//             dep: string | null;
-//         };
-//         stock: number;
-//     }[];
-//     error?: undefined;
-// } | {
-//     success: boolean;
-//     error: string;
-//     data: never[];
-// }
 
 export async function getCart() {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return undefined;
+  const result = await getCartFromDb({ userID: au.data });
 
-  const result = await showCart({ userID: au.data });
   if (result.error) {
     console.error(result.error);
     return undefined;
   }
   if (result.success == false) return undefined;
+
   const t: ItemInfo[] = await Promise.all(
     result.data.map(async (e) => {
-      const imageResult = await getImage(["public", "万博.png"]);
+      const imageResult = await getImage([
+        "public",
+        "user",
+        `${e.creatorID}`,
+        `${e.productID}`,
+        "main.png",
+      ]);
       return {
         id: e.productName,
         name: e.productName,
@@ -69,7 +62,7 @@ export async function updateCart(params: {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
-  const result = await addToCart({
+  const result = await addOrUpdateCartItem({
     userID: au.data,
     productDetailID: params.productDetailID,
     action: params.action,
@@ -84,5 +77,5 @@ export async function SetCheckoutCart() {
   const random = Math.floor(Math.random() * 9000) + 1000;
   const deliveryID = timestamp * 10000 + random;
 
-  return await checkoutCart({ userID: au.data, deliveryID: deliveryID });
+  return await confirmOrder({ userID: au.data, deliveryID: deliveryID });
 }

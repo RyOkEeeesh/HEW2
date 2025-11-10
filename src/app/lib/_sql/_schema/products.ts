@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import { date, pgTable, varchar, integer } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { tags } from "./tags";
@@ -30,7 +30,6 @@ export const productDetails = pgTable("T_product_details", {
     .primaryKey()
     .generatedAlwaysAsIdentity(),
   productID: integer("C_product_id").references(() => products.productID),
-  value: integer("C_value").notNull(),
   object: integer("C_object_id")
     .notNull()
     .references(() => object.itemID),

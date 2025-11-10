@@ -1,11 +1,17 @@
 "use server";
 import "server-only";
 import {
-  getItemByUserNameAndProductName,
-  getTagByItemID,
+  getItemByUserAndProductName,
+  findProductDetails,
+  getItemTags,
+  createProductDetails,
 } from "@/app/api/_sqlcall/item";
 import { getAvatar } from "@/app/api/user/utilities/getavator";
 import { getImage } from "@/app/api/user/utilities/getImage";
+import { getAuth } from "@/app/api/user/utilities/authentication";
+import { signOut } from "@/auth";
+import { getAllMaterials } from "@/app/api/_sqlcall/material";
+import { addOrUpdateCartItem } from "@/app/api/_sqlcall/cart";
 
 export type itemInfoType = {
   title: string;
@@ -13,6 +19,7 @@ export type itemInfoType = {
   tag: string[];
   amount: number;
   itemImage: string[];
+  material: string[];
   user: {
     userName: string;
     userImage: string;
@@ -24,7 +31,7 @@ export async function itemInfo(params: {
   productName: string;
 }): Promise<itemInfoType | null> {
   // 1. アイテム情報取得と初期バリデーション
-  const items = await getItemByUserNameAndProductName({
+  const items = await getItemByUserAndProductName({
     name: params.userName,
     productName: params.productName,
   });
@@ -44,8 +51,8 @@ export async function itemInfo(params: {
   if (!product || !user) return null;
 
   // 2. 並列処理で複数のデータを同時取得
-  const [tagResult, imageResult, userImage] = await Promise.all([
-    getTagByItemID({ productID: product.productID }),
+  const [tagResult, imageResult, userImage, material] = await Promise.all([
+    getItemTags({ productID: product.productID }),
     getImage([
       "public",
       "user/",
@@ -54,10 +61,18 @@ export async function itemInfo(params: {
       "main.png",
     ]),
     getAvatar(user.id),
+    getAllMaterials(),
   ]);
 
   // 3. エラーチェック
-  if (tagResult.error || imageResult.error || !imageResult.data || !userImage) {
+  if (
+    tagResult.error ||
+    imageResult.error ||
+    !imageResult.data ||
+    !userImage ||
+    !material ||
+    material.error
+  ) {
     return null;
   }
 
@@ -71,9 +86,43 @@ export async function itemInfo(params: {
         .filter((name): name is string => name != null) ?? [],
     amount: product.amount ?? 0,
     itemImage: [imageResult.data],
+    material: material.data?.map((m) => m.name) ?? [],
     user: {
       userName: user.nickName,
       userImage,
     },
   };
+}
+export async function addCartServerAction(params: {
+  userName: string;
+  productName: string;
+  itemID: number;
+}) {
+  const au = await getAuth();
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error != null) return null;
+
+  const prd = await getItemByUserAndProductName({
+    name: params.userName,
+    productName: params.productName,
+  });
+  if (prd.error || prd.data == null || prd.data.length != 1) return;
+  const oprd = prd.data[0];
+  const isProd = await findProductDetails({
+    productID: oprd.T_products.productID,
+    objectID: params.itemID,
+  });
+  if (isProd.error) return;
+  if (isProd.data?.length == 0 || isProd.data == null) {
+    const generate = await createProductDetails({
+      productID: oprd.T_products.productID,
+      objectID: params.itemID,
+    });
+    if (generate.error || !generate.data) return;
+    addOrUpdateCartItem({
+      userID: au.data,
+      productDetailID: generate.data.productDetailID,
+      action: { quantity: 1 },
+    });
+  }
 }

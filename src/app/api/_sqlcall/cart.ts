@@ -10,16 +10,18 @@ import {
   size,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, and, not } from "drizzle-orm";
+import { eq, and, not, sql } from "drizzle-orm";
 
-export async function showCart(params: { userID: number }) {
+export async function getCart(params: { userID: number }) {
   try {
     const cartItems = await db
       .select({
         quantity: salesDetails.quantity,
+        salesDetailsID: productDetails.productDetailID,
         price: salesDetails.price,
         creatorID: products.creatorID,
         productName: products.name,
+        productID: products.productID,
         materialName: material.name,
         size: {
           wid: size.width,
@@ -51,7 +53,7 @@ export async function showCart(params: { userID: number }) {
  * カートにアイテムを追加または更新
  */
 
-export async function addToCart(params: {
+export async function addOrUpdateCartItem(params: {
   userID: number;
   productDetailID: number;
 
@@ -124,15 +126,17 @@ export async function addToCart(params: {
     } else if (!("remove" in params.action)) {
       // 新しい商品をカートに追加
       const getprice = await db
-        .select()
+        .select({ amount: sql<number>`${products.amount} + ${object.amount}` })
         .from(productDetails)
-        .where(eq(productDetails.value, params.productDetailID));
+        .leftJoin(products, eq(productDetails.productID, products.productID))
+        .leftJoin(object, eq(productDetails.object, object.itemID))
+        .where(eq(productDetails.productDetailID, params.productDetailID));
       const inserted = await db
         .insert(salesDetails)
         .values({
           salesID: salesID,
           quantity: params.action.quantity,
-          price: getprice[0].value,
+          price: getprice[0].amount,
           productDetailID: params.productDetailID,
         })
         .returning();
@@ -155,7 +159,7 @@ export async function addToCart(params: {
 /**
  * カートの注文を確定（deliveryIDを設定）
  */
-export async function checkoutCart(params: {
+export async function confirmOrder(params: {
   userID: number;
   deliveryID: number;
 }) {
