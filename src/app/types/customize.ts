@@ -1,5 +1,5 @@
 type Customize = {
-    image: string[]
+    image: string[];
     productName: string;
     productDesc: string;
     tag: string[];
