@@ -2,7 +2,7 @@
 -- PostgreSQL database cluster dump
 --
 
-\restrict tbP3eFFXlRe0OHyJhSryI0StRtWYhXmb4FthQcu7DUhB1ccv7CFW2xqnr3eETsv
+\restrict ceXhCdKnlYjik90F9mLJPd7saxi9VfN6JdKXkqz3XB0pBbfy8Vq3K6nqY57gXjN
 
 SET default_transaction_read_only = off;
 
@@ -27,7 +27,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 
 
 
-\unrestrict tbP3eFFXlRe0OHyJhSryI0StRtWYhXmb4FthQcu7DUhB1ccv7CFW2xqnr3eETsv
+\unrestrict ceXhCdKnlYjik90F9mLJPd7saxi9VfN6JdKXkqz3XB0pBbfy8Vq3K6nqY57gXjN
 
 --
 -- Databases
@@ -43,7 +43,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 -- PostgreSQL database dump
 --
 
-\restrict Lvdmu8ux7BCScF4ztDt1DM09ns4vuvyzMu8cecgnvS3DS0TWGw0Grmigm9OolbM
+\restrict AD7tQu0BFa5TyL5UdfIvSY7AG0iXV5TnLeIYq8vpwUP1wDBTnAm99bv6xFZVdC6
 
 -- Dumped from database version 18.0 (Debian 18.0-1.pgdg13+3)
 -- Dumped by pg_dump version 18.0 (Debian 18.0-1.pgdg13+3)
@@ -64,7 +64,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Lvdmu8ux7BCScF4ztDt1DM09ns4vuvyzMu8cecgnvS3DS0TWGw0Grmigm9OolbM
+\unrestrict AD7tQu0BFa5TyL5UdfIvSY7AG0iXV5TnLeIYq8vpwUP1wDBTnAm99bv6xFZVdC6
 
 --
 -- Database "hew2_db" dump
@@ -74,7 +74,7 @@ SET row_security = off;
 -- PostgreSQL database dump
 --
 
-\restrict RjMdXIMBGU3i6h5sWgUx87aoYqi7YoTkLFOBQ2PYAsFbsSTK3JuCCQgQj7cVHCi
+\restrict GWDGjvRH3s8cEYp53M3J4F1AofJK3JF7j8kgoOf25Rel3Rh7KF8sVAjzeR2UqBf
 
 -- Dumped from database version 18.0 (Debian 18.0-1.pgdg13+3)
 -- Dumped by pg_dump version 18.0 (Debian 18.0-1.pgdg13+3)
@@ -100,9 +100,9 @@ CREATE DATABASE hew2_db WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVI
 
 ALTER DATABASE hew2_db OWNER TO postgres;
 
-\unrestrict RjMdXIMBGU3i6h5sWgUx87aoYqi7YoTkLFOBQ2PYAsFbsSTK3JuCCQgQj7cVHCi
+\unrestrict GWDGjvRH3s8cEYp53M3J4F1AofJK3JF7j8kgoOf25Rel3Rh7KF8sVAjzeR2UqBf
 \connect hew2_db
-\restrict RjMdXIMBGU3i6h5sWgUx87aoYqi7YoTkLFOBQ2PYAsFbsSTK3JuCCQgQj7cVHCi
+\restrict GWDGjvRH3s8cEYp53M3J4F1AofJK3JF7j8kgoOf25Rel3Rh7KF8sVAjzeR2UqBf
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -316,7 +316,7 @@ ALTER TABLE public."T_items" ALTER COLUMN "C_item_id" ADD GENERATED ALWAYS AS ID
 
 CREATE TABLE public."T_material" (
     "C_material_id" integer NOT NULL,
-    "C_name" character varying(255)
+    "C_name" character varying(255) NOT NULL
 );
 
 
@@ -422,7 +422,6 @@ ALTER TABLE public."T_prefectures" ALTER COLUMN "C_prefecture_id" ADD GENERATED 
 CREATE TABLE public."T_product_details" (
     "C_product_detail_id" integer NOT NULL,
     "C_product_id" integer,
-    "C_value" integer NOT NULL,
     "C_object_id" integer NOT NULL
 );
 
@@ -710,7 +709,7 @@ COPY public."T_prefectures" ("C_prefecture_id", "C_prefecture_name") FROM stdin;
 -- Data for Name: T_product_details; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."T_product_details" ("C_product_detail_id", "C_product_id", "C_value", "C_object_id") FROM stdin;
+COPY public."T_product_details" ("C_product_detail_id", "C_product_id", "C_object_id") FROM stdin;
 \.
 
 
@@ -1255,7 +1254,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump complete
 --
 
-\unrestrict RjMdXIMBGU3i6h5sWgUx87aoYqi7YoTkLFOBQ2PYAsFbsSTK3JuCCQgQj7cVHCi
+\unrestrict GWDGjvRH3s8cEYp53M3J4F1AofJK3JF7j8kgoOf25Rel3Rh7KF8sVAjzeR2UqBf
 
 --
 -- Database "postgres" dump
@@ -1267,7 +1266,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump
 --
 
-\restrict Y9h5lpQe3dBBpMINJfJTw8cObYXbT5n6kZs1L3bjjHcGAxTtmt9Rjk2BjPwHp3h
+\restrict ktVxkMZe6nIhMAe3XJUYHM0ERjl4gXRy9kmziyawFTnA3JE0rwO5w6wKGJKEcac
 
 -- Dumped from database version 18.0 (Debian 18.0-1.pgdg13+3)
 -- Dumped by pg_dump version 18.0 (Debian 18.0-1.pgdg13+3)
@@ -1288,7 +1287,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Y9h5lpQe3dBBpMINJfJTw8cObYXbT5n6kZs1L3bjjHcGAxTtmt9Rjk2BjPwHp3h
+\unrestrict ktVxkMZe6nIhMAe3XJUYHM0ERjl4gXRy9kmziyawFTnA3JE0rwO5w6wKGJKEcac
 
 --
 -- PostgreSQL database cluster dump complete
