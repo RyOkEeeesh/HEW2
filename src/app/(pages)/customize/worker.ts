@@ -43,8 +43,8 @@ self.onmessage = (e: MessageEvent<msgData>) => {
       type === 'union'
         ? CSG.union(meshA, meshB)
         : type === 'sub'
-        ? CSG.subtract(meshA, meshB)
-        : CSG.intersect(meshA, meshB);
+          ? CSG.subtract(meshA, meshB)
+          : CSG.intersect(meshA, meshB);
 
     const resultGeo = result.geometry.toNonIndexed();
 
