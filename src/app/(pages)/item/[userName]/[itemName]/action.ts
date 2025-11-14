@@ -123,7 +123,6 @@ export async function addCartServerAction(params: {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
-
   const prd = await getItemByUserAndProductName({
     name: params.userName,
     productName: params.productName,
@@ -136,18 +135,15 @@ export async function addCartServerAction(params: {
   });
 
   if (isProd.error) return;
-  console.log(oprd.T_products);
-  console.log(params.itemID);
-  if (isProd.data?.length == 0 || isProd.data == null) {
+  if (isProd.data?.length == 0 || isProd.data != null) {
     const generate = await createProductDetails({
       productID: oprd.T_products.productID,
       objectID: params.itemID,
     });
-    // console.log(generate.error);
 
     if (generate.error || !generate.data) return;
 
-    addOrUpdateCartItem({
+    const t = addOrUpdateCartItem({
       userID: au.data,
       productDetailID: generate.data.productDetailID,
       action: { quantity: 1 },
