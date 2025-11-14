@@ -19,7 +19,17 @@ export type itemInfoType = {
   tag: string[];
   amount: number;
   itemImage: string[];
-  material: string[];
+  material: {
+    materialID: number;
+    size: {
+      width: number;
+      height: number;
+      depth: number;
+    };
+    materialName: string;
+    amount: number;
+    stock: number;
+  }[];
   user: {
     userName: string;
     userImage: string;
@@ -77,6 +87,7 @@ export async function itemInfo(params: {
   }
 
   // 4. レスポンス構築
+
   return {
     title: product.name,
     explanation: product.description,
@@ -86,7 +97,18 @@ export async function itemInfo(params: {
         .filter((name): name is string => name != null) ?? [],
     amount: product.amount ?? 0,
     itemImage: [imageResult.data],
-    material: material.data?.map((m) => m.name) ?? [],
+    material:
+      material.data?.map((m) => ({
+        materialID: m.T_items.itemID,
+        size: {
+          width: Number(m.T_size.width),
+          height: Number(m.T_size.height),
+          depth: Number(m.T_size.depth),
+        },
+        materialName: m.T_material.name,
+        amount: m.T_items.amount,
+        stock: m.T_items.stock,
+      })) ?? [],
     user: {
       userName: user.nickName,
       userImage,
@@ -112,17 +134,24 @@ export async function addCartServerAction(params: {
     productID: oprd.T_products.productID,
     objectID: params.itemID,
   });
+
   if (isProd.error) return;
+  console.log(oprd.T_products);
+  console.log(params.itemID);
   if (isProd.data?.length == 0 || isProd.data == null) {
     const generate = await createProductDetails({
       productID: oprd.T_products.productID,
       objectID: params.itemID,
     });
+    // console.log(generate.error);
+
     if (generate.error || !generate.data) return;
+
     addOrUpdateCartItem({
       userID: au.data,
       productDetailID: generate.data.productDetailID,
       action: { quantity: 1 },
     });
   }
+  return 200;
 }

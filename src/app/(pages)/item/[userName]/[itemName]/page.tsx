@@ -5,6 +5,7 @@ import { FaStarHalf } from "react-icons/fa";
 import { LeftImage } from './ItemClient';
 import { itemInfo, itemInfoType } from './action';
 import { JapaneseYen } from 'lucide-react';
+import AddCart from './addCartClient';
 type Props = {
   params: Promise<{
     userName: string;
@@ -36,15 +37,9 @@ function RightInfo({ item }: { item: itemInfoType | null }) {
       <p className="text-2xl font-bold text-gray-900 mb-4">{item?.title}</p>
       <Tag tag={item?.tag ?? []} rating={rating} />
       <div className='flex'>
-        <JapaneseYen />
-        <p className="text-xl font-bold text-gray-900 mb-3">{item?.amount}</p>
+
       </div>
-      <button
-        onClick={() => { }}
-        className="bg-amber-400 hover:bg-amber-500 text-white text-2xl font-semibold px-8 py-2 rounded-full shadow-md transition mb-3"
-      >
-        カートに入れる
-      </button>
+      <AddCart item={item} />
 
       <div className="mt-6 space-y-2 text-gray-700 leading-relaxed">
         <p className="font-bold text-gray-900 text-lg">商品説明</p>

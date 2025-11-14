@@ -40,7 +40,7 @@ export async function getCart(params: { userID: number }) {
       .innerJoin(object, eq(productDetails.object, object.itemID))
       .innerJoin(material, eq(object.materialID, material.materialID))
       .innerJoin(size, eq(object.sizeID, size.sizeID))
-      .where(and(eq(sales.userID, params.userID), eq(sales.deliveryID, -1)));
+      .where(and(eq(sales.userID, params.userID), eq(sales.isCart, true)));
 
     return { success: true, data: cartItems };
   } catch (error) {
@@ -64,7 +64,7 @@ export async function addOrUpdateCartItem(params: {
     let cartSale = await db
       .select()
       .from(sales)
-      .where(and(eq(sales.userID, params.userID), eq(sales.deliveryID, -1)))
+      .where(and(eq(sales.userID, params.userID), eq(sales.isCart, true)))
       .limit(1);
 
     let salesID: number;
@@ -75,8 +75,7 @@ export async function addOrUpdateCartItem(params: {
         .insert(sales)
         .values({
           userID: params.userID,
-          saleDate: new Date().toISOString().split("T")[0], // YYYY-MM-DD形式
-          deliveryID: -1, // -1 はカート状態を表す
+          isCart: true,
         })
         .returning();
       salesID = newSale[0].salesID;
@@ -147,7 +146,7 @@ export async function addOrUpdateCartItem(params: {
       };
     }
   } catch (error) {
-    console.error("カート追加エラー:", error);
+    console.error("addOrUpdateCartItem関数カート追加エラー:", error);
     return {
       success: false,
       error: "カートへの追加に失敗しました",
@@ -168,7 +167,7 @@ export async function confirmOrder(params: {
     const cartSale = await db
       .select()
       .from(sales)
-      .where(and(eq(sales.userID, params.userID), eq(sales.deliveryID, -1)))
+      .where(and(eq(sales.userID, params.userID), eq(sales.isCart, true)))
       .limit(1);
 
     if (cartSale.length === 0) {

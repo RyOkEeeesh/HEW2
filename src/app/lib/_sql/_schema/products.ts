@@ -29,7 +29,9 @@ export const productDetails = pgTable("T_product_details", {
   productDetailID: integer("C_product_detail_id")
     .primaryKey()
     .generatedAlwaysAsIdentity(),
-  productID: integer("C_product_id").references(() => products.productID),
+  productID: integer("C_product_id")
+    .notNull()
+    .references(() => products.productID),
   object: integer("C_object_id")
     .notNull()
     .references(() => object.itemID),

@@ -1,7 +1,7 @@
 "use server";
 import "server-only";
 import { auth, signOut } from "@/auth";
-import { getUserIdByEmail_sql } from "../../_sqlcall/user";
+import { getUserIdByEmail } from "../../_sqlcall/user";
 
 export async function getAuth(): Promise<AuthType> {
   const session = await auth();
@@ -13,7 +13,7 @@ export async function getAuth(): Promise<AuthType> {
       data: null,
     };
 
-  const getid = await getUserIdByEmail_sql({ email: session.user.email });
+  const getid = await getUserIdByEmail({ email: session.user.email });
   if (getid.error != null) {
     if (getid.data == null) {
       console.error("IDが見つかりません、dbを確認してください。");

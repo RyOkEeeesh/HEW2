@@ -14,9 +14,9 @@ export const object = pgTable("T_items", {
 });
 export const size = pgTable("T_size", {
   sizeID: integer("C_size_id").primaryKey().generatedAlwaysAsIdentity(),
-  width: decimal("C_width", { precision: 5, scale: 2 }),
-  height: decimal("C_height", { precision: 5, scale: 2 }),
-  depth: decimal("C_depth", { precision: 5, scale: 2 }),
+  width: decimal("C_width", { precision: 5, scale: 2 }).notNull(),
+  height: decimal("C_height", { precision: 5, scale: 2 }).notNull(),
+  depth: decimal("C_depth", { precision: 5, scale: 2 }).notNull(),
 });
 export const sizeRelations = relations(size, ({ many }) => ({
   object: many(object),

@@ -119,6 +119,22 @@ export async function createProductDetails(params: {
       .returning();
     return { data: result[0], error: null };
   } catch (err) {
+    console.log(err);
+    return { data: null, error: err };
+  }
+}
+
+export async function getProductDetailsWithItems(params: {
+  productID: number;
+}) {
+  try {
+    const result = await db
+      .select()
+      .from(productDetails)
+      .where(eq(productDetails.productID, params.productID));
+    return { data: result, error: null };
+  } catch (err) {
+    console.error("Error fetching product details with items:", err);
     return { data: null, error: err };
   }
 }
