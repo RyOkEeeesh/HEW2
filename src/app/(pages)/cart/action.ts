@@ -4,10 +4,7 @@ import {
   confirmOrder,
   getCart as getCartFromDb,
 } from "@/app/api/_sqlcall/cart";
-import {
-  getItemByUserAndProductName,
-  getUserByProductDetailId,
-} from "@/app/api/_sqlcall/item";
+import { getUserNameByUserId } from "@/app/api/_sqlcall/user";
 import { getAuth } from "@/app/api/user/utilities/authentication";
 import { getImage } from "@/app/api/user/utilities/getImage";
 import { ItemView } from "@/app/types/item";
@@ -15,6 +12,8 @@ import { signOut } from "@/auth";
 import "server-only";
 export interface ItemInfo extends ItemView {
   amount: number;
+  userid: number;
+  productDetailID: number;
 }
 
 export async function getCart() {
@@ -38,6 +37,14 @@ export async function getCart() {
         `${e.productID}`,
         "main.png",
       ]);
+      let name = "";
+
+      if (e.creatorID != null) {
+        const userName = await getUserNameByUserId({ userId: e.creatorID });
+        if (userName.data != null && userName.error == null) {
+          name = userName.data.nickName;
+        }
+      }
       return {
         id: e.productName,
         name: e.productName,
@@ -47,8 +54,10 @@ export async function getCart() {
         title: e.productName,
         text: e.materialName || "",
         image: imageResult.data || "",
-        userid: e.creatorID || 0,
+        userName: name,
         itemid: 0,
+        userid: e.creatorID,
+        productDetailID: e.salesDetailsID,
       } as ItemInfo;
     }),
   );

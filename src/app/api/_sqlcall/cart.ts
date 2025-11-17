@@ -93,6 +93,7 @@ export async function addOrUpdateCartItem(params: {
       )
       .limit(1);
     const del = async () => {
+      console.log("_sqlCall_cart.ts");
       const remove = await db
         .delete(salesDetails)
         .where(eq(salesDetails.productDetailID, params.productDetailID));

@@ -138,3 +138,18 @@ export async function getProductDetailsWithItems(params: {
     return { data: null, error: err };
   }
 }
+export async function getItem({
+  offset = 0,
+  limit = 100,
+}: {
+  offset?: number;
+  limit?: number;
+}) {
+  try {
+    const result = await db.select().from(products).offset(offset).limit(limit);
+    return { data: result, error: null };
+  } catch (err) {
+    console.log(err);
+    return { data: null, error: err };
+  }
+}

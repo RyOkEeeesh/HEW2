@@ -195,7 +195,21 @@ export async function getUserIdByEmail(params: {
     return { data: null, error: `${err}` };
   }
 }
-
+export async function getUserNameByUserId(params: { userId: number }) {
+  try {
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, params.userId));
+    if (result.length >= 2) {
+      return { data: null, error: "multipleUsers" };
+    }
+    return { data: result[0], error: null };
+  } catch (err) {
+    console.log(err);
+    return { data: null, error: err };
+  }
+}
 export async function getUserIntroduction(params: { id: number }) {
   const result = await db
     .select({ introduction: users.introduction })
