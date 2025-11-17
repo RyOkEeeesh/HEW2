@@ -2,7 +2,7 @@
 -- PostgreSQL database cluster dump
 --
 
-\restrict DJ6vSuM2sMv3KSNwgmxKhcr6g6oVMOYsAsv95guF2vA37tP6c4gVQNjXiYiOmB4
+\restrict V1dyJ5NQ9fTMZF6yQc1fMYy4E5lv42rZARntg6BJZfDHquUMzAx4OORc6lKjQRI
 
 SET default_transaction_read_only = off;
 
@@ -27,7 +27,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 
 
 
-\unrestrict DJ6vSuM2sMv3KSNwgmxKhcr6g6oVMOYsAsv95guF2vA37tP6c4gVQNjXiYiOmB4
+\unrestrict V1dyJ5NQ9fTMZF6yQc1fMYy4E5lv42rZARntg6BJZfDHquUMzAx4OORc6lKjQRI
 
 --
 -- Databases
@@ -43,7 +43,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 -- PostgreSQL database dump
 --
 
-\restrict 8OapyJcH2eyFB1nPc85lF9BcdYkoUciexSmb8ffGKWUvdk9gRaC1V4jPRKhHV1w
+\restrict NaddUeHMJ7BRHsvUwhuKqlfoZYGo6AB7DdBsCIECLeAmxuW0XIlrHsdpqlKJ83P
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -64,7 +64,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 8OapyJcH2eyFB1nPc85lF9BcdYkoUciexSmb8ffGKWUvdk9gRaC1V4jPRKhHV1w
+\unrestrict NaddUeHMJ7BRHsvUwhuKqlfoZYGo6AB7DdBsCIECLeAmxuW0XIlrHsdpqlKJ83P
 
 --
 -- Database "hew2_db" dump
@@ -74,7 +74,7 @@ SET row_security = off;
 -- PostgreSQL database dump
 --
 
-\restrict hKpop1MQVkzU8JjnDO6N3ebOPF97Pt1vzfV048pEqEwSzAuNLZCrWWzamPDLY9o
+\restrict CM2lFZGI9lP8HBckMQEDr7tafesCdQupEk0mIgHK5IygUmrFRbBmEJJoEcmZXKF
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -100,9 +100,9 @@ CREATE DATABASE hew2_db WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVI
 
 ALTER DATABASE hew2_db OWNER TO postgres;
 
-\unrestrict hKpop1MQVkzU8JjnDO6N3ebOPF97Pt1vzfV048pEqEwSzAuNLZCrWWzamPDLY9o
+\unrestrict CM2lFZGI9lP8HBckMQEDr7tafesCdQupEk0mIgHK5IygUmrFRbBmEJJoEcmZXKF
 \connect hew2_db
-\restrict hKpop1MQVkzU8JjnDO6N3ebOPF97Pt1vzfV048pEqEwSzAuNLZCrWWzamPDLY9o
+\restrict CM2lFZGI9lP8HBckMQEDr7tafesCdQupEk0mIgHK5IygUmrFRbBmEJJoEcmZXKF
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -727,6 +727,9 @@ COPY public."T_product_details" ("C_product_detail_id", "C_product_id", "C_objec
 11	1	14
 12	1	12
 13	1	12
+14	1	13
+15	1	13
+16	1	13
 \.
 
 
@@ -753,7 +756,7 @@ COPY public."T_sales" ("C_sales_id", "C_user_id", "C_sales_date", "C_delivery_id
 --
 
 COPY public."T_sales_details" ("C_detail_id", "C_sales_id", "C_quantity", "C_price", "C_product_detail_id") FROM stdin;
-1	3	1	20500	13
+7	3	2	50500	16
 \.
 
 
@@ -872,7 +875,7 @@ SELECT pg_catalog.setval('public."T_prefectures_C_prefecture_id_seq"', 1, false)
 -- Name: T_product_details_C_product_detail_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_product_details_C_product_detail_id_seq"', 13, true);
+SELECT pg_catalog.setval('public."T_product_details_C_product_detail_id_seq"', 16, true);
 
 
 --
@@ -893,7 +896,7 @@ SELECT pg_catalog.setval('public."T_sales_C_sales_id_seq"', 3, true);
 -- Name: T_sales_details_C_detail_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_sales_details_C_detail_id_seq"', 1, true);
+SELECT pg_catalog.setval('public."T_sales_details_C_detail_id_seq"', 7, true);
 
 
 --
@@ -914,7 +917,7 @@ SELECT pg_catalog.setval('public."T_tags_C_tag_id_seq"', 6, true);
 -- Name: T_users_C_user_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_users_C_user_id_seq"', 5, true);
+SELECT pg_catalog.setval('public."T_users_C_user_id_seq"', 6, true);
 
 
 --
@@ -1281,7 +1284,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump complete
 --
 
-\unrestrict hKpop1MQVkzU8JjnDO6N3ebOPF97Pt1vzfV048pEqEwSzAuNLZCrWWzamPDLY9o
+\unrestrict CM2lFZGI9lP8HBckMQEDr7tafesCdQupEk0mIgHK5IygUmrFRbBmEJJoEcmZXKF
 
 --
 -- Database "postgres" dump
@@ -1293,7 +1296,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump
 --
 
-\restrict B3ynhq8EOcC0hMx0OYROzqG8cX860fYDcTBiZ62G6ojt8LANDJc3QgNskgOdkne
+\restrict aHgZvHVYaVGW8BzEE376ErBI7WXaUX0aYFTIIPat0HWJK9V0CbIoMCCN5z7kwIA
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -1314,7 +1317,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict B3ynhq8EOcC0hMx0OYROzqG8cX860fYDcTBiZ62G6ojt8LANDJc3QgNskgOdkne
+\unrestrict aHgZvHVYaVGW8BzEE376ErBI7WXaUX0aYFTIIPat0HWJK9V0CbIoMCCN5z7kwIA
 
 --
 -- PostgreSQL database cluster dump complete
