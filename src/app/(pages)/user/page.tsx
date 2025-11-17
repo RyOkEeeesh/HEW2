@@ -1,4 +1,5 @@
 'use client';
+import { ItemViewPoint } from '@/app/lib/@ItemViewStyle/page';
 import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { ItemView } from '@/app/types/item';
 import { useState } from 'react';
@@ -33,7 +34,7 @@ const products: ProductItem[] = [
 
 function ProfileHeader({ avatar, name, bio }: UserProfile) {
     return (
-        <div className="flex flex-col items-center mt-10 mb-14">
+        <div className="flex flex-col items-center mt-0 mb-14">
         <img src={avatar}alt="avatar" className="w-24 h-24 rounded-full bg-gray-300 object-cover"/>
         <p className="mt-3 text-xl font-medium text-black">{name}</p>
         <p className="mt-1 text-gray-600 text-sm">{bio}</p>
@@ -41,23 +42,78 @@ function ProfileHeader({ avatar, name, bio }: UserProfile) {
     );
 }
 
-function ProductCard({ item }: { item: ProductItem }) {
-    return (
-      <div className="flex flex-col items-start w-full">
-        <img src={item.image} alt={item.title} className="w-full h-48 object-cover bg-gray-200 rounded-md"/>
-        <p className="mt-2 text-black font-medium">{item.title}</p>
-        <p className="text-black text-sm">¥ {item.price.toLocaleString()}</p>
-      </div>
-    );
-  }
+type Item = Pick<ItemView, "title" | "image" | "price" | "userid" | "itemid">;
 
 function ProductGrid({ items }: { items: ProductItem[] }) {
+  const test :Item[]=[
+    {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    }, {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    },
+    {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    }, {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    },
+    {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    }, {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    },
+    {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    }, {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    },
+    {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    }, {
+      title: "string",
+      image: "string",
+      price: 500,
+      userid: "string",
+      itemid: "string",
+    }
+  ]
     return (
-      <div className="grid grid-cols-3 gap-10 px-20">
-        {items.map((item) => (
-          <ProductCard key={item.id} item={item} />
-        ))}
-      </div>
+          <ItemViewPoint items={test}/>
     );
   }
 
