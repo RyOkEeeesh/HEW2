@@ -1,4 +1,4 @@
-'use client';
+"use client";
 import {
   forwardRef,
   RefObject,
@@ -6,24 +6,24 @@ import {
   useMemo,
   useRef,
   useState,
-} from 'react';
-import * as THREE from 'three';
-import { Canvas, useLoader } from '@react-three/fiber';
-import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
+} from "react";
+import * as THREE from "three";
+import { Canvas, useLoader } from "@react-three/fiber";
+import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
 const DENT = 0.05;
 const DIFFERENCE = 0.4;
 
-type Material = 'metal' | 'plastic';
+type Material = "metal" | "plastic";
 
 const materialOfColor: Record<
   Material,
   ConstructorParameters<typeof THREE.MeshStandardMaterial>[0]
 > = {
-  metal: { color: '#666666', metalness: 0.2, roughness: 0.8 },
-  plastic: { color: '#eeeeee', metalness: 0.1, roughness: 0.8 },
+  metal: { color: "#666666", metalness: 0.2, roughness: 0.8 },
+  plastic: { color: "#eeeeee", metalness: 0.1, roughness: 0.8 },
 };
 
 type MeshProps = { mat: Material };
@@ -32,7 +32,7 @@ const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>((props, ref) => {
   // THREE.BufferGeometryLoaderでgeometryをロード
   const geometry = useLoader(
     THREE.BufferGeometryLoader,
-    './Manhole_Template.json'
+    "./Manhole_Template.json"
   );
 
   return (
@@ -63,33 +63,33 @@ function ExportGeometryButton({
       try {
         const jsonObject = geometry.toJSON();
         const jsonString = JSON.stringify(jsonObject, null, 2);
-        const blob = new Blob([jsonString], { type: 'application/json' });
+        const blob = new Blob([jsonString], { type: "application/json" });
         const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = url;
-        link.download = 'Manhole_Template.json';
+        link.download = "Manhole_Template.json";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
       } catch (error) {
         console.error(
-          'ジオメトリーのエクスポート中にエラーが発生しました:',
+          "ジオメトリーのエクスポート中にエラーが発生しました:",
           error
         );
       }
     } else {
-      console.warn('メッシュの参照が見つかりません。');
+      console.warn("メッシュの参照が見つかりません。");
     }
   };
   return (
     <button
       onClick={exportGeometry}
       style={{
-        position: 'absolute',
+        position: "absolute",
         top: 10,
         left: 10,
-        color: 'black',
+        color: "black",
         zIndex: 100,
       }}
     >
@@ -107,7 +107,7 @@ export default function App() {
     <>
       <Canvas
         className="customize__canvas"
-        style={{ background: 'aliceblue', height: '100vh' }}
+        style={{ background: "aliceblue", height: "100vh" }}
       >
         <PerspectiveCamera
           makeDefault
@@ -123,7 +123,11 @@ export default function App() {
         <ambientLight color={0xffffff} intensity={1} />
         <directionalLight position={[0, 30, 0]} intensity={0.1} />
         <ManholeMesh ref={manholeRef} mat="metal" />
-        <mesh ref={meshRef} position={[0, THICKNESS / 2 - DENT + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh
+          ref={meshRef}
+          position={[0, THICKNESS / 2 - DENT + 0.01, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
           <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
           <meshBasicMaterial
             color="yellow"
