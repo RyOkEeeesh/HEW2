@@ -41,15 +41,13 @@ export default function FavoriteListPage() {
     text: "string",
     image: "string",
     price: 500,
-    userid: "string",
-    itemid: "string",
+    userName: "string",
   }, {
     title: "string",
     text: "string",
     image: "string",
     price: 500,
-    userid: "string",
-    itemid: "string",
+    userName: "string",
   }]
 
   return (

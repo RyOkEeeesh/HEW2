@@ -6,7 +6,6 @@ import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { getCart, ItemInfo, updateCart } from './action';
 import { getItemServerAction } from '@/app/api/itemActions/getItemServerAction';
-import { remove } from 'three/examples/jsm/libs/tween.module.js';
 
 
 

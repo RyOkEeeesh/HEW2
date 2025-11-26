@@ -71,7 +71,7 @@ export async function updateCart(params: {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
-  const result = await addOrUpdateCartItem({
+  await addOrUpdateCartItem({
     userID: au.data,
     productDetailID: params.productDetailID,
     action: params.action,

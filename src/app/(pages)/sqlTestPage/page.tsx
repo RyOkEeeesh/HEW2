@@ -1,7 +1,8 @@
 'use client';
 
-import { getItems } from "@/app/api/(sqlcall)/item";
-import { getBuyHistory, getUsers } from "@/app/api/(sqlcall)/user";
+import { getItems } from "@/app/api/_sqlcall/item";
+import { getOrderHistory } from "@/app/api/_sqlcall/sales";
+import { getAllUsers } from "@/app/api/_sqlcall/user";
 import { users } from "@/app/lib/_sql/_schema";
 import { useEffect, useState } from "react";
 
@@ -16,17 +17,17 @@ export default function Home() {
   const [item, setItem] = useState<any[]>([]);
   const [seed, setSeed] = useState<number>();
   useEffect(() => {
-    // getBuyHistory().then(res => {
+    // getOrderHistory().then(res => {
     //   setBuyHistory(res);
     // })
-    // getUsers().then(res => {
-    //   console.log(res);
-    //   setUsers(res);
-    // });
-    // getItems({ limit: 10 }).then(res => {
-    //   setItem(res.data)
-    //   setSeed(res.seed)
-    // })
+    getAllUsers().then(res => {
+      console.log(res);
+      setUsers(res);
+    });
+    getItems({ limit: 10 }).then(res => {
+      setItem(res.data)
+      setSeed(res.seed)
+    })
 
   }, []);
 

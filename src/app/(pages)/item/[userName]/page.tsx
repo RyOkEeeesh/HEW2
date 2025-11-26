@@ -2,45 +2,20 @@ import MainNavgation from "@/app/lib/@MainNavgation/page";
 
 type Props = {
   params: Promise<{
-    userid: string;
-    itemid: string;
+    userName: string;
   }>;
 };
 
 export default async function ItemPage({ params }: Props) {
-  let itemImage = ""
-  let itemName = ""
-  let explanation = ""
-  let rating = ""
-  let tag = []
-  let amount = ""
-  let userName = ""
-  const { userid, itemid } = await params;
-  if (userid == "1") {
-    itemImage = `/image ${itemid}.png`;
-    itemName = "万博マンホール";
-    explanation = "2025万博"
-    rating = "3"
-    tag = ["大阪", "ご当地", "期間限定", "セール中"]
-    amount = "500"
-    userName = "公式"
+  const { userName } = await params;
+  const decodedUserName = decodeURIComponent(userName);
 
-
-
-
-
-  }
   return (
     <MainNavgation>
-      <h1>商品ページ</h1>
-      <img src={itemImage} ></img>
-      <p>ユーザーID: {userid}</p>
-      <p>アイテムID: {itemid}</p>
-      <p>商品名:{itemName}</p>
-      <p>商品説明{explanation}</p>
-
+      <div className="p-10">
+        <h1 className="text-2xl font-bold">ユーザーページ</h1>
+        <p className="mt-4">ユーザー名: {decodedUserName}</p>
+      </div>
     </MainNavgation>
   );
-
-
 }

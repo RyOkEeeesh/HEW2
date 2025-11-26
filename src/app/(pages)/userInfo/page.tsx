@@ -154,10 +154,10 @@ function Hist({ session, status }: { session: Session, status: string }) {
     totalAmount: number;
   }[] | null>();
   useEffect(() => {
-    if (status === "authenticated")
-      getBuyHistory(0, 5).then((result) => {
-        setHis(result)
-      });
+    // if (status === "authenticated")
+    // getBuyHistory(0, 5).then((result) => {
+    //   setHis(result)
+    // });
   }, []);
 
   return (<div className="p-6">
