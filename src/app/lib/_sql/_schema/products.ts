@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import { date, pgTable, varchar, integer } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { tags } from "./tags";
@@ -13,6 +13,7 @@ export const products = pgTable("T_products", {
   }).notNull(),
   creatorID: integer("C_creator_id").references(() => users.id),
   listingDate: date("C_listing_date").notNull(),
+  amount: integer("C_amount"),
 });
 
 export const productsRelations = relations(products, ({ one, many }) => ({
@@ -28,8 +29,9 @@ export const productDetails = pgTable("T_product_details", {
   productDetailID: integer("C_product_detail_id")
     .primaryKey()
     .generatedAlwaysAsIdentity(),
-  productID: integer("C_product_id").references(() => products.productID),
-  value: integer("C_value").notNull(),
+  productID: integer("C_product_id")
+    .notNull()
+    .references(() => products.productID),
   object: integer("C_object_id")
     .notNull()
     .references(() => object.itemID),

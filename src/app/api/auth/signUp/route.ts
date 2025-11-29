@@ -1,6 +1,6 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
-import { addUser_sql } from "../../_sqlcall/user";
+import { createUser } from "../../_sqlcall/user";
 
 export async function POST(req: NextRequest) {
   const data = await req.json();
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const t = await addUser_sql({ password, email });
+    const t = await createUser({ password, email });
     if (!t)
       return NextResponse.json(
         { error: "ユーザー登録に失敗しました" },

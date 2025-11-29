@@ -29,7 +29,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // これによりトップレベルで server-only なモジュールが読み込まれず、
         // middleware がこのファイルを import しても Edge ランタイムが壊れない
         const userModule = await import("@/app/api/_sqlcall/user");
-        const isValid = await userModule.getuserLogInEmail_sql({
+        const isValid = await userModule.validateUserLogin({
           email,
           password,
         });
@@ -38,7 +38,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null;
         }
 
-        const user = await userModule.getUserByEmail_sql(email);
+        const user = await userModule.findUserByEmail(email);
 
         if (!user) {
           return null;

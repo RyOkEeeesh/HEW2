@@ -1,12 +1,12 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
-import { getuserLogInEmail_sql } from "../../_sqlcall/user";
+import { validateUserLogin } from "../../_sqlcall/user";
 
 export async function POST(req: NextRequest) {
   try {
     const data = await req.json();
     const { email, password } = data;
-    const signIn = await getuserLogInEmail_sql({ email, password });
+    const signIn = await validateUserLogin({ email, password });
     if (signIn)
       return new NextResponse(JSON.stringify({ message: "Success" }), {
         status: 201,

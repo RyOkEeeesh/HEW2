@@ -36,21 +36,22 @@ export default function FavoriteListPage() {
       [id]: !prev[id],
     }));
   };
-  const testData = [{
-    title: "string",
-    text: "string",
-    image: "string",
-    price: 500,
-    userid: "string",
-    itemid: "string",
-  }, {
-    title: "string",
-    text: "string",
-    image: "string",
-    price: 500,
-    userid: "string",
-    itemid: "string",
-  }]
+  const testData = [
+    {
+      title: "string",
+      text: "string",
+      image: "string",
+      price: 500,
+      userName: "string",
+    },
+    {
+      title: "string",
+      text: "string",
+      image: "string",
+      price: 500,
+      userName: "string",
+    },
+  ];
 
   return (
     <MainNavgation>
