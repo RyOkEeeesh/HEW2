@@ -1,6 +1,6 @@
 'use client';
 
-import { getItems } from "@/app/api/_sqlcall/item";
+import { getItem } from "@/app/api/_sqlcall/item";
 import { getOrderHistory } from "@/app/api/_sqlcall/sales";
 import { getAllUsers } from "@/app/api/_sqlcall/user";
 import { users } from "@/app/lib/_sql/_schema";
@@ -15,7 +15,6 @@ export default function Home() {
   const [buyhistory, setBuyHistory] = useState<any[]>([]);
   const [itemUser, setItemUser] = useState<any[]>([]);
   const [item, setItem] = useState<any[]>([]);
-  const [seed, setSeed] = useState<number>();
   useEffect(() => {
     // getOrderHistory().then(res => {
     //   setBuyHistory(res);
@@ -24,9 +23,11 @@ export default function Home() {
       console.log(res);
       setUsers(res);
     });
-    getItems({ limit: 10 }).then(res => {
-      setItem(res.data)
-      setSeed(res.seed)
+    getItem({ limit: 10 }).then(res => {
+      if(res.error){
+        console.log(res.error);
+      }
+      setItem(res.data || [])
     })
 
   }, []);
@@ -69,7 +70,6 @@ export default function Home() {
         <p>データを読み込み中...</p>
       ) : (
         <div>
-          {seed}
           <pre style={{
             padding: '15px',
             borderRadius: '5px'
