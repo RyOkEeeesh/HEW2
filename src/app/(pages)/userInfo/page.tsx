@@ -59,8 +59,13 @@ function Prof({ session, status, setChAMI, chAMI }:
       info().then((result) => {
         if (!result)
           return;
+<<<<<<< HEAD
         if (result.avatar?.data)
           setImage(result.avatar.data)
+=======
+        if (result.avatar)
+          setImage(result.avatar)
+>>>>>>> origin/development_branch
         if (result.introduction)
           setIntr({ p: result.introduction, d: result.introduction })
       });
@@ -154,10 +159,17 @@ function Hist({ session, status }: { session: Session, status: string }) {
     totalAmount: number;
   }[] | null>();
   useEffect(() => {
+<<<<<<< HEAD
     if (status === "authenticated")
       getBuyHistory(0, 5).then((result) => {
         setHis(result)
       });
+=======
+    // if (status === "authenticated")
+    // getBuyHistory(0, 5).then((result) => {
+    //   setHis(result)
+    // });
+>>>>>>> origin/development_branch
   }, []);
 
   return (<div className="p-6">

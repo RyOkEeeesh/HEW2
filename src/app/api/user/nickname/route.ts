@@ -1,6 +1,6 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
-import { updateUserNickname_sql } from "../../_sqlcall/user";
+import { updateNickname } from "../../_sqlcall/user";
 import { auth } from "@/auth";
 
 export async function PATCH(req: NextRequest) {
@@ -40,7 +40,7 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const updatedUser = await updateUserNickname_sql({
+    const updatedUser = await updateNickname({
       userId: parseInt(userId),
       newNickname: newNickname.trim(),
     });

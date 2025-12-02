@@ -1,9 +1,18 @@
 'use client';
 
+<<<<<<< HEAD
 import { getItems } from "@/app/api/(sqlcall)/item";
 import { getBuyHistory, getUsers } from "@/app/api/(sqlcall)/user";
 import { users } from "@/app/lib/sql/schema";
 import { useEffect, useState } from "react";
+=======
+import { getItem } from "@/app/api/_sqlcall/item";
+import { getOrderHistory } from "@/app/api/_sqlcall/sales";
+import { getAllUsers } from "@/app/api/_sqlcall/user";
+import { users } from "@/app/lib/_sql/_schema";
+import { useEffect, useState } from "react";
+
+>>>>>>> origin/development_branch
 
 type User = typeof users.$inferSelect;
 type UserWithoutPassword = Omit<User, 'password'>;
@@ -13,6 +22,7 @@ export default function Home() {
   const [buyhistory, setBuyHistory] = useState<any[]>([]);
   const [itemUser, setItemUser] = useState<any[]>([]);
   const [item, setItem] = useState<any[]>([]);
+<<<<<<< HEAD
   const [seed, setSeed] = useState<number>();
   useEffect(() => {
     // getBuyHistory().then(res => {
@@ -26,6 +36,22 @@ export default function Home() {
     //   setItem(res.data)
     //   setSeed(res.seed)
     // })
+=======
+  useEffect(() => {
+    // getOrderHistory().then(res => {
+    //   setBuyHistory(res);
+    // })
+    getAllUsers().then(res => {
+      console.log(res);
+      setUsers(res);
+    });
+    getItem({ limit: 10 }).then(res => {
+      if(res.error){
+        console.log(res.error);
+      }
+      setItem(res.data || [])
+    })
+>>>>>>> origin/development_branch
 
   }, []);
 
@@ -67,7 +93,10 @@ export default function Home() {
         <p>データを読み込み中...</p>
       ) : (
         <div>
+<<<<<<< HEAD
           {seed}
+=======
+>>>>>>> origin/development_branch
           <pre style={{
             padding: '15px',
             borderRadius: '5px'

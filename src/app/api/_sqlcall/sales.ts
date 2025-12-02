@@ -3,6 +3,7 @@ import "server-only";
 import { productDetails, sales, salesDetails } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
 import { eq, and, not } from "drizzle-orm";
+<<<<<<< HEAD
 export async function createSales(params: { deliveryID: number }) {}
 export async function showCart(params: { userID: number }) {
   try {
@@ -285,6 +286,11 @@ export async function checkoutCart(params: {
 }
 
 export async function getOderHistory(params: { id: number }) {
+=======
+export async function createOrder(params: { deliveryID: number }) {}
+
+export async function getOrderHistory(params: { id: number }) {
+>>>>>>> origin/development_branch
   try {
     const result = await db
       .select()

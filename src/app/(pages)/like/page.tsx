@@ -36,6 +36,7 @@ export default function FavoriteListPage() {
       [id]: !prev[id],
     }));
   };
+<<<<<<< HEAD
   const testData = [{
     title: "string",
     text: "string",
@@ -51,6 +52,24 @@ export default function FavoriteListPage() {
     userid: "string",
     itemid: "string",
   }]
+=======
+  const testData = [
+    {
+      title: "string",
+      text: "string",
+      image: "string",
+      price: 500,
+      userName: "string",
+    },
+    {
+      title: "string",
+      text: "string",
+      image: "string",
+      price: 500,
+      userName: "string",
+    },
+  ];
+>>>>>>> origin/development_branch
 
   return (
     <MainNavgation>
