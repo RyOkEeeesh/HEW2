@@ -3,6 +3,8 @@
 import "server-only";
 import {
   delivery,
+  deliveryStatus,
+  productDetails,
   products,
   sales,
   salesDetails,
@@ -33,23 +35,37 @@ export async function getPurchaseHistory(params: {
 }) {
   const result = await db
     .select({
-      salesID: sales.salesID,
-      saleDate: sales.saleDate,
-      status: delivery.status,
-      deliveryID: delivery.deliveryID,
-      totalAmount: sum(
-        sql`${salesDetails.price} * ${salesDetails.quantity}`,
-      ).mapWith(Number),
+      imageUrl: {
+        userid: products.creatorID,
+        prodid: products.productID,
+      },
+      data: {
+        salesID: sales.salesID,
+        saleDate: sales.saleDate,
+        status: deliveryStatus.status,
+        deliveryID: delivery.deliveryID,
+        totalAmount: sum(
+          sql`${salesDetails.price} * ${salesDetails.quantity}`,
+        ).mapWith(Number),
+      },
     })
     .from(sales)
-    .leftJoin(delivery, eq(sales.deliveryID, delivery.deliveryID))
-    .leftJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
+    .innerJoin(delivery, eq(sales.salesID, delivery.salesID))
+    .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
+    .innerJoin(deliveryStatus, eq(delivery.status, deliveryStatus.statusID))
+    .innerJoin(
+      productDetails,
+      eq(salesDetails.productDetailID, productDetails.productDetailID),
+    )
+    .innerJoin(products, eq(productDetails.productID, products.productID))
     .where(eq(sales.userID, params.id))
     .groupBy(
       sales.salesID,
       sales.saleDate,
-      delivery.status,
+      deliveryStatus.status,
       delivery.deliveryID,
+      products.creatorID,
+      products.productID,
     )
     .orderBy(desc(sales.saleDate))
     .limit(params.max - params.min)

@@ -1,8 +1,9 @@
 'use client';
 import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { useEffect, useState } from 'react';
-import { getCart, ItemInfo, SetCheckoutCart } from '../cart/action';
+import { getCart, ItemInfo } from '../cart/action';
 import { useRouter } from 'next/navigation';
+import { SetCheckoutCart } from './actions';
 
 export default function PaymentPage() {
   const [cartItems, setCartItems] = useState<ItemInfo[]>();

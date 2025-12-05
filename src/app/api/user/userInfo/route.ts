@@ -12,6 +12,7 @@ import {
 import { getAuth } from "../utilities/authentication";
 import { signOut } from "@/auth";
 import { getAvatar } from "../utilities/getavator";
+import { getImage } from "../utilities/getImage";
 
 export async function info() {
   const au = await getAuth();
@@ -43,7 +44,35 @@ export async function getBuyHistory(min: number, limit: number) {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
-  return getPurchaseHistory({ id: au.data, min: min, max: limit });
+  const t = await getPurchaseHistory({ id: au.data, min: min, max: limit });
+  const data: {
+    img: string;
+    salesID: number;
+    saleDate: string | null;
+    status: string;
+    deliveryID: string;
+    totalAmount: number;
+  }[] = [];
+
+  await Promise.all(
+    t.map(async (e) => {
+      const im = await getImage([
+        "public",
+        "user",
+        String(e.imageUrl.userid ?? ""),
+        String(e.imageUrl.prodid ?? ""),
+        "main.png",
+      ]);
+      if (im.data) {
+        data.push({
+          img: im.data,
+          ...e.data,
+        });
+      }
+    }),
+  );
+
+  return data;
 }
 export async function chengeProfile(params: {
   user?: string;

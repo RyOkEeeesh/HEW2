@@ -87,14 +87,3 @@ export async function updateCart(params: {
     action: params.action,
   });
 }
-export async function SetCheckoutCart() {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
-  if (au.error != null) return undefined;
-
-  const timestamp = Date.now();
-  const random = Math.floor(Math.random() * 9000) + 1000;
-  const deliveryID = timestamp * 10000 + random;
-
-  return await confirmOrder({ userID: au.data, deliveryID: deliveryID });
-}

@@ -1,6 +1,7 @@
 "use server";
 import "server-only";
 import {
+  delivery,
   material,
   object,
   productDetails,
@@ -159,10 +160,7 @@ export async function addOrUpdateCartItem(params: {
 /**
  * カートの注文を確定（deliveryIDを設定）
  */
-export async function confirmOrder(params: {
-  userID: number;
-  deliveryID: number;
-}) {
+export async function confirmOrder(params: { userID: number }) {
   try {
     // ユーザーのカートを取得
     const cartSale = await db
@@ -179,13 +177,26 @@ export async function confirmOrder(params: {
     const updated = await db
       .update(sales)
       .set({
-        deliveryID: params.deliveryID,
         saleDate: new Date().toISOString().split("T")[0],
       })
       .where(eq(sales.salesID, cartSale[0].salesID))
       .returning();
 
-    return { success: true, data: updated[0], message: "注文が確定しました" };
+    const result = await db
+      .insert(delivery)
+      .values({
+        salesID: cartSale[0].salesID,
+        companyID: 1,
+        status: 1,
+        address: "",
+      })
+      .returning();
+
+    return {
+      success: true,
+      data: result[0].deliveryID,
+      message: "注文が確定しました",
+    };
   } catch (error) {
     console.error("チェックアウトエラー:", error);
     return { success: false, error: "注文の確定に失敗しました", data: null };

@@ -2,6 +2,7 @@
 
 import { chengeProfile, getBuyHistory, info } from "@/app/api/user/userInfo/route";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
+import { JapaneseYen } from "lucide-react";
 import { Session } from "next-auth";
 import { useSession } from "next-auth/react"
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
@@ -193,17 +194,18 @@ function Paym() {
 }
 function Hist({ session, status }: { session: Session, status: string }) {
   const [his, setHis] = useState<{
+    img: string;
     salesID: number;
-    saleDate: string;
-    status: number | null;
-    deliveryID: number | null;
+    saleDate: string | null;
+    status: string;
+    deliveryID: string;
     totalAmount: number;
   }[] | null>();
   useEffect(() => {
-    // if (status === "authenticated")
-    // getBuyHistory(0, 5).then((result) => {
-    //   setHis(result)
-    // });
+    if (status === "authenticated")
+      getBuyHistory(0, 5).then((result) => {
+        setHis(result)
+      });
   }, []);
 
   return (<div className="p-6">
@@ -215,13 +217,16 @@ function Hist({ session, status }: { session: Session, status: string }) {
       {his?.map((order, key) => (
         <div key={key} className="flex gap-4 p-4 border border-gray-200 rounded hover:bg-gray-50 transition-colors cursor-pointer">
           {/* 商品画像プレースホルダー */}
-          <div className="w-20 h-20 bg-gray-300 rounded shrink-0"></div>
+          <div className="w-20 h-20 bg-gray-300 rounded shrink-0"><img className="w-full h-full object-contain" src={order.img} alt="" /></div>
 
           {/* 注文情報 */}
           <div className="flex-1">
-            <div className="text-sm text-gray-600 mb-2">{order.deliveryID}</div>
+            <div className="text-sm text-gray-600 mb-2 flex gap-5">
+              <p>{order.saleDate}</p>
+              <p>注文ID:{order.deliveryID}</p>
+            </div>
             <div className="font-medium mb-1">{order.status}</div>
-            <div className="text-sm text-gray-600">{order.totalAmount}</div>
+            <div className=" text-gray-600 flex items-end-safe"><JapaneseYen />{order.totalAmount}</div>
           </div>
         </div>
       ))}

@@ -1,9 +1,14 @@
-import { relations } from "drizzle-orm";
-import { date, pgTable, varchar, integer } from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
+import { date, pgTable, varchar, integer, uuid } from "drizzle-orm/pg-core";
 import { sales } from "./sales";
 
 export const delivery = pgTable("T_delivery", {
-  deliveryID: integer("C_delivery_id").primaryKey().generatedAlwaysAsIdentity(),
+  deliveryID: uuid("C_delivery_id")
+    .primaryKey()
+    .default(sql`uuid_generate_v7()`),
+  salesID: integer("C_sales_id")
+    .notNull()
+    .references(() => sales.salesID),
   companyID: integer("C_delivery_company_id")
     .notNull()
     .references(() => deliveryCompany.companyID),
@@ -40,7 +45,10 @@ export const deliveryCompanyRelations = relations(
 );
 
 export const deliveryRelations = relations(delivery, ({ one }) => ({
-  sales: one(sales),
+  sales: one(sales, {
+    fields: [delivery.salesID],
+    references: [sales.salesID],
+  }),
   status: one(deliveryStatus, {
     fields: [delivery.status],
     references: [deliveryStatus.statusID],
