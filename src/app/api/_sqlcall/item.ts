@@ -8,7 +8,7 @@ import {
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { and, eq, exists, like, or, sql } from "drizzle-orm";
+import { and, eq, like, inArray } from "drizzle-orm";
 
 export async function getItemsByUserId(params: { id: number }) {
   try {
@@ -148,44 +148,35 @@ export async function getItem({
   search?: string;
 }) {
   try {
-    const conditions: any[] = [];
+    const conditions = [];
 
     if (search) {
-      const terms = search.split(/\s+/).filter((term) => term.length > 0);
-
+      const terms = search.split(/\s+/).filter((t) => t.trim() !== "");
       for (const term of terms) {
-        if (term.startsWith("#")) {
-          const tagSearch = term.slice(1);
+        if (term.startsWith("@")) {
+          const userQuery = term.slice(1);
           conditions.push(
-            exists(
+            inArray(
+              products.creatorID,
               db
-                .select()
+                .select({ id: users.id })
+                .from(users)
+                .where(like(users.nickName, `%${userQuery}%`)),
+            ),
+          );
+        } else if (term.startsWith("#")) {
+          const tagQuery = term.slice(1);
+          conditions.push(
+            inArray(
+              products.productID,
+              db
+                .select({ id: tags.productID })
                 .from(tags)
                 .leftJoin(
                   categories,
                   eq(tags.categorieID, categories.categoriesID),
                 )
-                .where(
-                  and(
-                    eq(tags.productID, products.productID),
-                    like(categories.name, `%${tagSearch}%`),
-                  ),
-                ),
-            ),
-          );
-        } else if (term.startsWith("@")) {
-          const userSearch = term.slice(1);
-          conditions.push(
-            exists(
-              db
-                .select()
-                .from(users)
-                .where(
-                  and(
-                    eq(users.id, products.creatorID),
-                    like(users.nickName, `%${userSearch}%`),
-                  ),
-                ),
+                .where(like(categories.name, `%${tagQuery}%`)),
             ),
           );
         } else {
@@ -194,11 +185,9 @@ export async function getItem({
       }
     }
 
-    let query = db.select().from(products);
+    let query = db.select().from(products).$dynamic();
 
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions)) as any;
-    }
+    if (conditions.length > 0) query = query.where(and(...conditions));
 
     const result = await query.offset(offset).limit(limit);
     return { data: result, error: null };

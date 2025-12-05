@@ -63,7 +63,7 @@ export default function MainNavgation({ children, isLoginWindow = false, onSearc
         <p className=" text-white w-fit text-nowrap text-center">マンホール</p>
         <div className="size-15 logo" />
       </a>
-      <SearchInput onSearch={onSearch || (() => { })} />
+      <SearchInput onSearch={onSearch} />
       <div className=" flex items-center justify-center gap-5">
         <a href="/cart"><ShoppingCart size={40} strokeWidth="1.25px" color="white"></ShoppingCart></a>
         {
