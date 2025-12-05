@@ -2,8 +2,7 @@
 import { Dispatch, SetStateAction, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FaRegHeart, FaHeart } from "react-icons/fa";
-
-export function LeftImage({ bottomImage, title, user }: {
+export default function LeftImage({ bottomImage, title, user }: {
   bottomImage: string[] | null, title: string, user: {
     userImage: string | null,
     userName: string

@@ -141,7 +141,7 @@ export async function getProductDetailsWithItems(params: {
 export async function getItem({
   offset = 0,
   limit = 100,
-  search,
+  search = undefined,
 }: {
   offset?: number;
   limit?: number;
