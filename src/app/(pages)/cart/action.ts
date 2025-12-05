@@ -14,6 +14,11 @@ export interface ItemInfo extends ItemView {
   amount: number;
   userid: number;
   productDetailID: number;
+  size: {
+    wid: number;
+    hed: number;
+    dep: number;
+  };
 }
 
 export async function getCart() {
@@ -58,6 +63,11 @@ export async function getCart() {
         itemid: 0,
         userid: e.creatorID,
         productDetailID: e.salesDetailsID,
+        size: {
+          wid: Number(e.size.wid),
+          hed: Number(e.size.hed),
+          dep: Number(e.size.dep),
+        },
       } as ItemInfo;
     }),
   );

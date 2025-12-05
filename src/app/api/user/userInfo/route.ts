@@ -5,6 +5,9 @@ import {
   getUserIntroduction,
   getUserPrefecture,
   updateNickname,
+  updateEmail,
+  updateIntroduction,
+  getUserNameByUserId,
 } from "../../_sqlcall/user";
 import { getAuth } from "../utilities/authentication";
 import { signOut } from "@/auth";
@@ -15,14 +18,18 @@ export async function info() {
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
 
-  const [avatar, introduction] = await Promise.all([
+  const [avatar, userResult] = await Promise.all([
     getAvatar(au.data),
-    getUserIntroduction({ id: au.data }),
+    getUserNameByUserId({ userId: au.data }),
   ]);
+
+  const user = userResult.data;
 
   return {
     avatar: avatar,
-    introduction: introduction?.introduction ?? null,
+    introduction: user?.introduction ?? null,
+    nickName: user?.nickName ?? null,
+    email: user?.email ?? null,
   };
 }
 
@@ -47,18 +54,24 @@ export async function chengeProfile(params: {
 }) {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
-  if (au.error != null) return null;
-  if (params.user) {
-    updateNickname({ userId: au.data, newNickname: params.user });
-  }
-  if (params.mail) {
-  }
-  if (params.intrd) {
-  }
-  if (params.pref) {
-    return;
-  }
-  if (params.paym) {
-    return;
+  if (au.error != null) return { success: false, error: "Auth failed" };
+
+  try {
+    if (params.user) {
+      await updateNickname({ userId: au.data, newNickname: params.user });
+    }
+    if (params.mail) {
+      await updateEmail({ userId: au.data, newEmail: params.mail });
+    }
+    if (params.intrd) {
+      await updateIntroduction({
+        userId: au.data,
+        newIntroduction: params.intrd,
+      });
+    }
+    return { success: true };
+  } catch (e) {
+    console.error(e);
+    return { success: false, error: String(e) };
   }
 }

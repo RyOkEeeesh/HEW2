@@ -5,8 +5,10 @@ import { ItemView } from "@/app/types/item";
 import { getImage } from "../user/utilities/getImage";
 import { getUserNameByUserId } from "../_sqlcall/user";
 
-export async function getItemServerAction(): Promise<ItemView[] | undefined> {
-  const t = await getItem({ offset: 0, limit: 100 });
+export async function getItemServerAction(
+  search?: string,
+): Promise<ItemView[] | undefined> {
+  const t = await getItem({ offset: 0, limit: 100, search });
   if (t.error != null || t.data == null) return undefined;
   const re: ItemView[] = await Promise.all(
     t.data.map(async (e) => {

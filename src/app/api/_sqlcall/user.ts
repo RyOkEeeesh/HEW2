@@ -227,3 +227,34 @@ export async function getUserPrefecture(params: { id: number }) {
     .where(eq(users.id, params.id));
   return result;
 }
+
+export async function updateEmail(params: {
+  userId: number;
+  newEmail: string;
+}) {
+  const existing = await findUserByEmail(params.newEmail);
+  if (existing && existing.id !== params.userId) {
+    throw new Error("このメールアドレスは既に使用されています");
+  }
+
+  const result = await db
+    .update(users)
+    .set({ email: params.newEmail })
+    .where(eq(users.id, params.userId))
+    .returning();
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function updateIntroduction(params: {
+  userId: number;
+  newIntroduction: string;
+}) {
+  const result = await db
+    .update(users)
+    .set({ introduction: params.newIntroduction })
+    .where(eq(users.id, params.userId))
+    .returning();
+
+  return result.length > 0 ? result[0] : null;
+}

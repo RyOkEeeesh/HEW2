@@ -51,33 +51,49 @@ function Prof({ session, status, setChAMI, chAMI }:
   const [intr, setIntr] = useState<{ p: string | undefined, d: string | undefined }>();
   const [user, setUser] = useState<string | null | undefined>();
   const [emal, setEmal] = useState<string | null | undefined>();
+
   useEffect(() => {
-    // Server Actionを直接呼び出す
     if (status === "authenticated") {
+      // Initialize with session data as fallback
       setUser(session.user?.name);
       setEmal(session.user?.email);
+
       info().then((result) => {
-        if (!result)
-          return;
-        if (result.avatar)
-          setImage(result.avatar)
-        if (result.introduction)
-          setIntr({ p: result.introduction, d: result.introduction })
+        if (!result) return;
+        if (result.avatar) setImage(result.avatar);
+
+        // Use DB data if available
+        if (result.nickName) setUser(result.nickName);
+        if (result.email) setEmal(result.email);
+
+        // Initialize introduction
+        const introText = result.introduction || "";
+        setIntr({ p: introText, d: introText });
       });
     }
   }, [status]);
-  const submit = () => {
-    setChAMI(prev => ({ NMI: false, pref: null, paym: null }));
-    if (user !== session.user?.name && (user != null || user != undefined)) {
-      chengeProfile({ user: user });
-    }
-    if (emal !== session.user?.email && (emal != null || emal != undefined)) {
-      chengeProfile({ mail: emal })
-    }
-    if (intr !== undefined && intr.p !== intr.d && intr.d != undefined) {
-      chengeProfile({ intrd: intr.d })
-    }
 
+  const submit = async () => {
+    setChAMI(prev => ({ NMI: false, pref: null, paym: null }));
+
+    const updates: { user?: string; mail?: string; intrd?: string } = {};
+
+    // Always send current input values if they exist
+    if (user) updates.user = user;
+    if (emal) updates.mail = emal;
+    if (intr?.d !== undefined) updates.intrd = intr.d;
+
+    if (Object.keys(updates).length > 0) {
+      const result = await chengeProfile(updates);
+      // @ts-ignore
+      if (result && result.success === false) {
+        // @ts-ignore
+        alert("更新に失敗しました: " + result.error);
+        window.location.reload();
+      } else {
+        window.location.reload();
+      }
+    }
   }
 
   return (
@@ -92,15 +108,45 @@ function Prof({ session, status, setChAMI, chAMI }:
       <div className="flex-1">
         <div>
           <div className="text-sm text-gray-600 mb-1">アカウント名</div>
-          <div className="font-medium">{session?.user?.name}</div>
+          {chAMI?.NMI ? (
+            <input
+              type="text"
+              value={user || ""}
+              onChange={(e) => setUser(e.target.value)}
+              className="w-full p-2 border rounded"
+            />
+          ) : (
+            <div className="font-medium">{user || session?.user?.name}</div>
+          )}
         </div>
         <div className="mb-3">
           <div className="text-sm text-gray-600 mb-1">メールアドレス</div>
-          <div className="text-gray-800">{session?.user?.email}</div>
+          {chAMI?.NMI ? (
+            <input
+              type="email"
+              value={emal || ""}
+              onChange={(e) => setEmal(e.target.value)}
+              className="w-full p-2 border rounded"
+            />
+          ) : (
+            <div className="text-gray-800">{emal || session?.user?.email}</div>
+          )}
         </div>
         <div>
           <div className="text-sm text-gray-600 mb-1">自己紹介</div>
-          <div className="text-gray-800">{intr?.d || "自己紹介文がここに表示されます"}</div>
+          {chAMI?.NMI ? (
+            <textarea
+              value={intr?.d || ""}
+              onChange={(e) =>
+                setIntr((prev) => ({ ...prev, d: e.target.value } as any))
+              }
+              className="w-full p-2 border rounded"
+            />
+          ) : (
+            <div className="text-gray-800">
+              {intr?.d || "自己紹介文がここに表示されます"}
+            </div>
+          )}
         </div>
       </div>
 

@@ -1,14 +1,15 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react";
-import { ShoppingCart, Search } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import Navgation from "./@nav/page";
 import { SignIn } from "../@logInWindow/page";
 import { useSession, signOut } from "next-auth/react";
 import HoverMenu from "./hoverMenu";
 import { getAvatarAndAuth } from "@/app/api/user/utilities/getavator";
+import SearchInput from "./SearchInput";
 
-export default function MainNavgation({ children, isLoginWindow = false }: { children: React.ReactNode, isLoginWindow?: boolean }) {
+export default function MainNavgation({ children, isLoginWindow = false, onSearch }: { children: React.ReactNode, isLoginWindow?: boolean, onSearch?: (query: string) => void }) {
   const [isHover, setIsHover] = useState(false);
   const [loginBtn, setloginBtn] = useState(false)
   const { data: session, status } = useSession();
@@ -45,9 +46,6 @@ export default function MainNavgation({ children, isLoginWindow = false }: { chi
           setImage(result);
           return;
         }
-
-
-
       });
     }
   }, [status])
@@ -65,11 +63,7 @@ export default function MainNavgation({ children, isLoginWindow = false }: { chi
         <p className=" text-white w-fit text-nowrap text-center">マンホール</p>
         <div className="size-15 logo" />
       </a>
-      <div className="bg-white w-[50%] h-[50%] rounded-2xl items-center justify-between flex gap-5 px-2">
-        <Search />
-        <p>検索</p>
-        <div></div>
-      </div>
+      <SearchInput onSearch={onSearch || (() => { })} />
       <div className=" flex items-center justify-center gap-5">
         <a href="/cart"><ShoppingCart size={40} strokeWidth="1.25px" color="white"></ShoppingCart></a>
         {

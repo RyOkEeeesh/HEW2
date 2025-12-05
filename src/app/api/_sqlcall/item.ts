@@ -8,7 +8,7 @@ import {
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { and, eq } from "drizzle-orm";
+import { and, eq, exists, like, or, sql } from "drizzle-orm";
 
 export async function getItemsByUserId(params: { id: number }) {
   try {
@@ -141,12 +141,66 @@ export async function getProductDetailsWithItems(params: {
 export async function getItem({
   offset = 0,
   limit = 100,
+  search,
 }: {
   offset?: number;
   limit?: number;
+  search?: string;
 }) {
   try {
-    const result = await db.select().from(products).offset(offset).limit(limit);
+    const conditions: any[] = [];
+
+    if (search) {
+      const terms = search.split(/\s+/).filter((term) => term.length > 0);
+
+      for (const term of terms) {
+        if (term.startsWith("#")) {
+          const tagSearch = term.slice(1);
+          conditions.push(
+            exists(
+              db
+                .select()
+                .from(tags)
+                .leftJoin(
+                  categories,
+                  eq(tags.categorieID, categories.categoriesID),
+                )
+                .where(
+                  and(
+                    eq(tags.productID, products.productID),
+                    like(categories.name, `%${tagSearch}%`),
+                  ),
+                ),
+            ),
+          );
+        } else if (term.startsWith("@")) {
+          const userSearch = term.slice(1);
+          conditions.push(
+            exists(
+              db
+                .select()
+                .from(users)
+                .where(
+                  and(
+                    eq(users.id, products.creatorID),
+                    like(users.nickName, `%${userSearch}%`),
+                  ),
+                ),
+            ),
+          );
+        } else {
+          conditions.push(like(products.name, `%${term}%`));
+        }
+      }
+    }
+
+    let query = db.select().from(products);
+
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions)) as any;
+    }
+
+    const result = await query.offset(offset).limit(limit);
     return { data: result, error: null };
   } catch (err) {
     console.log(err);

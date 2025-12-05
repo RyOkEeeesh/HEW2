@@ -45,7 +45,7 @@ export default function Home() {
                 <div className='h-full w-full flex flex-col items-center justify-center'><p className='text-2xl'>カートには何も入っていません</p></div>
             }
           </div>
-          <CartSummary />
+          <CartSummary cartItems={cartItems} />
         </div>
 
         <div className="w-[65%] border-0 rounded-xl p-4 mx-5 mt-8 bg-white">
@@ -59,23 +59,28 @@ export default function Home() {
     </MainNavgation>
   );
 }
-function CartSummary() {
+function CartSummary({ cartItems }: { cartItems: ItemInfo[] | undefined }) {
+  const subtotal = cartItems?.reduce((acc, item) => acc + item.price * item.amount, 0) || 0;
+  const tax = Math.floor(subtotal * 0.1);
+  const shipping = subtotal > 0 ? 500 : 0;
+  const total = subtotal + tax + shipping;
+
   return (
     <div className="w-full lg:w-52 min-h-96 h-auto rounded-xl border-gray-200 bg-[#F5F6F2] shadow-sm flex flex-col justify-between lg:sticky lg:top-24 transition-all duration-300">
       <div className="flex flex-col gap-2 px-5 pt-5">
-        <p className="text-2xl text-black mb-2">￥ 円</p>
-        <p className="text-black">消費税: </p>
-        <p className="mt-1 text-black">配送業者: </p>
-        <p className="text-black">送料: </p>
+        <p className="text-2xl text-black mb-2">￥ {total.toLocaleString()} 円</p>
+        <p className="text-black">消費税: ￥{tax.toLocaleString()}</p>
+        <p className="mt-1 text-black">配送業者: ヤマト運輸</p>
+        <p className="text-black">送料: ￥{shipping.toLocaleString()}</p>
         <div className="mt-3">
           <p className="text-black">お届け先: </p>
           <p className="text-black">到着日: </p>
         </div>
       </div>
 
-      <button className="w-full bg-orange-400 text-black font-medium py-3 rounded-xl hover:bg-orange-500">
+      <a href="/payment" className="w-full block text-center bg-orange-400 text-black font-medium py-3 rounded-xl hover:bg-orange-500">
         お支払い
-      </button>
+      </a>
     </div>
   );
 }
