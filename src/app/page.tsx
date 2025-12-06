@@ -23,11 +23,18 @@ export default function Home() {
 
   return (
     <MainNavgation>
-      <div className="w-full h-fit">
-        <Slider className="w-full h-96 " time={2} viewItems={[createSlider({ url: "/ad1.png" }), createSlider({ url: "/ad2.png" })]}></Slider>
+      <div className="h-fit w-full">
+        <Slider
+          className="h-96 w-full"
+          time={2}
+          viewItems={[
+            createSlider({ url: "/ad1.png" }),
+            createSlider({ url: "/ad2.png" }),
+          ]}
+        ></Slider>
         <div className="pt-2">
           {item && item.length === 0 ? (
-            <div className="w-full text-center mt-10 text-gray-500">
+            <div className="mt-10 w-full text-center text-gray-500">
               検索結果が見つかりませんでした
             </div>
           ) : (
@@ -36,6 +43,5 @@ export default function Home() {
         </div>
       </div>
     </MainNavgation>
-
   );
 }

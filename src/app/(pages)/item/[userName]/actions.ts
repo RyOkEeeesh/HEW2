@@ -1,9 +1,6 @@
 "use server";
 import "server-only";
 
-import { getItem } from "@/app/api/_sqlcall/item";
-import { ItemView } from "@/app/types/item";
-import { getImage } from "@/app/api/user/utilities/getImage";
 import { getAvatar } from "@/app/api/user/utilities/getavator";
 import { findUserByNickname } from "@/app/api/_sqlcall/user";
 
