@@ -4,7 +4,7 @@ import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { ItemView } from '@/app/types/item';
 import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { getCart, ItemInfo, updateCart } from './action';
+import { getCart, getDeliveryCompanyServerAction, getLikeDeliveryServerAction, ItemInfo, setLikeDeliveryServerAction, updateCart } from './action';
 import { getItemServerAction } from '@/app/api/itemActions/getItemServerAction';
 
 
@@ -60,25 +60,65 @@ export default function Home() {
   );
 }
 function CartSummary({ cartItems }: { cartItems: ItemInfo[] | undefined }) {
-  const subtotal = cartItems?.reduce((acc, item) => acc + item.price * item.amount, 0) || 0;
-  const tax = Math.floor(subtotal * 0.1);
-  const shipping = subtotal > 0 ? 500 : 0;
-  const total = subtotal + tax + shipping;
+  const [delv, setdelv] = useState<{
+    companyID: number,
+    companyName: string | null,
+    value: number | null,
+  }[]>();
+  const [delvSelect, setdelvSelect] = useState<number>(0);
+  const [total, setTotal] = useState<number>(0);
+
+  useEffect(() => {
+    Promise.all([
+      getDeliveryCompanyServerAction(),
+      getLikeDeliveryServerAction()
+    ]).then(([deliveryCompanies, likeDelivery]) => {
+      setdelv(deliveryCompanies);
+
+      const likedCompanyID = likeDelivery?.[0]?.like;
+      if (likedCompanyID != null) {
+        const index = deliveryCompanies?.findIndex(d => d.companyID === likedCompanyID);
+        if (index !== undefined && index !== -1) {
+          setdelvSelect(index);
+        }
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    const subtotal = cartItems?.reduce((acc, item) => acc + item.price * item.amount, 0) || 0;
+    const deliveryValue = delv?.[delvSelect]?.value || 0;
+    setTotal(subtotal + deliveryValue);
+
+    if (delv?.[delvSelect]) {
+      setLikeDeliveryServerAction({ deliveryID: delv[delvSelect].companyID });
+    }
+  }, [delvSelect, cartItems, delv]);
+
 
   return (
-    <div className="w-full lg:w-52 min-h-96 h-auto rounded-xl border-gray-200 bg-[#F5F6F2] shadow-sm flex flex-col justify-between lg:sticky lg:top-24 transition-all duration-300">
+    <div className="w-full lg:w-80 min-h-96 h-auto rounded-xl border-gray-200 bg-[#F5F6F2] shadow-sm flex flex-col justify-between lg:sticky lg:top-24 transition-all duration-300">
       <div className="flex flex-col gap-2 px-5 pt-5">
         <p className="text-2xl text-black mb-2">￥ {total.toLocaleString()} 円</p>
-        <p className="text-black">消費税: ￥{tax.toLocaleString()}</p>
-        <p className="mt-1 text-black">配送業者: ヤマト運輸</p>
-        <p className="text-black">送料: ￥{shipping.toLocaleString()}</p>
+        <div className='flex items-center gap-2'>
+          {
+            delv?.map((e, k) =>
+              <div className=' rounded-2xl bg-orange-200 p-2 cursor-pointer' key={k} onClick={() => setdelvSelect(k)}>
+                <p className='text-nowrap'>{e.companyName}</p>
+                <p className=''>{e.value}</p>
+              </div>)
+          }
+        </div>
+        <p className="mt-1 text-black">配送業者: {delv?.[delvSelect]?.companyName || "????"}</p>
+        <p className="text-black">送料: ￥{delv?.[delvSelect]?.value || "????"}</p>
         <div className="mt-3">
           <p className="text-black">お届け先: </p>
           <p className="text-black">到着日: </p>
         </div>
       </div>
 
-      <a href="/payment" className="w-full block text-center bg-orange-400 text-black font-medium py-3 rounded-xl hover:bg-orange-500">
+      <a href="/payment"
+        className="w-full block text-center bg-orange-400 text-black font-medium py-3 rounded-xl hover:bg-orange-500">
         お支払い
       </a>
     </div>

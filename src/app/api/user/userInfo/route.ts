@@ -51,6 +51,7 @@ export async function getBuyHistory(min: number, limit: number) {
     saleDate: string | null;
     status: string;
     deliveryID: string;
+    deliveryCompany: string | null;
     totalAmount: number;
   }[] = [];
 

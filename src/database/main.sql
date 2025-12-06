@@ -2,7 +2,7 @@
 -- PostgreSQL database cluster dump
 --
 
-\restrict jhUqsLghx2HgfOcgr8zLLFlG3zhe3vBGrdj3IabBeh6arD2Ni69Xepd5EaW3BDK
+\restrict cC9TTHrfSZOaJOFBOamQBpUvhJD7W9KlZNVPVhrgLxfCdv0S1CKylpSoNKp0UT4
 
 SET default_transaction_read_only = off;
 
@@ -27,7 +27,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 
 
 
-\unrestrict jhUqsLghx2HgfOcgr8zLLFlG3zhe3vBGrdj3IabBeh6arD2Ni69Xepd5EaW3BDK
+\unrestrict cC9TTHrfSZOaJOFBOamQBpUvhJD7W9KlZNVPVhrgLxfCdv0S1CKylpSoNKp0UT4
 
 --
 -- Databases
@@ -43,7 +43,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 -- PostgreSQL database dump
 --
 
-\restrict wbUHyf7OXeuOgqyOYzQcpe6LtTQOF3xePFR1diCzmuMgYRRj1i2FQNqmZUO1jcJ
+\restrict jBGILqDlVEugnX6HK86oslCEtG3PMcSocdP6n1iospqivjARAhTG8XDfUcogrgG
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -64,7 +64,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict wbUHyf7OXeuOgqyOYzQcpe6LtTQOF3xePFR1diCzmuMgYRRj1i2FQNqmZUO1jcJ
+\unrestrict jBGILqDlVEugnX6HK86oslCEtG3PMcSocdP6n1iospqivjARAhTG8XDfUcogrgG
 
 --
 -- Database "hew2_db" dump
@@ -74,7 +74,7 @@ SET row_security = off;
 -- PostgreSQL database dump
 --
 
-\restrict il3409rvIWbKMJMCFr6BgKuvryNYWo990rT37piFIcpI01eKwvREDfKgqFmLgjj
+\restrict irpc0njrvhGB8AQnS2V4ZWySV9JdxXC6CpzZzIIRLo8rc9iOxksrwZty7Sq2aln
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -100,9 +100,9 @@ CREATE DATABASE hew2_db WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVI
 
 ALTER DATABASE hew2_db OWNER TO postgres;
 
-\unrestrict il3409rvIWbKMJMCFr6BgKuvryNYWo990rT37piFIcpI01eKwvREDfKgqFmLgjj
+\unrestrict irpc0njrvhGB8AQnS2V4ZWySV9JdxXC6CpzZzIIRLo8rc9iOxksrwZty7Sq2aln
 \connect hew2_db
-\restrict il3409rvIWbKMJMCFr6BgKuvryNYWo990rT37piFIcpI01eKwvREDfKgqFmLgjj
+\restrict irpc0njrvhGB8AQnS2V4ZWySV9JdxXC6CpzZzIIRLo8rc9iOxksrwZty7Sq2aln
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -115,6 +115,15 @@ SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
+
+--
+-- Name: drizzle; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA drizzle;
+
+
+ALTER SCHEMA drizzle OWNER TO postgres;
 
 --
 -- Name: uuid_generate_v7(); Type: FUNCTION; Schema: public; Owner: postgres
@@ -146,6 +155,41 @@ ALTER FUNCTION public.uuid_generate_v7() OWNER TO postgres;
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
+
+--
+-- Name: __drizzle_migrations; Type: TABLE; Schema: drizzle; Owner: postgres
+--
+
+CREATE TABLE drizzle.__drizzle_migrations (
+    id integer NOT NULL,
+    hash text NOT NULL,
+    created_at bigint
+);
+
+
+ALTER TABLE drizzle.__drizzle_migrations OWNER TO postgres;
+
+--
+-- Name: __drizzle_migrations_id_seq; Type: SEQUENCE; Schema: drizzle; Owner: postgres
+--
+
+CREATE SEQUENCE drizzle.__drizzle_migrations_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE drizzle.__drizzle_migrations_id_seq OWNER TO postgres;
+
+--
+-- Name: __drizzle_migrations_id_seq; Type: SEQUENCE OWNED BY; Schema: drizzle; Owner: postgres
+--
+
+ALTER SEQUENCE drizzle.__drizzle_migrations_id_seq OWNED BY drizzle.__drizzle_migrations.id;
+
 
 --
 -- Name: T_categories; Type: TABLE; Schema: public; Owner: postgres
@@ -196,7 +240,8 @@ ALTER TABLE public."T_delivery" OWNER TO postgres;
 
 CREATE TABLE public."T_delivery_company" (
     "C_company_id" integer NOT NULL,
-    "C_company_name" character varying(255)
+    "C_company_name" character varying(255),
+    "C_value" integer
 );
 
 
@@ -612,7 +657,8 @@ CREATE TABLE public."T_users" (
     "C_birth_date" date,
     "C_phone_number" character varying(20),
     "C_introduction" character varying(255),
-    "C_prefecture_id" integer
+    "C_prefecture_id" integer,
+    "C_like_delivery_company" integer
 );
 
 
@@ -633,6 +679,21 @@ ALTER TABLE public."T_users" ALTER COLUMN "C_user_id" ADD GENERATED ALWAYS AS ID
 
 
 --
+-- Name: __drizzle_migrations id; Type: DEFAULT; Schema: drizzle; Owner: postgres
+--
+
+ALTER TABLE ONLY drizzle.__drizzle_migrations ALTER COLUMN id SET DEFAULT nextval('drizzle.__drizzle_migrations_id_seq'::regclass);
+
+
+--
+-- Data for Name: __drizzle_migrations; Type: TABLE DATA; Schema: drizzle; Owner: postgres
+--
+
+COPY drizzle.__drizzle_migrations (id, hash, created_at) FROM stdin;
+\.
+
+
+--
 -- Data for Name: T_categories; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -649,7 +710,9 @@ COPY public."T_categories" ("C_categories_id", "C_categories_name") FROM stdin;
 --
 
 COPY public."T_delivery" ("C_delivery_id", "C_sales_id", "C_delivery_company_id", "C_delivery_status_id", "C_destination_address", "C_tracking_number", "C_delivery_date") FROM stdin;
-019aeed5-0579-73e4-993a-2419a618c53b	3	1	1		\N	\N
+019af120-ed94-754e-b2b5-44508e7e8b86	4	1	1		\N	\N
+019af121-7705-7188-86fa-8bd5dbf75128	5	1	1		\N	\N
+019af17c-0c71-7ab8-8450-38d866523c79	6	3	1		\N	\N
 \.
 
 
@@ -657,10 +720,10 @@ COPY public."T_delivery" ("C_delivery_id", "C_sales_id", "C_delivery_company_id"
 -- Data for Name: T_delivery_company; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."T_delivery_company" ("C_company_id", "C_company_name") FROM stdin;
-1	ヤマト運輸
-2	佐川急便
-3	日本郵便
+COPY public."T_delivery_company" ("C_company_id", "C_company_name", "C_value") FROM stdin;
+1	ヤマト運輸	500
+2	佐川急便	1000
+3	日本郵便	2000
 \.
 
 
@@ -749,6 +812,7 @@ COPY public."T_prefectures" ("C_prefecture_id", "C_prefecture_name") FROM stdin;
 COPY public."T_product_details" ("C_product_detail_id", "C_product_id", "C_object_id") FROM stdin;
 15	1	3
 16	1	2
+17	1	1
 \.
 
 
@@ -766,9 +830,9 @@ COPY public."T_products" ("C_product_id", "C_product_name", "C_product_descripti
 --
 
 COPY public."T_sales" ("C_sales_id", "C_user_id", "C_sales_date", "C_cart") FROM stdin;
-1	3	\N	t
-2	2	\N	t
-3	1	2025-12-05	t
+4	1	2025-12-06	f
+5	1	2025-12-06	f
+6	1	2025-12-06	f
 \.
 
 
@@ -777,8 +841,11 @@ COPY public."T_sales" ("C_sales_id", "C_user_id", "C_sales_date", "C_cart") FROM
 --
 
 COPY public."T_sales_details" ("C_detail_id", "C_sales_id", "C_quantity", "C_price", "C_product_detail_id") FROM stdin;
-8	3	3	1500	15
-9	3	2	50500	16
+10	4	1	1500	15
+11	5	1	20500	17
+12	5	1	50500	16
+13	6	4	50500	16
+14	6	1	20500	17
 \.
 
 
@@ -810,11 +877,18 @@ COPY public."T_tags" ("C_tag_id", "C_categorie_id", "C_product_id") FROM stdin;
 -- Data for Name: T_users; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."T_users" ("C_user_id", "C_full_name", "C_nickname", "C_email", "C_password", "C_birth_date", "C_phone_number", "C_introduction", "C_prefecture_id") FROM stdin;
-1	\N	offical	test1@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	\N	\N
-2	\N	2n4e1x6n5228mipnhxwa	kaji@kaji.jp	$2b$10$llgbyke4UB/4c4RoJWk9FO9wPGri4NPkmWBLOE/UQJf1IBDD80KdC	\N	\N	\N	\N
-3	\N	test	test@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	\N	\N
+COPY public."T_users" ("C_user_id", "C_full_name", "C_nickname", "C_email", "C_password", "C_birth_date", "C_phone_number", "C_introduction", "C_prefecture_id", "C_like_delivery_company") FROM stdin;
+2	\N	2n4e1x6n5228mipnhxwa	kaji@kaji.jp	$2b$10$llgbyke4UB/4c4RoJWk9FO9wPGri4NPkmWBLOE/UQJf1IBDD80KdC	\N	\N	\N	\N	\N
+3	\N	test	test@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	\N	\N	\N
+1	\N	offical	test1@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	\N	\N	3
 \.
+
+
+--
+-- Name: __drizzle_migrations_id_seq; Type: SEQUENCE SET; Schema: drizzle; Owner: postgres
+--
+
+SELECT pg_catalog.setval('drizzle.__drizzle_migrations_id_seq', 1, false);
 
 
 --
@@ -891,7 +965,7 @@ SELECT pg_catalog.setval('public."T_prefectures_C_prefecture_id_seq"', 1, false)
 -- Name: T_product_details_C_product_detail_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_product_details_C_product_detail_id_seq"', 16, true);
+SELECT pg_catalog.setval('public."T_product_details_C_product_detail_id_seq"', 17, true);
 
 
 --
@@ -905,14 +979,14 @@ SELECT pg_catalog.setval('public."T_products_C_product_id_seq"', 1, true);
 -- Name: T_sales_C_sales_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_sales_C_sales_id_seq"', 3, true);
+SELECT pg_catalog.setval('public."T_sales_C_sales_id_seq"', 6, true);
 
 
 --
 -- Name: T_sales_details_C_detail_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_sales_details_C_detail_id_seq"', 9, true);
+SELECT pg_catalog.setval('public."T_sales_details_C_detail_id_seq"', 14, true);
 
 
 --
@@ -934,6 +1008,14 @@ SELECT pg_catalog.setval('public."T_tags_C_tag_id_seq"', 4, true);
 --
 
 SELECT pg_catalog.setval('public."T_users_C_user_id_seq"', 3, true);
+
+
+--
+-- Name: __drizzle_migrations __drizzle_migrations_pkey; Type: CONSTRAINT; Schema: drizzle; Owner: postgres
+--
+
+ALTER TABLE ONLY drizzle.__drizzle_migrations
+    ADD CONSTRAINT __drizzle_migrations_pkey PRIMARY KEY (id);
 
 
 --
@@ -1300,7 +1382,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump complete
 --
 
-\unrestrict il3409rvIWbKMJMCFr6BgKuvryNYWo990rT37piFIcpI01eKwvREDfKgqFmLgjj
+\unrestrict irpc0njrvhGB8AQnS2V4ZWySV9JdxXC6CpzZzIIRLo8rc9iOxksrwZty7Sq2aln
 
 --
 -- Database "postgres" dump
@@ -1312,7 +1394,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump
 --
 
-\restrict ZhgpMlG3VMfvhv2SkXV2SQRqnD3eoF7yacGqDS69xc5Jh5lCE6wTjE5dHs2PZO3
+\restrict A1QHFNG0rqJ5PsfSPvrC75sq8qWiIM8bIPEcbUiNRKGW16hLG1WecNrXdes3lmn
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -1333,7 +1415,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ZhgpMlG3VMfvhv2SkXV2SQRqnD3eoF7yacGqDS69xc5Jh5lCE6wTjE5dHs2PZO3
+\unrestrict A1QHFNG0rqJ5PsfSPvrC75sq8qWiIM8bIPEcbUiNRKGW16hLG1WecNrXdes3lmn
 
 --
 -- PostgreSQL database cluster dump complete

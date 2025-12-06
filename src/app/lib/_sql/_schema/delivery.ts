@@ -36,6 +36,7 @@ export const deliveryStatusRelations = relations(
 export const deliveryCompany = pgTable("T_delivery_company", {
   companyID: integer("C_company_id").primaryKey().generatedAlwaysAsIdentity(),
   companyName: varchar("C_company_name", { length: 255 }),
+  value: integer("C_value"),
 });
 export const deliveryCompanyRelations = relations(
   deliveryCompany,

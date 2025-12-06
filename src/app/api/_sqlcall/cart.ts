@@ -9,6 +9,7 @@ import {
   sales,
   salesDetails,
   size,
+  users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
 import { eq, and, not, sql } from "drizzle-orm";
@@ -164,7 +165,7 @@ export async function confirmOrder(params: { userID: number }) {
   try {
     // ユーザーのカートを取得
     const cartSale = await db
-      .select()
+      .select({ salesID: sales.salesID })
       .from(sales)
       .where(and(eq(sales.userID, params.userID), eq(sales.isCart, true)))
       .limit(1);
@@ -173,28 +174,39 @@ export async function confirmOrder(params: { userID: number }) {
       return { success: false, error: "カートが空です", data: null };
     }
 
-    // deliveryIDを更新して注文確定
-    const updated = await db
-      .update(sales)
-      .set({
-        saleDate: new Date().toISOString().split("T")[0],
-      })
-      .where(eq(sales.salesID, cartSale[0].salesID))
-      .returning();
+    const salesID = cartSale[0].salesID;
 
-    const result = await db
-      .insert(delivery)
-      .values({
-        salesID: cartSale[0].salesID,
-        companyID: 1,
-        status: 1,
-        address: "",
-      })
-      .returning();
+    // ユーザーの配送設定を取得
+    const userDeliv = await db
+      .select({ like: users.likeDelivery })
+      .from(users)
+      .where(eq(users.id, params.userID))
+      .limit(1);
+
+    // salesとdeliveryを同時に更新・挿入
+    const [updatedSale, newDelivery] = await Promise.all([
+      db
+        .update(sales)
+        .set({
+          saleDate: new Date().toISOString().split("T")[0],
+          isCart: false,
+        })
+        .where(eq(sales.salesID, salesID))
+        .returning(),
+      db
+        .insert(delivery)
+        .values({
+          salesID: salesID,
+          companyID: userDeliv[0]?.like ?? 1,
+          status: 1,
+          address: "",
+        })
+        .returning(),
+    ]);
 
     return {
       success: true,
-      data: result[0].deliveryID,
+      data: newDelivery[0].deliveryID,
       message: "注文が確定しました",
     };
   } catch (error) {

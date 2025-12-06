@@ -3,6 +3,7 @@
 import "server-only";
 import {
   delivery,
+  deliveryCompany,
   deliveryStatus,
   productDetails,
   products,
@@ -11,7 +12,7 @@ import {
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, param, desc, sql, sum } from "drizzle-orm";
+import { eq, param, desc, sql, sum, and } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 export async function getAllUsers() {
@@ -44,8 +45,9 @@ export async function getPurchaseHistory(params: {
         saleDate: sales.saleDate,
         status: deliveryStatus.status,
         deliveryID: delivery.deliveryID,
+        deliveryCompany: deliveryCompany.companyName,
         totalAmount: sum(
-          sql`${salesDetails.price} * ${salesDetails.quantity}`,
+          sql`${salesDetails.price} * ${salesDetails.quantity} + ${deliveryCompany.value}`,
         ).mapWith(Number),
       },
     })
@@ -58,7 +60,11 @@ export async function getPurchaseHistory(params: {
       eq(salesDetails.productDetailID, productDetails.productDetailID),
     )
     .innerJoin(products, eq(productDetails.productID, products.productID))
-    .where(eq(sales.userID, params.id))
+    .innerJoin(
+      deliveryCompany,
+      eq(delivery.companyID, deliveryCompany.companyID),
+    )
+    .where(and(eq(sales.userID, params.id), eq(sales.isCart, false)))
     .groupBy(
       sales.salesID,
       sales.saleDate,
@@ -66,6 +72,7 @@ export async function getPurchaseHistory(params: {
       delivery.deliveryID,
       products.creatorID,
       products.productID,
+      deliveryCompany.companyName,
     )
     .orderBy(desc(sales.saleDate))
     .limit(params.max - params.min)

@@ -199,6 +199,7 @@ function Hist({ session, status }: { session: Session, status: string }) {
     saleDate: string | null;
     status: string;
     deliveryID: string;
+    deliveryCompany: string | null;
     totalAmount: number;
   }[] | null>();
   useEffect(() => {
@@ -226,6 +227,7 @@ function Hist({ session, status }: { session: Session, status: string }) {
               <p>注文ID:{order.deliveryID}</p>
             </div>
             <div className="font-medium mb-1">{order.status}</div>
+            <div className="font-medium">{order.deliveryCompany}</div>
             <div className=" text-gray-600 flex items-end-safe"><JapaneseYen />{order.totalAmount}</div>
           </div>
         </div>

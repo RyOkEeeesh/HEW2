@@ -14,6 +14,7 @@ export const users = pgTable("T_users", {
   birthday: date("C_birth_date"),
   phone: varchar("C_phone_number", { length: 20 }),
   introduction: varchar("C_introduction", { length: 255 }),
+  likeDelivery: integer("C_like_delivery_company"),
   prefecture: integer("C_prefecture_id").references(
     () => prefectures.prefectureID,
   ),

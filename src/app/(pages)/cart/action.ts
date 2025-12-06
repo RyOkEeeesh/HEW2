@@ -4,6 +4,11 @@ import {
   confirmOrder,
   getCart as getCartFromDb,
 } from "@/app/api/_sqlcall/cart";
+import {
+  getDeliveryCompany,
+  getLikeDelivery,
+  setLikeDelivery,
+} from "@/app/api/_sqlcall/delivery";
 import { getUserNameByUserId } from "@/app/api/_sqlcall/user";
 import { getAuth } from "@/app/api/user/utilities/authentication";
 import { getImage } from "@/app/api/user/utilities/getImage";
@@ -77,7 +82,6 @@ export async function updateCart(params: {
   productDetailID: number;
   action: { quantity: number } | { remove: boolean };
 }) {
-  //{ userID: number; productDetailID: number; action: { quantity: number; } | { remove: boolean; }; }
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
@@ -86,4 +90,27 @@ export async function updateCart(params: {
     productDetailID: params.productDetailID,
     action: params.action,
   });
+}
+export async function getDeliveryCompanyServerAction() {
+  const r = await getDeliveryCompany();
+  if (r.data) return r.data;
+  return undefined;
+}
+
+export async function getLikeDeliveryServerAction() {
+  const au = await getAuth();
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error != null) return undefined;
+  const r = await getLikeDelivery({ userid: au.data });
+  if (r.data) return r.data;
+  return undefined;
+}
+export async function setLikeDeliveryServerAction(params: {
+  deliveryID: number;
+}) {
+  const au = await getAuth();
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error != null) return undefined;
+
+  const r = setLikeDelivery({ userid: au.data, deliveryID: params.deliveryID });
 }
