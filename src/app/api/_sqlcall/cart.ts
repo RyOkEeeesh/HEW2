@@ -12,7 +12,7 @@ import {
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, and, not, sql } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 
 export async function getCart(params: { userID: number }) {
   try {
@@ -63,7 +63,7 @@ export async function addOrUpdateCartItem(params: {
 }) {
   try {
     //カートが存在してるかの確認
-    let cartSale = await db
+    const cartSale = await db
       .select()
       .from(sales)
       .where(and(eq(sales.userID, params.userID), eq(sales.isCart, true)))
@@ -184,7 +184,7 @@ export async function confirmOrder(params: { userID: number }) {
       .limit(1);
 
     // salesとdeliveryを同時に更新・挿入
-    const [updatedSale, newDelivery] = await Promise.all([
+    const [, newDelivery] = await Promise.all([
       db
         .update(sales)
         .set({

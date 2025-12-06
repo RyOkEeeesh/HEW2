@@ -1,0 +1,121 @@
+
+> hew@0.1.0 build
+> next build --turbopack
+
+   笆ｲ Next.js 15.5.7 (Turbopack)
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ 笨・Finished writing to disk in 214ms
+ 笨・Compiled successfully in 7.6s
+   Linting and checking validity of types ...
+
+Failed to compile.
+
+./src/app/(pages)/cart/action.ts
+4:3  Warning: 'confirmOrder' is defined but never used.  @typescript-eslint/no-unused-vars
+115:9  Warning: 'r' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/(pages)/cart/page.tsx
+19:10  Warning: 'isLoading' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+151:15  Error: The `Function` type accepts any function-like value.
+Prefer explicitly defining any function parameters and return type.  @typescript-eslint/no-unsafe-function-type
+168:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/(pages)/customize/page.tsx
+5:3  Warning: 'useEffect' is defined but never used.  @typescript-eslint/no-unused-vars
+6:3  Warning: 'useMemo' is defined but never used.  @typescript-eslint/no-unused-vars
+8:3  Warning: 'useState' is defined but never used.  @typescript-eslint/no-unused-vars
+11:18  Warning: 'useLoader' is defined but never used.  @typescript-eslint/no-unused-vars
+31:21  Error: Component definition is missing display name  react/display-name
+
+./src/app/(pages)/customize/worker.ts
+67:17  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/app/(pages)/item/[userName]/clientRendering.tsx
+12:7  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/(pages)/item/[userName]/[itemName]/action.ts
+152:9  Warning: 't' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/(pages)/item/[userName]/[itemName]/ItemClient.tsx
+26:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+55:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+72:32  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/(pages)/like/page.tsx
+70:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/(pages)/open-store/page.tsx
+3:20  Warning: 'useRef' is defined but never used.  @typescript-eslint/no-unused-vars
+91:23  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/(pages)/payment/page.tsx
+10:10  Warning: 'isLoading' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+100:6  Warning: React Hook useEffect has a missing dependency: 'subtotal'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+110:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/(pages)/sqlTestPage/page.tsx
+4:10  Warning: 'getOrderHistory' is defined but never used.  @typescript-eslint/no-unused-vars
+15:22  Warning: 'setBuyHistory' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+15:48  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+16:20  Warning: 'setItemUser' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+16:44  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+17:36  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/app/(pages)/userInfo/page.tsx
+75:6  Warning: React Hook useEffect has missing dependencies: 'session.user?.email' and 'session.user?.name'. Either include them or remove the dependency array. If 'setUser' needs the current value of 'session.user.name', you can also switch to useReducer instead of useState and read 'session.user.name' in the reducer.  react-hooks/exhaustive-deps
+78:14  Warning: 'prev' is defined but never used.  @typescript-eslint/no-unused-vars
+89:7  Error: Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.  @typescript-eslint/ban-ts-comment
+91:9  Error: Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.  @typescript-eslint/ban-ts-comment
+103:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+142:70  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+195:17  Warning: 'session' is defined but never used.  @typescript-eslint/no-unused-vars
+210:6  Warning: React Hook useEffect has a missing dependency: 'status'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+221:67  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/api/itemActions/getSuggestions.ts
+5:16  Warning: 'sql' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/api/user/utilities/authentication.ts
+3:16  Warning: 'signOut' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/api/user/utilities/history.ts
+4:31  Warning: 'params' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/api/_sqlcall/delivery.ts
+6:44  Warning: 'params' is defined but never used.  @typescript-eslint/no-unused-vars
+7:38  Warning: 'params' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/api/_sqlcall/sales.ts
+3:10  Warning: 'productDetails' is defined but never used.  @typescript-eslint/no-unused-vars
+3:33  Warning: 'salesDetails' is defined but never used.  @typescript-eslint/no-unused-vars
+6:35  Warning: 'params' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/api/_sqlcall/user.ts
+15:14  Warning: 'param' is defined but never used.  @typescript-eslint/no-unused-vars
+139:11  Warning: 't' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+145:12  Warning: 'err' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/lib/@ItemViewStyle/page.tsx
+11:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/lib/@logInWindow/page.tsx
+5:18  Warning: 'useSession' is defined but never used.  @typescript-eslint/no-unused-vars
+24:5  Warning: 'watch' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+25:18  Warning: 'errors' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/lib/@MainNavgation/page.tsx
+52:6  Warning: React Hook useEffect has a missing dependency: 'isLoginWindow'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+73:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/lib/_sql/_schema/products.ts
+1:21  Warning: 'sql' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/types/customize.ts
+9:6  Warning: 'Products' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/types/top.ts
+1:6  Warning: 'TopPage' is defined but never used.  @typescript-eslint/no-unused-vars
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules

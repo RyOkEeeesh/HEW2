@@ -1,4 +1,5 @@
 "use client"
+import Link from "next/link";
 
 import { useState, useEffect, useRef } from "react";
 import { ShoppingCart } from "lucide-react";
@@ -12,7 +13,7 @@ import SearchInput from "./SearchInput";
 export default function MainNavgation({ children, isLoginWindow = false, onSearch }: { children: React.ReactNode, isLoginWindow?: boolean, onSearch?: (query: string) => void }) {
   const [isHover, setIsHover] = useState(false);
   const [loginBtn, setloginBtn] = useState(false)
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const [image, setImage] = useState<string | undefined>();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -59,10 +60,10 @@ export default function MainNavgation({ children, isLoginWindow = false, onSearc
   }, []);
   return <div className="size-full relative ">
     <div className="bg-[#9B9B9B] w-full h-20 flex items-center fixed top-0 z-30 justify-between p-2 px-10">
-      <a href="/" className="flex items-center gap-2">
+      <Link href="/" className="flex items-center gap-2">
         <p className=" text-white w-fit text-nowrap text-center">マンホール</p>
         <div className="size-15 logo" />
-      </a>
+      </Link>
       <SearchInput onSearch={onSearch} />
       <div className=" flex items-center justify-center gap-5">
         <a href="/cart"><ShoppingCart size={40} strokeWidth="1.25px" color="white"></ShoppingCart></a>
