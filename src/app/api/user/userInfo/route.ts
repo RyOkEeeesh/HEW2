@@ -2,7 +2,6 @@
 import "server-only";
 import {
   getPurchaseHistory,
-  getUserIntroduction,
   getUserPrefecture,
   updateNickname,
   updateEmail,

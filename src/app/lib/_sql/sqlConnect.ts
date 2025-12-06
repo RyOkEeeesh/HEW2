@@ -13,4 +13,4 @@ const pool = new Pool({
   ssl: false, // SSL無効化
 });
 
-export const db = drizzle(pool);
+export const db = drizzle(pool, { logger: true });

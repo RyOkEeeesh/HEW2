@@ -142,10 +142,14 @@ export async function getItem({
   offset = 0,
   limit = 100,
   search = undefined,
+  StrictUser = false,
+  StrictTag = false,
 }: {
   offset?: number;
   limit?: number;
   search?: string;
+  StrictUser?: boolean;
+  StrictTag?: boolean;
 }) {
   try {
     const conditions = [];
@@ -161,7 +165,11 @@ export async function getItem({
               db
                 .select({ id: users.id })
                 .from(users)
-                .where(like(users.nickName, `%${userQuery}%`)),
+                .where(
+                  StrictUser
+                    ? eq(users.nickName, userQuery)
+                    : like(users.nickName, `%${userQuery}%`),
+                ),
             ),
           );
         } else if (term.startsWith("#")) {
@@ -176,7 +184,11 @@ export async function getItem({
                   categories,
                   eq(tags.categorieID, categories.categoriesID),
                 )
-                .where(like(categories.name, `%${tagQuery}%`)),
+                .where(
+                  StrictTag
+                    ? eq(categories.name, tagQuery)
+                    : like(categories.name, `%${tagQuery}%`),
+                ),
             ),
           );
         } else {
