@@ -15,6 +15,13 @@
       "when": 1764982509021,
       "tag": "0001_broad_newton_destine",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1765043762371,
+      "tag": "0002_strange_pretty_boy",
+      "breakpoints": true
     }
   ]
 }

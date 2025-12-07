@@ -12,7 +12,7 @@ import {
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, param, desc, sql, sum, and } from "drizzle-orm";
+import { eq, param, desc, sql, sum, and, max } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 export async function getAllUsers() {
@@ -46,9 +46,10 @@ export async function getPurchaseHistory(params: {
         status: deliveryStatus.status,
         deliveryID: delivery.deliveryID,
         deliveryCompany: deliveryCompany.companyName,
-        totalAmount: sum(
-          sql`${salesDetails.price} * ${salesDetails.quantity} + ${deliveryCompany.value}`,
-        ).mapWith(Number),
+        totalAmount:
+          sql<number>`${sum(sql`${salesDetails.price} * ${salesDetails.quantity}`)} + ${max(deliveryCompany.value)}`.mapWith(
+            Number,
+          ),
       },
     })
     .from(sales)

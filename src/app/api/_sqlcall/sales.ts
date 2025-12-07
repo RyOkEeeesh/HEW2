@@ -10,7 +10,7 @@ export async function getOrderHistory(params: { id: number }) {
     const result = await db
       .select()
       .from(sales)
-      .where(and(eq(sales.userID, params.id), not(eq(sales.deliveryID, -1))));
+      .where(eq(sales.userID, params.id));
 
     return { data: result, error: null };
   } catch (err) {

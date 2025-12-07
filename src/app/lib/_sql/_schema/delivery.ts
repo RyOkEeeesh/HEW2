@@ -8,7 +8,8 @@ export const delivery = pgTable("T_delivery", {
     .default(sql`uuid_generate_v7()`),
   salesID: integer("C_sales_id")
     .notNull()
-    .references(() => sales.salesID),
+    .references(() => sales.salesID)
+    .unique(),
   companyID: integer("C_delivery_company_id")
     .notNull()
     .references(() => deliveryCompany.companyID),
