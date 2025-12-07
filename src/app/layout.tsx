@@ -7,9 +7,7 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <NextAuthProvider>
-        <SessionProvider>
-          <body className="h-full w-full">{children}</body>
-        </SessionProvider>
+        <body className="h-full w-full">{children}</body>
       </NextAuthProvider>
     </html>
   );
