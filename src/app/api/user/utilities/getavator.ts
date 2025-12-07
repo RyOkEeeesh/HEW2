@@ -13,9 +13,7 @@ export async function getAvatar(avatar: number) {
 }
 
 export async function getAvatarAndAuth() {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
-  if (au.error != null) return null;
+  const au = await getAuth(true);
   const d = await getImage(["public", "userIcon", `userIcon${au.data}.jpg`]);
   if (d.error) {
     return (await getImage(["public", "userIcon", "userIcon2.png"])).data;

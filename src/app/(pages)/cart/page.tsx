@@ -150,15 +150,7 @@ function ItemList({
   item: ItemInfo;
   funcUpdate: Function;
 }) {
-  const apF = (
-    action:
-      | {
-          quantity: number;
-        }
-      | {
-          remove: boolean;
-        },
-  ) => {
+  const apF = (action: { quantity: number } | { remove: boolean }) => {
     updateCart({ productDetailID: item.productDetailID, action });
     funcUpdate();
   };
