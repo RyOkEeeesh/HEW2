@@ -135,19 +135,24 @@ export async function addCartServerAction(params: {
   });
 
   if (isProd.error) return;
-  if (isProd.data?.length == 0 || isProd.data != null) {
+  let productDetailID: number;
+
+  if (isProd.data && isProd.data.length > 0) {
+    productDetailID = isProd.data[0].productDetailID;
+  } else {
     const generate = await createProductDetails({
       productID: oprd.T_products.productID,
       objectID: params.itemID,
     });
 
     if (generate.error || !generate.data) return;
-
-    const t = addOrUpdateCartItem({
-      userID: au.data,
-      productDetailID: generate.data.productDetailID,
-      action: { quantity: 1 },
-    });
+    productDetailID = generate.data.productDetailID;
   }
+
+  const t = await addOrUpdateCartItem({
+    userID: au.data,
+    productDetailID: productDetailID,
+    action: { quantity: 1 },
+  });
   return 200;
 }

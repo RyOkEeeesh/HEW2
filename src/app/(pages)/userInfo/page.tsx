@@ -2,6 +2,7 @@
 
 import { chengeProfile, getBuyHistory, info } from "@/app/api/user/userInfo/route";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
+import { JapaneseYen } from "lucide-react";
 import { Session } from "next-auth";
 import { useSession } from "next-auth/react"
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
@@ -51,33 +52,49 @@ function Prof({ session, status, setChAMI, chAMI }:
   const [intr, setIntr] = useState<{ p: string | undefined, d: string | undefined }>();
   const [user, setUser] = useState<string | null | undefined>();
   const [emal, setEmal] = useState<string | null | undefined>();
+
   useEffect(() => {
-    // Server Actionを直接呼び出す
     if (status === "authenticated") {
+      // Initialize with session data as fallback
       setUser(session.user?.name);
       setEmal(session.user?.email);
+
       info().then((result) => {
-        if (!result)
-          return;
-        if (result.avatar)
-          setImage(result.avatar)
-        if (result.introduction)
-          setIntr({ p: result.introduction, d: result.introduction })
+        if (!result) return;
+        if (result.avatar) setImage(result.avatar);
+
+        // Use DB data if available
+        if (result.nickName) setUser(result.nickName);
+        if (result.email) setEmal(result.email);
+
+        // Initialize introduction
+        const introText = result.introduction || "";
+        setIntr({ p: introText, d: introText });
       });
     }
   }, [status]);
-  const submit = () => {
-    setChAMI(prev => ({ NMI: false, pref: null, paym: null }));
-    if (user !== session.user?.name && (user != null || user != undefined)) {
-      chengeProfile({ user: user });
-    }
-    if (emal !== session.user?.email && (emal != null || emal != undefined)) {
-      chengeProfile({ mail: emal })
-    }
-    if (intr !== undefined && intr.p !== intr.d && intr.d != undefined) {
-      chengeProfile({ intrd: intr.d })
-    }
 
+  const submit = async () => {
+    setChAMI(prev => ({ NMI: false, pref: null, paym: null }));
+
+    const updates: { user?: string; mail?: string; intrd?: string } = {};
+
+    // Always send current input values if they exist
+    if (user) updates.user = user;
+    if (emal) updates.mail = emal;
+    if (intr?.d !== undefined) updates.intrd = intr.d;
+
+    if (Object.keys(updates).length > 0) {
+      const result = await chengeProfile(updates);
+      // @ts-ignore
+      if (result && result.success === false) {
+        // @ts-ignore
+        alert("更新に失敗しました: " + result.error);
+        window.location.reload();
+      } else {
+        window.location.reload();
+      }
+    }
   }
 
   return (
@@ -92,15 +109,45 @@ function Prof({ session, status, setChAMI, chAMI }:
       <div className="flex-1">
         <div>
           <div className="text-sm text-gray-600 mb-1">アカウント名</div>
-          <div className="font-medium">{session?.user?.name}</div>
+          {chAMI?.NMI ? (
+            <input
+              type="text"
+              value={user || ""}
+              onChange={(e) => setUser(e.target.value)}
+              className="w-full p-2 border rounded"
+            />
+          ) : (
+            <div className="font-medium">{user || session?.user?.name}</div>
+          )}
         </div>
         <div className="mb-3">
           <div className="text-sm text-gray-600 mb-1">メールアドレス</div>
-          <div className="text-gray-800">{session?.user?.email}</div>
+          {chAMI?.NMI ? (
+            <input
+              type="email"
+              value={emal || ""}
+              onChange={(e) => setEmal(e.target.value)}
+              className="w-full p-2 border rounded"
+            />
+          ) : (
+            <div className="text-gray-800">{emal || session?.user?.email}</div>
+          )}
         </div>
         <div>
           <div className="text-sm text-gray-600 mb-1">自己紹介</div>
-          <div className="text-gray-800">{intr?.d || "自己紹介文がここに表示されます"}</div>
+          {chAMI?.NMI ? (
+            <textarea
+              value={intr?.d || ""}
+              onChange={(e) =>
+                setIntr((prev) => ({ ...prev, d: e.target.value } as any))
+              }
+              className="w-full p-2 border rounded"
+            />
+          ) : (
+            <div className="text-gray-800">
+              {intr?.d || "自己紹介文がここに表示されます"}
+            </div>
+          )}
         </div>
       </div>
 
@@ -147,17 +194,19 @@ function Paym() {
 }
 function Hist({ session, status }: { session: Session, status: string }) {
   const [his, setHis] = useState<{
+    img: string;
     salesID: number;
-    saleDate: string;
-    status: number | null;
-    deliveryID: number | null;
+    saleDate: string | null;
+    status: string;
+    deliveryID: string;
+    deliveryCompany: string | null;
     totalAmount: number;
   }[] | null>();
   useEffect(() => {
-    // if (status === "authenticated")
-    // getBuyHistory(0, 5).then((result) => {
-    //   setHis(result)
-    // });
+    if (status === "authenticated")
+      getBuyHistory(0, 5).then((result) => {
+        setHis(result)
+      });
   }, []);
 
   return (<div className="p-6">
@@ -169,13 +218,17 @@ function Hist({ session, status }: { session: Session, status: string }) {
       {his?.map((order, key) => (
         <div key={key} className="flex gap-4 p-4 border border-gray-200 rounded hover:bg-gray-50 transition-colors cursor-pointer">
           {/* 商品画像プレースホルダー */}
-          <div className="w-20 h-20 bg-gray-300 rounded shrink-0"></div>
+          <div className="w-20 h-20 bg-gray-300 rounded shrink-0"><img className="w-full h-full object-contain" src={order.img} alt="" /></div>
 
           {/* 注文情報 */}
           <div className="flex-1">
-            <div className="text-sm text-gray-600 mb-2">{order.deliveryID}</div>
+            <div className="text-sm text-gray-600 mb-2 flex gap-5">
+              <p>{order.saleDate}</p>
+              <p>注文ID:{order.deliveryID}</p>
+            </div>
             <div className="font-medium mb-1">{order.status}</div>
-            <div className="text-sm text-gray-600">{order.totalAmount}</div>
+            <div className="font-medium">{order.deliveryCompany}</div>
+            <div className=" text-gray-600 flex items-end-safe"><JapaneseYen />{order.totalAmount}</div>
           </div>
         </div>
       ))}

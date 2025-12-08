@@ -8,8 +8,7 @@ export const sales = pgTable("T_sales", {
   userID: integer("C_user_id")
     .notNull()
     .references(() => users.id),
-  saleDate: date("C_sales_date"),
-  deliveryID: integer("C_delivery_id").references(() => delivery.deliveryID),
+  saleDate: date("C_sales_date").notNull(),
   isCart: boolean("C_cart"),
 });
 
@@ -37,10 +36,7 @@ export const salesDetailsRelations = relations(salesDetails, ({ one }) => ({
   }),
 }));
 export const salesRelations = relations(sales, ({ many, one }) => ({
-  delivery: one(delivery, {
-    fields: [sales.deliveryID],
-    references: [delivery.deliveryID],
-  }),
+  delivery: one(delivery),
   salesDetails: many(salesDetails),
   user: one(users, {
     fields: [sales.userID],

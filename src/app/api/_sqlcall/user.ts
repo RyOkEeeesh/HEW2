@@ -3,13 +3,16 @@
 import "server-only";
 import {
   delivery,
+  deliveryCompany,
+  deliveryStatus,
+  productDetails,
   products,
   sales,
   salesDetails,
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, param, desc, sql, sum } from "drizzle-orm";
+import { eq, param, desc, sql, sum, and, max } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 export async function getAllUsers() {
@@ -33,23 +36,44 @@ export async function getPurchaseHistory(params: {
 }) {
   const result = await db
     .select({
-      salesID: sales.salesID,
-      saleDate: sales.saleDate,
-      status: delivery.status,
-      deliveryID: delivery.deliveryID,
-      totalAmount: sum(
-        sql`${salesDetails.price} * ${salesDetails.quantity}`,
-      ).mapWith(Number),
+      imageUrl: {
+        userid: products.creatorID,
+        prodid: products.productID,
+      },
+      data: {
+        salesID: sales.salesID,
+        saleDate: sales.saleDate,
+        status: deliveryStatus.status,
+        deliveryID: delivery.deliveryID,
+        deliveryCompany: deliveryCompany.companyName,
+        totalAmount:
+          sql<number>`${sum(sql`${salesDetails.price} * ${salesDetails.quantity}`)} + ${max(deliveryCompany.value)}`.mapWith(
+            Number,
+          ),
+      },
     })
     .from(sales)
-    .leftJoin(delivery, eq(sales.deliveryID, delivery.deliveryID))
-    .leftJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
-    .where(eq(sales.userID, params.id))
+    .innerJoin(delivery, eq(sales.salesID, delivery.salesID))
+    .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
+    .innerJoin(deliveryStatus, eq(delivery.status, deliveryStatus.statusID))
+    .innerJoin(
+      productDetails,
+      eq(salesDetails.productDetailID, productDetails.productDetailID),
+    )
+    .innerJoin(products, eq(productDetails.productID, products.productID))
+    .innerJoin(
+      deliveryCompany,
+      eq(delivery.companyID, deliveryCompany.companyID),
+    )
+    .where(and(eq(sales.userID, params.id), eq(sales.isCart, false)))
     .groupBy(
       sales.salesID,
       sales.saleDate,
-      delivery.status,
+      deliveryStatus.status,
       delivery.deliveryID,
+      products.creatorID,
+      products.productID,
+      deliveryCompany.companyName,
     )
     .orderBy(desc(sales.saleDate))
     .limit(params.max - params.min)
@@ -226,4 +250,35 @@ export async function getUserPrefecture(params: { id: number }) {
     .from(users)
     .where(eq(users.id, params.id));
   return result;
+}
+
+export async function updateEmail(params: {
+  userId: number;
+  newEmail: string;
+}) {
+  const existing = await findUserByEmail(params.newEmail);
+  if (existing && existing.id !== params.userId) {
+    throw new Error("このメールアドレスは既に使用されています");
+  }
+
+  const result = await db
+    .update(users)
+    .set({ email: params.newEmail })
+    .where(eq(users.id, params.userId))
+    .returning();
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function updateIntroduction(params: {
+  userId: number;
+  newIntroduction: string;
+}) {
+  const result = await db
+    .update(users)
+    .set({ introduction: params.newIntroduction })
+    .where(eq(users.id, params.userId))
+    .returning();
+
+  return result.length > 0 ? result[0] : null;
 }

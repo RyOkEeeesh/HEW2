@@ -8,7 +8,7 @@ import {
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { and, eq } from "drizzle-orm";
+import { and, eq, like, inArray } from "drizzle-orm";
 
 export async function getItemsByUserId(params: { id: number }) {
   try {
@@ -141,12 +141,67 @@ export async function getProductDetailsWithItems(params: {
 export async function getItem({
   offset = 0,
   limit = 100,
+  search = undefined,
+  StrictUser = false,
+  StrictTag = false,
 }: {
   offset?: number;
   limit?: number;
+  search?: string;
+  StrictUser?: boolean;
+  StrictTag?: boolean;
 }) {
   try {
-    const result = await db.select().from(products).offset(offset).limit(limit);
+    const conditions = [];
+
+    if (search) {
+      const terms = search.split(/\s+/).filter((t) => t.trim() !== "");
+      for (const term of terms) {
+        if (term.startsWith("@")) {
+          const userQuery = term.slice(1);
+          conditions.push(
+            inArray(
+              products.creatorID,
+              db
+                .select({ id: users.id })
+                .from(users)
+                .where(
+                  StrictUser
+                    ? eq(users.nickName, userQuery)
+                    : like(users.nickName, `%${userQuery}%`),
+                ),
+            ),
+          );
+        } else if (term.startsWith("#")) {
+          const tagQuery = term.slice(1);
+          conditions.push(
+            inArray(
+              products.productID,
+              db
+                .select({ id: tags.productID })
+                .from(tags)
+                .leftJoin(
+                  categories,
+                  eq(tags.categorieID, categories.categoriesID),
+                )
+                .where(
+                  StrictTag
+                    ? eq(categories.name, tagQuery)
+                    : like(categories.name, `%${tagQuery}%`),
+                ),
+            ),
+          );
+        } else {
+          conditions.push(like(products.name, `%${term}%`));
+        }
+      }
+    }
+
+    let query = db.select().from(products).$dynamic();
+
+    if (conditions.length > 0) query = query.where(and(...conditions));
+
+    const result = await query.offset(offset).limit(limit);
     return { data: result, error: null };
   } catch (err) {
     console.log(err);

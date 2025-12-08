@@ -2,10 +2,10 @@ import 'server-only';
 import MainNavgation from "@/app/lib/@MainNavgation/page";
 import { PiStarFill, } from "react-icons/pi";
 import { FaStarHalf } from "react-icons/fa";
-import { LeftImage } from './ItemClient';
+import LeftImage from './ItemClient';
 import { itemInfo, itemInfoType } from './action';
-import { JapaneseYen } from 'lucide-react';
 import AddCart from './addCartClient';
+import ItemsLists from './listImtes';
 type Props = {
   params: Promise<{
     userName: string;
@@ -25,6 +25,8 @@ export default async function ItemPage({ params }: Props) {
           user={{ userImage: item?.user.userImage || null, userName: item?.user.userName ?? "このユーザーは見つかりません" }} />
         <RightInfo item={item} />
       </div>
+      <ItemsLists />
+
     </MainNavgation>
   );
 }
