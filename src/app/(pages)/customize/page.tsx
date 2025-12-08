@@ -1,5 +1,5 @@
 "use client";
-import {
+import React, {
   forwardRef,
   RefObject,
   useEffect,
@@ -11,6 +11,30 @@ import * as THREE from "three";
 import { Canvas, useLoader } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 
+type ToolBarBtn = {
+  onClick: () => void;
+  children: React.ReactNode;
+}
+
+function ToolBarBtn({onClick, children}: ToolBarBtn) {
+  return <button className="h-10 w-10 flex items-center justify-center" onClick={onClick}>{children}</button>
+}
+
+function ToolBar() {
+
+}
+
+function ToolOption() { // サイド
+
+}
+
+function Header() {
+  return (
+    <header className="h-header-h w-screen bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
+
+    </header>
+  );
+}
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
 const DENT = 0.07;
@@ -56,6 +80,8 @@ const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>((props, ref) => {
   );
 });
 
+type Editer = null | 'pen' | 'bucket' | 'shapes' | 'move';
+
 export default function App() {
   const groupRef = useRef<THREE.Group>(null!);
   const editMeshRef = useRef<THREE.Mesh>(null!);
@@ -65,9 +91,10 @@ export default function App() {
 
   return (
     <>
+      <Header />
       <Canvas
-        className="customize__canvas"
-        style={{ background: "aliceblue", height: "100vh" }}
+        className="block"
+        style={{ background: "#d4d4d4", height: "calc(100vh - var(--header-h))" }}
       >
         <PerspectiveCamera
           makeDefault
