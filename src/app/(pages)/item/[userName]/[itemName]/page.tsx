@@ -1,11 +1,11 @@
-import 'server-only';
+import "server-only";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
-import { PiStarFill, } from "react-icons/pi";
+import { PiStarFill } from "react-icons/pi";
 import { FaStarHalf } from "react-icons/fa";
-import LeftImage from './ItemClient';
-import { itemInfo, itemInfoType } from './action';
-import AddCart from './addCartClient';
-import ItemsLists from './listImtes';
+import LeftImage from "./ItemClient";
+import { itemInfo, itemInfoType } from "./action";
+import AddCart from "./addCartClient";
+import ItemsLists from "./listImtes";
 type Props = {
   params: Promise<{
     userName: string;
@@ -20,36 +20,41 @@ export default async function ItemPage({ params }: Props) {
   const item = await itemInfo({ userName, productName: itemName });
   return (
     <MainNavgation>
-      <div className="flex w-full items-center justify-center">
-        <LeftImage bottomImage={item?.itemImage ?? null} title={item?.title ?? "何も見つかりませんでした"}
-          user={{ userImage: item?.user.userImage || null, userName: item?.user.userName ?? "このユーザーは見つかりません" }} />
-        <RightInfo item={item} />
-      </div>
-      <ItemsLists />
-
+      <>
+        <div className="mt-5 flex w-full items-center justify-center gap-5">
+          <LeftImage
+            bottomImage={item?.itemImage ?? null}
+            title={item?.title ?? "何も見つかりませんでした"}
+            user={{
+              userImage: item?.user.userImage || null,
+              userName: item?.user.userName ?? "このユーザーは見つかりません",
+            }}
+          />
+          <RightInfo item={item} />
+        </div>
+        <ItemsLists />
+      </>
     </MainNavgation>
   );
 }
 
 function RightInfo({ item }: { item: itemInfoType | null }) {
-  const rating = '3.5';
+  const rating = "3.5";
 
   return (
-    <div className="bg-white p-8 rounded-2xl max-w-lg w-full" >
-      <p className="text-2xl font-bold text-gray-900 mb-4">{item?.title}</p>
+    <div className="w-full max-w-lg rounded-2xl bg-white text-wrap wrap-anywhere">
+      <p className="mb-4 text-2xl font-bold text-gray-900">{item?.title}</p>
       <Tag tag={item?.tag ?? []} rating={rating} />
-      <div className='flex'>
-
-      </div>
+      <div className="flex"></div>
       <AddCart item={item} />
 
-      <div className="mt-6 space-y-2 text-gray-700 leading-relaxed">
-        <p className="font-bold text-gray-900 text-lg">商品説明</p>
-        <div className="h-40 overflow-hidden border border-gray-200 p-3 rounded-md bg-gray-50">
+      <div className="mt-6 space-y-2 leading-relaxed text-gray-700">
+        <p className="text-lg font-bold text-gray-900">商品説明</p>
+        <div className="h-40 overflow-hidden rounded-md border border-gray-200 bg-gray-50 p-3">
           <p className="line-clamp-6">{item?.explanation}</p>
         </div>
       </div>
-    </div >
+    </div>
   );
 }
 
@@ -59,37 +64,37 @@ function StarRating({ rating }: { rating: number }) {
   const hasHalfStar = rating % 1 >= 0.5;
   const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
   const deStar = (num: number, className: string) =>
-    [...Array(num)]
-      .map((_, i) => <PiStarFill key={i} className={className + " text-xl"} />
-      );
+    [...Array(num)].map((_, i) => (
+      <PiStarFill key={i} className={className + " text-xl"} />
+    ));
   return (
     <div className="flex items-center">
       {deStar(fullStars, "text-yellow-400")}
-      {hasHalfStar &&
+      {hasHalfStar && (
         <span className="relative">
-          <PiStarFill className="text-gray-300 text-xl " />
-          <FaStarHalf className=" absolute top-0 indent-0 z-10 overflow-hidden text-yellow-400 text-xl" />
+          <PiStarFill className="text-xl text-gray-300" />
+          <FaStarHalf className="absolute top-0 z-10 overflow-hidden indent-0 text-xl text-yellow-400" />
         </span>
-      }
+      )}
       {deStar(emptyStars, "text-gray-300")}
     </div>
   );
 }
-const Tag = ({ tag, rating }: { tag: string[], rating: string }) => {
+const Tag = ({ tag, rating }: { tag: string[]; rating: string }) => {
   return (
-    <div className="flex flex-wrap items-center gap-4 mb-4" >
+    <div className="mb-4 flex flex-wrap items-center gap-4">
       <StarRating rating={parseFloat(rating)} />
       <span className="text-sm text-gray-600">({rating})</span>
       <div className="flex flex-wrap items-center gap-2">
         {tag.map((e, k) => (
           <span
             key={k}
-            className="bg-gray-300 text-gray-800 px-2 py-1 rounded-full text-sm font-medium shadow-sm"
+            className="rounded-full bg-gray-300 px-2 py-1 text-sm font-medium text-gray-800 shadow-sm"
           >
             {e}
           </span>
         ))}
       </div>
-    </div >
+    </div>
   );
-}
+};

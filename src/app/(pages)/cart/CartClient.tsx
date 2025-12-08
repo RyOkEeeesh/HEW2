@@ -77,7 +77,7 @@ function ItemList({
     funcUpdate();
   };
   return (
-    <div className="flex h-30 items-center justify-between rounded-xl bg-[#F5F6F2] p-5 md:w-full lg:w-fit">
+    <div className="flex h-30 items-center justify-between rounded-xl bg-[#F5F6F2] p-5 md:w-full lg:w-full">
       <div className="size-24">
         <img
           src={item.image}
@@ -86,8 +86,8 @@ function ItemList({
         />
       </div>
       <div className="flex-col p-2">
-        <p className="w-fit truncate text-xs text-gray-400">{item.userName}</p>
-        <p className="w-fit truncate text-2xl text-black">{item.title}</p>
+        <p className="truncate text-xs text-gray-400">{item.userName}</p>
+        <p className="max-w-96 truncate text-2xl text-black">{item.title}</p>
         <p className="text-1xl w-fit font-medium text-black">{item.price}円</p>
         {item.userName !== "offical" ? (
           <div className="rounded-4xl bg-orange-400 px-2 py-1 text-center font-sans text-white">
