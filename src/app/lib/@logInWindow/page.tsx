@@ -15,7 +15,7 @@ interface login {
 
 
 export function SignIn({ isClose }: { isClose: Dispatch<SetStateAction<boolean>> }) {
-  const { data: session, status } = useSession();
+
   const [resError, setResError] = useState<string>();
   const [page, setpage] = useState("");
   const {
@@ -25,7 +25,7 @@ export function SignIn({ isClose }: { isClose: Dispatch<SetStateAction<boolean>>
     formState: { errors },
   } = useForm<login>()
 
-  const handleLogin = async (data: any) => {
+  const handleLogin = async (data: login) => {
     const email = data.email;
     const password = data.password;
     const res = await fetch(`/api/auth/${page}`, {

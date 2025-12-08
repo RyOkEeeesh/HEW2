@@ -1,4 +1,6 @@
+import "server-only";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
+import ClientRendering from "./clientRendering";
 
 type Props = {
   params: Promise<{
@@ -6,15 +8,12 @@ type Props = {
   }>;
 };
 
-export default async function ItemPage({ params }: Props) {
-  const { userName } = await params;
-  const decodedUserName = decodeURIComponent(userName);
-
+export default async function Home({ params }: Props) {
+  const t = await params;
   return (
     <MainNavgation>
-      <div className="p-10">
-        <h1 className="text-2xl font-bold">ユーザーページ</h1>
-        <p className="mt-4">ユーザー名: {decodedUserName}</p>
+      <div className="w-full h-auto bg-white">
+        <ClientRendering userName={t.userName}></ClientRendering>
       </div>
     </MainNavgation>
   );

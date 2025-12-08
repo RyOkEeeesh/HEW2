@@ -19,7 +19,7 @@
     "bcryptjs": "^3.0.2",
     "drizzle-orm": "^0.44.6",
     "lucide-react": "^0.544.0",
-    "next": "15.5.4",
+    "next": "^15.5.7",
     "next-auth": "^5.0.0-beta.29",
     "pg": "^8.16.3",
     "react": "19.1.0",
@@ -45,6 +45,8 @@
     "drizzle-kit": "^0.31.6",
     "eslint": "^9",
     "eslint-config-next": "15.5.4",
+    "prettier": "^3.7.4",
+    "prettier-plugin-tailwindcss": "^0.7.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
