@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { useState, useEffect, useRef } from "react";
 import { ShoppingCart } from "lucide-react";
-import Navgation from "./@nav/page";
 import { SignIn } from "../@logInWindow/page";
 import { useSession, signOut } from "next-auth/react";
 import HoverMenu from "./hoverMenu";
@@ -64,7 +63,7 @@ export default function MainNavgation({
   }, []);
   return (
     <div className="relative size-full">
-      <div className="fixed top-0 z-30 flex h-20 w-full items-center justify-between bg-[#9B9B9B] p-2 px-10">
+      <div className="flex h-20 w-full items-center justify-between bg-[#9B9B9B] p-2 px-10">
         <Link href="/" className="flex items-center gap-2">
           <p className="w-fit text-center text-nowrap text-white">マンホール</p>
           <div className="logo size-15" />
@@ -103,7 +102,7 @@ export default function MainNavgation({
           )}
         </div>
       </div>
-      <Navgation>{children}</Navgation>
+      <main>{children}</main>
       {loginBtn ? <SignIn isClose={setloginBtn} /> : ""}
     </div>
   );

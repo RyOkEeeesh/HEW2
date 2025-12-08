@@ -47,7 +47,10 @@ export default function SearchInput({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
         setShowSuggestions(false);
       }
     };
@@ -73,8 +76,8 @@ export default function SearchInput({
 
   const handleSuggestionClick = (suggestion: string) => {
     const terms = query.split(/\s+/);
-    terms.pop(); // Remove the incomplete term
-    terms.push(suggestion); // Add the suggestion
+    terms.pop();
+    terms.push(suggestion);
     const newQuery = terms.join(" ") + " ";
     setQuery(newQuery);
     handleSearchAction(newQuery);
@@ -101,13 +104,13 @@ export default function SearchInput({
   };
 
   return (
-    <div ref={containerRef} className="relative w-[50%] h-[50%]">
-      <div className="bg-white w-full h-full rounded-2xl items-center justify-between flex gap-5 px-2 relative z-10">
+    <div ref={containerRef} className="relative h-[50%] w-[50%]">
+      <div className="relative z-10 flex h-full w-full items-center justify-between gap-5 rounded-2xl bg-white px-2">
         <Search />
-        <div className="relative w-full h-full flex items-center">
+        <div className="relative flex h-full w-full items-center">
           {/* Highlight Overlay */}
           <div
-            className="absolute inset-0 w-full h-full bg-transparent pointer-events-none whitespace-pre flex items-center overflow-hidden pl-[2px]"
+            className="pointer-events-none absolute inset-0 flex h-full w-full items-center overflow-hidden bg-transparent pl-[2px] whitespace-pre"
             aria-hidden="true"
           >
             {renderHighlightedText()}
@@ -119,17 +122,17 @@ export default function SearchInput({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="検索"
-            className="w-full h-full outline-none bg-transparent text-transparent caret-black relative z-20"
+            className="relative z-20 h-full w-full bg-transparent text-transparent caret-black outline-none"
           />
         </div>
         <div></div>
       </div>
       {showSuggestions && suggestions.length > 0 && (
-        <ul className="absolute top-full left-0 w-full bg-white rounded-b-2xl shadow-lg mt-1 overflow-hidden z-0">
+        <ul className="absolute top-full left-0 z-40 mt-1 w-full overflow-hidden rounded-2xl bg-white shadow-lg">
           {suggestions.map((suggestion, index) => (
             <li
               key={index}
-              className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+              className="cursor-pointer px-4 py-2 hover:bg-gray-100"
               onClick={() => handleSuggestionClick(suggestion)}
             >
               {suggestion}
