@@ -11,7 +11,9 @@ export const products = pgTable("T_products", {
   description: varchar("C_product_description", {
     length: 255,
   }).notNull(),
-  creatorID: integer("C_creator_id").references(() => users.id),
+  creatorID: integer("C_creator_id")
+    .references(() => users.id)
+    .notNull(),
   listingDate: date("C_listing_date").notNull(),
   amount: integer("C_amount"),
 });

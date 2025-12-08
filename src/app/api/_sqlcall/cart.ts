@@ -12,7 +12,7 @@ import {
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, sql, sum, desc } from "drizzle-orm";
 
 export async function getCart(params: { userID: number }) {
   try {
@@ -20,7 +20,7 @@ export async function getCart(params: { userID: number }) {
       .select({
         quantity: salesDetails.quantity,
         salesDetailsID: productDetails.productDetailID,
-        price: salesDetails.price,
+        price: sql`${salesDetails.price} + ${object.amount}`,
         creatorID: products.creatorID,
         productName: products.name,
         productID: products.productID,
@@ -43,7 +43,6 @@ export async function getCart(params: { userID: number }) {
       .innerJoin(material, eq(object.materialID, material.materialID))
       .innerJoin(size, eq(object.sizeID, size.sizeID))
       .where(and(eq(sales.userID, params.userID), eq(sales.isCart, true)));
-
     return { success: true, data: cartItems };
   } catch (error) {
     console.error("カート取得エラー:", error);
@@ -76,6 +75,7 @@ export async function addOrUpdateCartItem(params: {
         .insert(sales)
         .values({
           userID: params.userID,
+          saleDate: new Date().toISOString().split("T")[0],
           isCart: true,
         })
         .returning();

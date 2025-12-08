@@ -8,7 +8,7 @@ export const sales = pgTable("T_sales", {
   userID: integer("C_user_id")
     .notNull()
     .references(() => users.id),
-  saleDate: date("C_sales_date"),
+  saleDate: date("C_sales_date").notNull(),
   isCart: boolean("C_cart"),
 });
 

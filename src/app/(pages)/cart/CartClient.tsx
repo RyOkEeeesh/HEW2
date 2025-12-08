@@ -5,11 +5,7 @@ import { ItemView } from "@/app/types/item";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { CartSummary } from "./CartSummary";
-import {
-  getCart,
-  ItemInfo,
-  updateCart,
-} from "./action";
+import { getCart, ItemInfo, updateCart } from "./action";
 
 export default function CartClient({
   initialCartItems,
@@ -22,8 +18,12 @@ export default function CartClient({
   initialDeliveryCompanies: any;
   initialLikeDelivery: any;
 }) {
-  const [cartItems, setCartItems] = useState<ItemInfo[] | undefined>(initialCartItems);
-  const [item, setItem] = useState<ItemView[] | undefined>(initialRecommendations);
+  const [cartItems, setCartItems] = useState<ItemInfo[] | undefined>(
+    initialCartItems,
+  );
+  const [item, setItem] = useState<ItemView[] | undefined>(
+    initialRecommendations,
+  );
 
   const updateC = () => {
     getCart().then((result) => {
@@ -46,7 +46,11 @@ export default function CartClient({
               </div>
             )}
           </div>
-          <CartSummary cartItems={cartItems} initialDeliveryCompanies={initialDeliveryCompanies} initialLikeDelivery={initialLikeDelivery} />
+          <CartSummary
+            cartItems={cartItems}
+            initialDeliveryCompanies={initialDeliveryCompanies}
+            initialLikeDelivery={initialLikeDelivery}
+          />
         </div>
 
         <div className="mx-5 mt-8 w-[65%] rounded-xl border-0 bg-white p-4">
@@ -84,7 +88,7 @@ function ItemList({
       <div className="flex-col p-2">
         <p className="w-fit truncate text-xs text-gray-400">{item.userName}</p>
         <p className="w-fit truncate text-2xl text-black">{item.title}</p>
-        <p className="text-1xl w-fit font-medium text-black">{item.price}</p>
+        <p className="text-1xl w-fit font-medium text-black">{item.price}円</p>
         {item.userName !== "offical" ? (
           <div className="rounded-4xl bg-orange-400 px-2 py-1 text-center font-sans text-white">
             クリエイターを支援
