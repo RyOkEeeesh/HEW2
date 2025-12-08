@@ -47,7 +47,7 @@ const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>((props, ref) => {
     <mesh ref={ref} position={[0, -THICKNESS / 2, 0]}>
       {/* <bufferGeometry attach="geometry" {...geometry} /> */}
       <latheGeometry args={[points, 128]}/>
-      <meshStandardMaterial {...materialOfColor[props.mat]} side={THREE.DoubleSide}/>
+      <meshStandardMaterial {...materialOfColor[props.mat]}  side={THREE.DoubleSide} />
     </mesh>
   );
 });
@@ -140,7 +140,7 @@ export default function App() {
           rotation={[-Math.PI / 2, 0, 0]}
         >
           <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
-          <meshStandardMaterial {...materialOfColor[material]} />
+          <meshStandardMaterial color='yellow' opacity={0.5} side={THREE.DoubleSide} />
         </mesh>
       </Canvas>
       <ExportGeometryButton meshRef={meshRef} />
