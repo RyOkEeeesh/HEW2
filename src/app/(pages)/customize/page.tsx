@@ -10,18 +10,56 @@ import React, {
 import * as THREE from "three";
 import { Canvas, useLoader } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
+import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
 
-type ToolBarBtn = {
+type EditerType = 'pen' | 'line' | 'bucket' | 'shapes' | 'move';
+
+const editerOptions: Record<EditerType, {
+  jsx: React.JSX.Element;
+  option: {};
+
+}> = {
+  pen: {
+    jsx: <Pen />,
+    option: {}
+  }, line: {
+    jsx: <Ruler />,
+    option: {}
+  }, bucket: {
+    jsx: <PaintBucket />,
+    option: {}
+  }, shapes: {
+    jsx: <Shapes />,
+    option: {}
+  }, move: {
+    jsx: <Move />,
+    option: {}
+  }
+}
+
+type ToolBarBtnProps = {
   onClick: () => void;
   children: React.ReactNode;
 }
 
-function ToolBarBtn({onClick, children}: ToolBarBtn) {
+function ToolBarBtn({ onClick, children }: ToolBarBtnProps) {
   return <button className="h-10 w-10 flex items-center justify-center" onClick={onClick}>{children}</button>
 }
 
-function ToolBar() {
+type ToolBarProps = {
+  editer: EditerType | null;
+  setEditer: React.Dispatch<React.SetStateAction<EditerType | null>>;
+} 
 
+function ToolBar({editer, setEditer}: ToolBarProps) {
+  function handleBtnClick(type: EditerType) {
+    setEditer(type)
+  }
+  return (
+    <nav className="flex gap-4">
+      { Object.entries(editerOptions).map(([k, v], i) => (<ToolBarBtn key={i} onClick={() => handleBtnClick(k as EditerType)}>{v.jsx}</ToolBarBtn>))}
+    </nav>
+  )
 }
 
 function ToolOption() { // サイド
@@ -80,18 +118,21 @@ const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>((props, ref) => {
   );
 });
 
-type Editer = null | 'pen' | 'bucket' | 'shapes' | 'move';
-
 export default function App() {
+  const [editer, setEditer] = useState<EditerType | null>(null);
   const groupRef = useRef<THREE.Group>(null!);
   const editMeshRef = useRef<THREE.Mesh>(null!);
   const camera = useRef<THREE.PerspectiveCamera>(null!);
 
   const material = 'metal';
 
+  console.log(editer);
+
   return (
     <>
-      <Header />
+      <header className="h-header-h w-screen bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
+        <ToolBar editer={editer} setEditer={setEditer} />
+      </header>
       <Canvas
         className="block"
         style={{ background: "#d4d4d4", height: "calc(100vh - var(--header-h))" }}
