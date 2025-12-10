@@ -12,7 +12,7 @@ import {
   size,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, and, desc, asc, sql } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { getImage } from "@/app/api/user/utilities/getImage";
 
 export interface OrderHistoryItem {

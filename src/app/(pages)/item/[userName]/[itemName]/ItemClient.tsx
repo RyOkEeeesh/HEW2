@@ -3,12 +3,13 @@ import { Dispatch, SetStateAction, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FaRegHeart, FaHeart } from "react-icons/fa";
 import Link from "next/link";
+import Image from "next/image";
 export default function LeftImage({
   bottomImage,
   title,
   user,
 }: {
-  bottomImage: string[] | null;
+  bottomImage: string[];
   title: string;
   user: {
     userImage: string | null;
@@ -18,10 +19,7 @@ export default function LeftImage({
   const [currentIndex, setCurrentIndex] = useState(0);
   return (
     <div>
-      <TopImage
-        image={bottomImage != null ? bottomImage[currentIndex] : undefined}
-        title={title}
-      />
+      <TopImage image={bottomImage[currentIndex]} title={title} />
       <BottmIcons
         bottomImage={bottomImage}
         currentIndex={currentIndex}
@@ -31,18 +29,18 @@ export default function LeftImage({
     </div>
   );
 }
-const TopImage = ({
-  image,
-  title,
-}: {
-  image: string | undefined;
-  title: string;
-}) => {
+const TopImage = ({ image, title }: { image: string; title: string }) => {
   const [favorite, setFavorite] = useState(false);
   return (
     <div className="relative flex w-96 flex-col items-center rounded-lg bg-white">
-      <div className="flex size-96 items-center justify-center overflow-clip bg-white">
-        <img src={image} alt={title} className="h-full w-full object-contain" />
+      <div className="relative flex size-96 items-center justify-center overflow-clip bg-white">
+        <Image
+          src={image}
+          alt={title}
+          fill
+          className="object-contain"
+          unoptimized
+        />
       </div>
       {favorite ? (
         <FaHeart
@@ -63,7 +61,7 @@ const BottmIcons = ({
   currentIndex,
   setCurrentIndex,
 }: {
-  bottomImage: string[] | null;
+  bottomImage: string[];
   currentIndex: number;
   setCurrentIndex: Dispatch<SetStateAction<number>>;
 }) => {
@@ -83,16 +81,17 @@ const BottmIcons = ({
           <div
             key={index}
             onClick={() => setCurrentIndex(index)}
-            className={`h-16 w-16 cursor-pointer overflow-hidden rounded-md border-2 transition-transform ${
-              currentIndex === index
+            className={`relative h-16 w-16 cursor-pointer overflow-hidden rounded-md border-2 transition-transform ${currentIndex === index
                 ? "scale-105 border-yellow-400"
                 : "border-gray-300 hover:scale-105"
-            }`}
+              }`}
           >
-            <img
+            <Image
               src={src}
               alt={`サムネイル${index + 1}`}
-              className="h-full w-full object-cover"
+              fill
+              className="object-cover"
+              unoptimized
             />
           </div>
         ))}
@@ -115,12 +114,18 @@ const User = ({
         href={`/item/${user.userName}`}
         className="flex w-fit items-center justify-center gap-5 rounded-2xl bg-white px-5 py-1 drop-shadow-2xl"
       >
-        <div className="size-15">
-          <img
-            src={user.userImage == null ? undefined : user.userImage}
-            alt=""
-            className="object-cover"
-          />
+        <div className="relative size-15">
+          {user.userImage ? (
+            <Image
+              src={user.userImage}
+              alt=""
+              fill
+              className="object-cover"
+              unoptimized
+            />
+          ) : (
+            <></>
+          )}
         </div>
         <p className="text-gray-500">出品者: {user.userName}</p>
       </Link>

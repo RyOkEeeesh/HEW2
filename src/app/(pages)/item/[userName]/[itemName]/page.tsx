@@ -22,14 +22,18 @@ export default async function ItemPage({ params }: Props) {
     <MainNavgation>
       <>
         <div className="mt-5 flex w-full items-center justify-center gap-5">
-          <LeftImage
-            bottomImage={item?.itemImage ?? null}
-            title={item?.title ?? "何も見つかりませんでした"}
-            user={{
-              userImage: item?.user.userImage || null,
-              userName: item?.user.userName ?? "このユーザーは見つかりません",
-            }}
-          />
+          {item ? (
+            <LeftImage
+              bottomImage={item.itemImage}
+              title={item.title}
+              user={{
+                userImage: item.user.userImage,
+                userName: item.user.userName,
+              }}
+            />
+          ) : (
+            <></>
+          )}
           <RightInfo item={item} />
         </div>
         <ItemsLists />

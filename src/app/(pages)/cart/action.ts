@@ -1,7 +1,6 @@
 "use server";
 import {
   addOrUpdateCartItem,
-  confirmOrder,
   getCart as getCartFromDb,
 } from "@/app/api/_sqlcall/cart";
 import {
@@ -112,5 +111,5 @@ export async function setLikeDeliveryServerAction(params: {
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return undefined;
 
-  const r = setLikeDelivery({ userid: au.data, deliveryID: params.deliveryID });
+  await setLikeDelivery({ userid: au.data, deliveryID: params.deliveryID });
 }

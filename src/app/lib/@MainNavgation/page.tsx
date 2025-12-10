@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { ShoppingCart } from "lucide-react";
 import { SignIn } from "../@logInWindow/page";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import HoverMenu from "./hoverMenu";
 import { getAvatarAndAuth } from "@/app/api/user/utilities/getavator";
 import SearchInput from "./SearchInput";
+import Image from "next/image";
 
 export default function MainNavgation({
   children,
@@ -19,7 +20,7 @@ export default function MainNavgation({
   onSearch?: (query: string) => void;
 }) {
   const [isHover, setIsHover] = useState(false);
-  const [loginBtn, setloginBtn] = useState(false);
+  const [loginBtn, setloginBtn] = useState(isLoginWindow);
   const { status } = useSession();
   const [image, setImage] = useState<string | undefined>();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -41,10 +42,11 @@ export default function MainNavgation({
     }, 500); // 0.5秒後に閉じる
   };
   useEffect(() => {
-    if (isLoginWindow && status === "unauthenticated") {
+    if (status === "unauthenticated") {
       setloginBtn(true);
     }
     if (status === "authenticated") {
+      setloginBtn(false);
       getAvatarAndAuth().then(async (result) => {
         if (result) {
           setImage(result);
@@ -74,24 +76,32 @@ export default function MainNavgation({
             <p>テスト出店ページ</p>
           </Link>
 
-          <a href="/cart">
+          <Link href="/cart">
             <ShoppingCart
               size={40}
               strokeWidth="1.25px"
               color="white"
             ></ShoppingCart>
-          </a>
+          </Link>
           {status === "authenticated" ? (
             <div
               className="relative"
               onMouseLeave={handleMouseLeave}
               onMouseEnter={handleMouseEnter}
             >
-              <img
-                src={image}
-                alt=""
-                className="size-10 rounded-full object-center"
-              />
+              {image ? (
+                <div className="relative size-10 overflow-hidden rounded-full">
+                  <Image
+                    src={image}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    unoptimized
+                  />
+                </div>
+              ) : (
+                <></>
+              )}
 
               {isHover ? <HoverMenu /> : null}
             </div>

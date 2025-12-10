@@ -6,6 +6,7 @@ import {
   setLikeDeliveryServerAction,
   ItemInfo,
 } from "./action";
+import Link from "next/link";
 
 export function CartSummary({
   cartItems,
@@ -13,21 +14,20 @@ export function CartSummary({
   initialLikeDelivery,
 }: {
   cartItems: ItemInfo[] | undefined;
-  initialDeliveryCompanies: {
-    companyID: number;
-    companyName: string | null;
-    value: number | null;
-  }[] | undefined;
+  initialDeliveryCompanies:
+    | {
+        companyID: number;
+        companyName: string | null;
+        value: number | null;
+      }[]
+    | undefined;
   initialLikeDelivery: { like: number | null }[] | undefined;
-
 }) {
   const [delv, setdelv] = useState(initialDeliveryCompanies);
   const [delvSelect, setdelvSelect] = useState<number>(0);
   const [total, setTotal] = useState<number>(0);
 
   useEffect(() => {
-    // If initial data is missing, we might still want to fetch it, or just rely on props.
-    // Ideally props are enough.
     if (!initialDeliveryCompanies) {
       getDeliveryCompanyServerAction().then(setdelv);
     }
@@ -45,7 +45,6 @@ export function CartSummary({
         }
       }
     } else if (!initialDeliveryCompanies || !initialLikeDelivery) {
-      // Fallback if data wasn't passed initially (shouldn't happen with correct server fetch)
       Promise.all([
         getDeliveryCompanyServerAction(),
         getLikeDeliveryServerAction(),
@@ -63,7 +62,7 @@ export function CartSummary({
         }
       });
     }
-  }, []);
+  }, [initialDeliveryCompanies, initialLikeDelivery]);
 
   useEffect(() => {
     const subtotal =
@@ -105,12 +104,12 @@ export function CartSummary({
         </div>
       </div>
 
-      <a
+      <Link
         href="/payment"
         className="block w-full rounded-xl bg-orange-400 py-3 text-center font-medium text-black hover:bg-orange-500"
       >
         お支払い
-      </a>
+      </Link>
     </div>
   );
 }

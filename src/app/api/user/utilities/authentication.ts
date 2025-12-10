@@ -1,6 +1,6 @@
 "use server";
 import "server-only";
-import { auth, signOut } from "@/auth";
+import { auth } from "@/auth";
 import { getUserIdByEmail } from "../../_sqlcall/user";
 import { redirect } from "next/navigation";
 import { cache } from "react";

@@ -149,7 +149,7 @@ export async function addCartServerAction(params: {
     productDetailID = generate.data.productDetailID;
   }
 
-  const t = await addOrUpdateCartItem({
+  await addOrUpdateCartItem({
     userID: au.data,
     productDetailID: productDetailID,
     action: { quantity: 1 },

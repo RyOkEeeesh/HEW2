@@ -1,8 +1,4 @@
-import {
-  getOrderHistory,
-  OrderHistory,
-  OrderHistoryItem,
-} from "@/app/api/_sqlcall/order";
+import { getOrderHistory, OrderHistory } from "@/app/api/_sqlcall/order";
 import { getAuth } from "@/app/api/user/utilities/authentication";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
 import { redirect } from "next/navigation";

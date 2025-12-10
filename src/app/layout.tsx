@@ -1,5 +1,4 @@
 import "./globals.css";
-import { SessionProvider } from "next-auth/react";
 import { NextAuthProvider } from "./NextAuthProvider";
 export default function RootLayout({
   children,

@@ -2,7 +2,7 @@
 import { PiGoogleLogoBold, } from "react-icons/pi";
 import { FaDiscord, FaXTwitter } from "react-icons/fa6";
 import { FaInstagram } from "react-icons/fa";
-import { signIn, useSession } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import { X } from "lucide-react";
 import { Dispatch, SetStateAction, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -21,8 +21,6 @@ export function SignIn({ isClose }: { isClose: Dispatch<SetStateAction<boolean>>
   const {
     register,
     handleSubmit,
-    watch,
-    formState: { errors },
   } = useForm<login>()
 
   const handleLogin = async (data: login) => {

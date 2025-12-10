@@ -1,4 +1,6 @@
 import { ItemView } from "@/app/types/item";
+import Image from "next/image";
+import Link from "next/link";
 import { ReactNode } from "react";
 
 export function ItemViewPoint({
@@ -17,12 +19,20 @@ export function ItemViewPoint({
   return (
     <div className="grid size-full grid-cols-[repeat(auto-fill,250px)] items-center justify-center justify-items-center pr-4">
       {items.map((item, key) => (
-        <a
+        <Link
           href={`/item/${item.userName}/${item.title}`}
           className="flex h-fit w-52 flex-col items-center justify-center pt-5"
           key={key}
         >
-          <img src={item.image} alt={item.title} />
+          <div className="relative aspect-square w-full">
+            <Image
+              src={item.image}
+              alt={item.title}
+              fill
+              className="object-cover"
+              unoptimized
+            />
+          </div>
           <div className="w-full py-px">
             {isTitle ? (
               <p className="w-fit max-w-52 truncate text-xl">{item.title}</p>
@@ -32,7 +42,7 @@ export function ItemViewPoint({
             ) : null}
             {isValue ? <p>￥{item.price}</p> : null}
           </div>
-        </a>
+        </Link>
       ))}
     </div>
   );

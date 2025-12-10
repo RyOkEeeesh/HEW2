@@ -9,10 +9,9 @@ import {
   sales,
   salesDetails,
   size,
-  users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, and, sql, sum, desc } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 
 export async function getCart(params: { userID: number }) {
   try {

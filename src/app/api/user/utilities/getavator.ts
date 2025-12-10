@@ -1,6 +1,5 @@
 "use server";
 import "server-only";
-import { signOut } from "@/auth";
 import { getAuth } from "./authentication";
 import { getImage } from "./getImage";
 

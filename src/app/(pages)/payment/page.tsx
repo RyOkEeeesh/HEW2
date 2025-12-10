@@ -10,17 +10,14 @@ import {
 } from "../cart/action";
 import { useRouter } from "next/navigation";
 import { SetCheckoutCart } from "./actions";
+import Image from "next/image";
 
 export default function PaymentPage() {
   const [cartItems, setCartItems] = useState<ItemInfo[]>();
-  const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    getCart().then((result) => {
-      setCartItems(result);
-      setIsLoading(false);
-    });
+    getCart().then((result) => setCartItems(result));
   }, []);
 
   const handlePlaceOrder = async () => {
@@ -151,7 +148,7 @@ function CartSummary({
     if (delv?.[delvSelect]) {
       setLikeDeliveryServerAction({ deliveryID: delv[delvSelect].companyID });
     }
-  }, [delvSelect, cartItems, delv]);
+  }, [delvSelect, cartItems, delv, subtotal]);
 
   return (
     <div className="sticky top-24 w-full rounded-xl border border-gray-200 bg-[#F5F6F2] shadow-sm">
@@ -163,11 +160,15 @@ function CartSummary({
             key={index}
             className="flex gap-4 border-b border-gray-200 pb-4 last:border-0"
           >
-            <img
-              src={item.image}
-              alt={item.title}
-              className="h-16 w-16 rounded-md object-cover"
-            />
+            <div className="relative h-16 w-16 shrink-0">
+              <Image
+                src={item.image}
+                alt={item.title}
+                fill
+                className="rounded-md object-cover"
+                unoptimized
+              />
+            </div>
             <div className="flex-1">
               <p className="line-clamp-1 max-w-52 truncate font-medium text-gray-900">
                 {item.title}

@@ -1,6 +1,7 @@
 "use client";
 
 import { OrderHistory, OrderHistoryItem } from "@/app/api/_sqlcall/order";
+import Image from "next/image";
 
 export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
   return (
@@ -39,12 +40,14 @@ export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
           <div className="divide-y divide-gray-100">
             {order.items.map((item: OrderHistoryItem, index: number) => (
               <div key={index} className="flex gap-6 p-6">
-                <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-md border border-gray-200">
+                <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-md border border-gray-200">
                   {item.image ? (
-                    <img
+                    <Image
                       src={item.image}
                       alt={item.productName}
-                      className="h-full w-full object-cover object-center"
+                      fill
+                      className="object-cover object-center"
+                      unoptimized
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-gray-100 text-gray-400">

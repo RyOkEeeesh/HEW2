@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { ItemViewPoint } from "@/app/lib/@ItemViewStyle/page";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
 import { ItemView } from "@/app/types/item";
@@ -15,13 +16,19 @@ export default function CartClient({
 }: {
   initialCartItems: ItemInfo[] | undefined;
   initialRecommendations: ItemView[] | undefined;
-  initialDeliveryCompanies: any;
-  initialLikeDelivery: any;
+  initialDeliveryCompanies:
+  | {
+    companyID: number;
+    companyName: string | null;
+    value: number | null;
+  }[]
+  | undefined;
+  initialLikeDelivery: { like: number | null }[] | undefined;
 }) {
   const [cartItems, setCartItems] = useState<ItemInfo[] | undefined>(
     initialCartItems,
   );
-  const [item, setItem] = useState<ItemView[] | undefined>(
+  const [item] = useState<ItemView[] | undefined>(
     initialRecommendations,
   );
 
@@ -70,7 +77,7 @@ function ItemList({
   funcUpdate,
 }: {
   item: ItemInfo;
-  funcUpdate: Function;
+  funcUpdate: () => void;
 }) {
   const apF = (action: { quantity: number } | { remove: boolean }) => {
     updateCart({ productDetailID: item.productDetailID, action });
@@ -78,11 +85,13 @@ function ItemList({
   };
   return (
     <div className="flex h-30 items-center justify-between rounded-xl bg-[#F5F6F2] p-5 md:w-full lg:w-full">
-      <div className="size-24">
-        <img
+      <div className="size-24 relative">
+        <Image
           src={item.image}
           alt={`${item.title}の画像`}
-          className="size-full object-cover"
+          fill
+          className="object-cover"
+          unoptimized
         />
       </div>
       <div className="flex-col p-2">

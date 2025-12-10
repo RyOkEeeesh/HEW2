@@ -3,8 +3,6 @@ import { deliveryCompany, users } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
 import { eq } from "drizzle-orm";
 import "server-only";
-export async function updateDeliveryStatus(params: { deliveryID: number }) {}
-export async function createDelivery(params: { salesID: number }) {}
 export async function getDeliveryCompany() {
   try {
     const result = db.select().from(deliveryCompany);

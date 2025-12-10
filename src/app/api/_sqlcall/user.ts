@@ -12,7 +12,7 @@ import {
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, param, desc, sql, sum, and, max } from "drizzle-orm";
+import { eq, desc, sql, sum, and, max } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 export async function getAllUsers() {
@@ -137,14 +137,14 @@ export async function createUser(params: { password: string; email: string }) {
   const uniqueNickname = await generateUniqueNickname();
 
   try {
-    const t = await db.insert(users).values({
+    await db.insert(users).values({
       nickName: uniqueNickname,
       password: hashedPassword,
       email: params.email,
     });
     return true;
   } catch (err) {
-    return false;
+    return err;
   }
 }
 
