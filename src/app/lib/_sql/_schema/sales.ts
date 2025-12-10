@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { date, pgTable, integer } from "drizzle-orm/pg-core";
+import { date, pgTable, integer, boolean } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { delivery } from "./delivery";
 import { productDetails } from "./products";
@@ -9,9 +9,7 @@ export const sales = pgTable("T_sales", {
     .notNull()
     .references(() => users.id),
   saleDate: date("C_sales_date").notNull(),
-  deliveryID: integer("C_delivery_id")
-    .notNull()
-    .references(() => delivery.deliveryID),
+  isCart: boolean("C_cart"),
 });
 
 export const salesDetails = pgTable("T_sales_details", {
@@ -38,10 +36,7 @@ export const salesDetailsRelations = relations(salesDetails, ({ one }) => ({
   }),
 }));
 export const salesRelations = relations(sales, ({ many, one }) => ({
-  delivery: one(delivery, {
-    fields: [sales.deliveryID],
-    references: [delivery.deliveryID],
-  }),
+  delivery: one(delivery),
   salesDetails: many(salesDetails),
   user: one(users, {
     fields: [sales.userID],

@@ -1,20 +1,49 @@
 import { ItemView } from "@/app/types/item";
+import Image from "next/image";
+import Link from "next/link";
 import { ReactNode } from "react";
 
-export function ItemViewPoint({ items }: { items: ItemView[] }): ReactNode {
-  if (items == null) return
+export function ItemViewPoint({
+  items,
+  isExplanation = true,
+  isValue = true,
+  isTitle = true,
+}: {
+  items: ItemView[] | undefined;
+  isExplanation?: boolean;
+  isValue?: boolean;
+  isTitle?: boolean;
+}): ReactNode {
+  if (items == null) return;
 
   return (
-    <div className="size-full grid grid-cols-[repeat(auto-fill,250px)] justify-center justify-items-center items-center pr-4">
-      {
-        items.map((item, key) => <a href={`/item/${item.userid}/${item.itemid}`} className="pt-5 w-52 h-fit items-center justify-center flex flex-col" key={key}>
-          <div className="size-50 bg-amber-100">image</div>
-          <div className="w-full py-px">
-            <p className="text-xl">{item.title}</p>
-            <p>{item.text}</p>
-            <p>￥{item.price}</p>
+    <div className="grid size-full grid-cols-[repeat(auto-fill,250px)] items-center justify-center justify-items-center pr-4">
+      {items.map((item, key) => (
+        <Link
+          href={`/item/${item.userName}/${item.title}`}
+          className="flex h-fit w-52 flex-col items-center justify-center pt-5"
+          key={key}
+        >
+          <div className="relative aspect-square w-full">
+            <Image
+              src={item.image}
+              alt={item.title}
+              fill
+              className="object-cover"
+              unoptimized
+            />
           </div>
-        </a>)
-      }
-    </div>);
+          <div className="w-full py-px">
+            {isTitle ? (
+              <p className="w-fit max-w-52 truncate text-xl">{item.title}</p>
+            ) : null}
+            {isExplanation ? (
+              <p className="w-fit max-w-52 truncate text-xl">{item.text}</p>
+            ) : null}
+            {isValue ? <p>￥{item.price}</p> : null}
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
 }

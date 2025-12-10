@@ -3,16 +3,19 @@
 import "server-only";
 import {
   delivery,
+  deliveryCompany,
+  deliveryStatus,
+  productDetails,
   products,
   sales,
   salesDetails,
   users,
 } from "@/app/lib/_sql/_schema";
 import { db } from "@/app/lib/_sql/sqlConnect";
-import { eq, param, desc, sql, sum } from "drizzle-orm";
+import { eq, desc, sql, sum, and, max } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
-export async function getUsers_sql() {
+export async function getAllUsers() {
   return await db
     .select({
       id: users.id,
@@ -26,30 +29,51 @@ export async function getUsers_sql() {
     })
     .from(users);
 }
-export async function getBuyHistory_sql(params: {
+export async function getPurchaseHistory(params: {
   id: number;
   min: number;
   max: number;
 }) {
   const result = await db
     .select({
-      salesID: sales.salesID,
-      saleDate: sales.saleDate,
-      status: delivery.status,
-      deliveryID: delivery.deliveryID,
-      totalAmount: sum(
-        sql`${salesDetails.price} * ${salesDetails.quantity}`,
-      ).mapWith(Number),
+      imageUrl: {
+        userid: products.creatorID,
+        prodid: products.productID,
+      },
+      data: {
+        salesID: sales.salesID,
+        saleDate: sales.saleDate,
+        status: deliveryStatus.status,
+        deliveryID: delivery.deliveryID,
+        deliveryCompany: deliveryCompany.companyName,
+        totalAmount:
+          sql<number>`${sum(sql`${salesDetails.price} * ${salesDetails.quantity}`)} + ${max(deliveryCompany.value)}`.mapWith(
+            Number,
+          ),
+      },
     })
     .from(sales)
-    .leftJoin(delivery, eq(sales.deliveryID, delivery.deliveryID))
-    .leftJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
-    .where(eq(sales.userID, params.id))
+    .innerJoin(delivery, eq(sales.salesID, delivery.salesID))
+    .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
+    .innerJoin(deliveryStatus, eq(delivery.status, deliveryStatus.statusID))
+    .innerJoin(
+      productDetails,
+      eq(salesDetails.productDetailID, productDetails.productDetailID),
+    )
+    .innerJoin(products, eq(productDetails.productID, products.productID))
+    .innerJoin(
+      deliveryCompany,
+      eq(delivery.companyID, deliveryCompany.companyID),
+    )
+    .where(and(eq(sales.userID, params.id), eq(sales.isCart, false)))
     .groupBy(
       sales.salesID,
       sales.saleDate,
-      delivery.status,
+      deliveryStatus.status,
       delivery.deliveryID,
+      products.creatorID,
+      products.productID,
+      deliveryCompany.companyName,
     )
     .orderBy(desc(sales.saleDate))
     .limit(params.max - params.min)
@@ -58,12 +82,12 @@ export async function getBuyHistory_sql(params: {
   return result;
 }
 
-export async function getUserByEmail_sql(email: string) {
+export async function findUserByEmail(email: string) {
   const result = await db.select().from(users).where(eq(users.email, email));
   return result.length > 0 ? result[0] : null;
 }
 
-export async function getUserByNickname_sql(nickname: string) {
+export async function findUserByNickname(nickname: string) {
   const result = await db
     .select()
     .from(users)
@@ -94,7 +118,7 @@ async function generateUniqueNickname(): Promise<string> {
     // user${randomStr}${timestamp}${counter} の形式
     const nickname = `${randomStr}${timestamp}${counter}`.slice(0, 25);
 
-    const existing = await getUserByNickname_sql(nickname);
+    const existing = await findUserByNickname(nickname);
     if (!existing) {
       return nickname;
     }
@@ -106,25 +130,25 @@ async function generateUniqueNickname(): Promise<string> {
   throw new Error("ユニークなニックネームの生成に失敗しました");
 }
 
-export async function addUser_sql(params: { password: string; email: string }) {
+export async function createUser(params: { password: string; email: string }) {
   const hashedPassword = await bcrypt.hash(params.password, 10);
 
   // ユニークなニックネームを生成
   const uniqueNickname = await generateUniqueNickname();
 
   try {
-    const t = await db.insert(users).values({
+    await db.insert(users).values({
       nickName: uniqueNickname,
       password: hashedPassword,
       email: params.email,
     });
     return true;
   } catch (err) {
-    return false;
+    return err;
   }
 }
 
-export async function getuserLogInEmail_sql(params: {
+export async function validateUserLogin(params: {
   email: string;
   password: string;
 }) {
@@ -148,12 +172,12 @@ export async function getuserLogInEmail_sql(params: {
  * ニックネームを更新する関数
  * 新しいニックネームが既に使用されていないかチェックし、更新する
  */
-export async function updateUserNickname_sql(params: {
+export async function updateNickname(params: {
   userId: number;
   newNickname: string;
 }) {
   // 新しいニックネームが既に使用されていないかチェック
-  const existing = await getUserByNickname_sql(params.newNickname);
+  const existing = await findUserByNickname(params.newNickname);
 
   if (existing && existing.id !== params.userId) {
     throw new Error("このニックネームは既に使用されています");
@@ -179,7 +203,7 @@ type getUserIdByEmailreqEr = {
 };
 type getUserIdByEmailType = getUserIdByEmailreqOk | getUserIdByEmailreqEr;
 
-export async function getUserIdByEmail_sql(params: {
+export async function getUserIdByEmail(params: {
   email: string;
 }): Promise<getUserIdByEmailType> {
   try {
@@ -195,8 +219,22 @@ export async function getUserIdByEmail_sql(params: {
     return { data: null, error: `${err}` };
   }
 }
-
-export async function getIntroduction_sql(params: { id: number }) {
+export async function getUserNameByUserId(params: { userId: number }) {
+  try {
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, params.userId));
+    if (result.length >= 2) {
+      return { data: null, error: "multipleUsers" };
+    }
+    return { data: result[0], error: null };
+  } catch (err) {
+    console.log(err);
+    return { data: null, error: err };
+  }
+}
+export async function getUserIntroduction(params: { id: number }) {
   const result = await db
     .select({ introduction: users.introduction })
     .from(users)
@@ -206,10 +244,41 @@ export async function getIntroduction_sql(params: { id: number }) {
   }
   return result[0];
 }
-export async function getPrefecture_sql(params: { id: number }) {
+export async function getUserPrefecture(params: { id: number }) {
   const result = await db
     .select({ pref: users.prefecture })
     .from(users)
     .where(eq(users.id, params.id));
   return result;
+}
+
+export async function updateEmail(params: {
+  userId: number;
+  newEmail: string;
+}) {
+  const existing = await findUserByEmail(params.newEmail);
+  if (existing && existing.id !== params.userId) {
+    throw new Error("このメールアドレスは既に使用されています");
+  }
+
+  const result = await db
+    .update(users)
+    .set({ email: params.newEmail })
+    .where(eq(users.id, params.userId))
+    .returning();
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function updateIntroduction(params: {
+  userId: number;
+  newIntroduction: string;
+}) {
+  const result = await db
+    .update(users)
+    .set({ introduction: params.newIntroduction })
+    .where(eq(users.id, params.userId))
+    .returning();
+
+  return result.length > 0 ? result[0] : null;
 }

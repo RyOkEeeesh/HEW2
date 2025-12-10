@@ -13,4 +13,9 @@ const pool = new Pool({
   ssl: false, // SSL無効化
 });
 
-export const db = drizzle(pool);
+import * as schema from "./_schema";
+
+export const db = drizzle(pool, {
+  schema,
+  // logger: true
+});

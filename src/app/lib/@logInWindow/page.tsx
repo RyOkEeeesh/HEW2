@@ -2,7 +2,7 @@
 import { PiGoogleLogoBold, } from "react-icons/pi";
 import { FaDiscord, FaXTwitter } from "react-icons/fa6";
 import { FaInstagram } from "react-icons/fa";
-import { signIn, useSession } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import { X } from "lucide-react";
 import { Dispatch, SetStateAction, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,17 +15,15 @@ interface login {
 
 
 export function SignIn({ isClose }: { isClose: Dispatch<SetStateAction<boolean>> }) {
-  const { data: session, status } = useSession();
+
   const [resError, setResError] = useState<string>();
   const [page, setpage] = useState("");
   const {
     register,
     handleSubmit,
-    watch,
-    formState: { errors },
   } = useForm<login>()
 
-  const handleLogin = async (data: any) => {
+  const handleLogin = async (data: login) => {
     const email = data.email;
     const password = data.password;
     const res = await fetch(`/api/auth/${page}`, {

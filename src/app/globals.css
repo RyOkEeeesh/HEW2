@@ -3,6 +3,11 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --header-h: 5rem;
+}
+
+@theme {
+  --spacing-header-h: var(--header-h);
 }
 
 @theme inline {
@@ -38,7 +43,6 @@
 
 @layer custamize {
   .customize__canvas {
-    @apply flex;
     display: block;
   }
 }

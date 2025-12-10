@@ -1,5 +1,5 @@
 "use client";
-import {
+import React, {
   forwardRef,
   RefObject,
   useEffect,
@@ -10,11 +10,74 @@ import {
 import * as THREE from "three";
 import { Canvas, useLoader } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
+import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
 
+type EditerType = 'pen' | 'line' | 'bucket' | 'shapes' | 'move';
+
+const editerOptions: Record<EditerType, {
+  jsx: React.JSX.Element;
+  option: {};
+
+}> = {
+  pen: {
+    jsx: <Pen />,
+    option: {}
+  }, line: {
+    jsx: <Ruler />,
+    option: {}
+  }, bucket: {
+    jsx: <PaintBucket />,
+    option: {}
+  }, shapes: {
+    jsx: <Shapes />,
+    option: {}
+  }, move: {
+    jsx: <Move />,
+    option: {}
+  }
+}
+
+type ToolBarBtnProps = {
+  onClick: () => void;
+  children: React.ReactNode;
+}
+
+function ToolBarBtn({ onClick, children }: ToolBarBtnProps) {
+  return <button className="h-10 w-10 flex items-center justify-center" onClick={onClick}>{children}</button>
+}
+
+type ToolBarProps = {
+  editer: EditerType | null;
+  setEditer: React.Dispatch<React.SetStateAction<EditerType | null>>;
+} 
+
+function ToolBar({editer, setEditer}: ToolBarProps) {
+  function handleBtnClick(type: EditerType) {
+    setEditer(type)
+  }
+  return (
+    <nav className="flex gap-4">
+      { Object.entries(editerOptions).map(([k, v], i) => (<ToolBarBtn key={i} onClick={() => handleBtnClick(k as EditerType)}>{v.jsx}</ToolBarBtn>))}
+    </nav>
+  )
+}
+
+function ToolOption() { // サイド
+
+}
+
+function Header() {
+  return (
+    <header className="h-header-h w-screen bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
+
+    </header>
+  );
+}
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
-const DENT = 0.05;
+const DENT = 0.07;
 const DIFFERENCE = 0.4;
+const HOVER_CLR = '#ffb9f0';
 
 type Material = "metal" | "plastic";
 
@@ -29,85 +92,50 @@ const materialOfColor: Record<
 type MeshProps = { mat: Material };
 
 const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>((props, ref) => {
-  // THREE.BufferGeometryLoaderでgeometryをロード
-  const geometry = useLoader(
-    THREE.BufferGeometryLoader,
-    "./Manhole_Template.json"
-  );
-
-  return (
-    <mesh ref={ref}>
-      <bufferGeometry attach="geometry" {...geometry} />
-      <meshStandardMaterial {...materialOfColor[props.mat]} />
-    </mesh>
-  );
-});
-
-function ExportGeometryButton({
-  meshRef,
-}: {
-  meshRef: RefObject<
-    THREE.Mesh<
-      THREE.BufferGeometry<
-        THREE.NormalBufferAttributes,
-        THREE.BufferGeometryEventMap
-      >,
-      THREE.Material | THREE.Material[],
-      THREE.Object3DEventMap
-    >
-  >;
-}) {
-  const exportGeometry = () => {
-    if (meshRef.current) {
-      const geometry = meshRef.current.geometry;
-      try {
-        const jsonObject = geometry.toJSON();
-        const jsonString = JSON.stringify(jsonObject, null, 2);
-        const blob = new Blob([jsonString], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "Manhole_Template.json";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      } catch (error) {
-        console.error(
-          "ジオメトリーのエクスポート中にエラーが発生しました:",
-          error
-        );
-      }
-    } else {
-      console.warn("メッシュの参照が見つかりません。");
-    }
-  };
-  return (
-    <button
-      onClick={exportGeometry}
-      style={{
-        position: "absolute",
-        top: 10,
-        left: 10,
-        color: "black",
-        zIndex: 100,
-      }}
-    >
-      JSONエクスポート
-    </button>
-  );
-}
-
-export default function App() {
-  const manholeRef = useRef<THREE.Mesh>(null!);
-  const camera = useRef<THREE.PerspectiveCamera>(null!);
-  const meshRef = useRef<THREE.Mesh>(null!);
+  const points = [
+    new THREE.Vector2(),
+    new THREE.Vector2(EXTERNAL_SHAPE, 0),
+    new THREE.Vector2(EXTERNAL_SHAPE, THICKNESS),
+    new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS),
+    new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS - DENT)
+  ];
 
   return (
     <>
+      <mesh position={[0, -THICKNESS / 2, 0]}>
+        <latheGeometry args={[points, 128]} />
+        <meshStandardMaterial {...materialOfColor[props.mat]} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh
+        ref={ref}
+        position={[0, THICKNESS / 2 - DENT, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
+        <meshStandardMaterial {...materialOfColor[props.mat]} side={THREE.DoubleSide} />
+      </mesh>
+    </>
+  );
+});
+
+export default function App() {
+  const [editer, setEditer] = useState<EditerType | null>(null);
+  const groupRef = useRef<THREE.Group>(null!);
+  const editMeshRef = useRef<THREE.Mesh>(null!);
+  const camera = useRef<THREE.PerspectiveCamera>(null!);
+
+  const material = 'metal';
+
+  console.log(editer);
+
+  return (
+    <>
+      <header className="h-header-h w-screen bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
+        <ToolBar editer={editer} setEditer={setEditer} />
+      </header>
       <Canvas
-        className="customize__canvas"
-        style={{ background: "aliceblue", height: "100vh" }}
+        className="block"
+        style={{ background: "#d4d4d4", height: "calc(100vh - var(--header-h))" }}
       >
         <PerspectiveCamera
           makeDefault
@@ -117,27 +145,15 @@ export default function App() {
         />
         <OrbitControls
           camera={camera.current}
-          enableRotate={true}
+          enableRotate={false}
           enablePan={true}
         />
         <ambientLight color={0xffffff} intensity={1} />
         <directionalLight position={[0, 30, 0]} intensity={0.1} />
-        <ManholeMesh ref={manholeRef} mat="metal" />
-        <mesh
-          ref={meshRef}
-          position={[0, THICKNESS / 2 - DENT + 0.01, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-        >
-          <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
-          <meshBasicMaterial
-            color="yellow"
-            transparent
-            opacity={0.4}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
+        <group ref={groupRef}>
+          <ManholeMesh ref={editMeshRef} mat={material} />
+        </group>
       </Canvas>
-      <ExportGeometryButton meshRef={meshRef} />
     </>
   );
 }
