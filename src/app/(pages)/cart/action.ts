@@ -55,7 +55,7 @@ export async function getCart() {
         }
       }
       return {
-        id: e.productName,
+        id: e.productID,
         name: e.productName,
         price: e.price,
         stock: e.stock,
