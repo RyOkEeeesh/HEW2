@@ -10,7 +10,9 @@
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:export": "npx tsx scripts/export-data.ts",
+    "db:import": "npx tsx scripts/import-data.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
