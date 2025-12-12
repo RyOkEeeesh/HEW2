@@ -2,44 +2,52 @@
 import { PiGoogleLogoBold, } from "react-icons/pi";
 import { FaDiscord, FaXTwitter } from "react-icons/fa6";
 import { FaInstagram } from "react-icons/fa";
-import { signIn } from "next-auth/react";
 import { X } from "lucide-react";
 import { Dispatch, SetStateAction, useState } from "react";
 import { useForm } from "react-hook-form";
-
+import { signIn as nextAuthSignIn } from "next-auth/react";
+import { signUp } from "@/app/api/auth/[...nextauth]/route";
 
 interface login {
   email: string
   password: string
 }
 
+export function SignInWindow({ isClose }: { isClose: Dispatch<SetStateAction<boolean>> }) {
 
-export function SignIn({ isClose }: { isClose: Dispatch<SetStateAction<boolean>> }) {
+  const [resError, setResError] = useState<string | undefined>();
 
-  const [resError, setResError] = useState<string>();
-  const [page, setpage] = useState("");
   const {
     register,
     handleSubmit,
+    getValues
   } = useForm<login>()
 
-  const handleLogin = async (data: login) => {
-    const email = data.email;
-    const password = data.password;
-    const res = await fetch(`/api/auth/${page}`, {
-      body: JSON.stringify(data),
-      headers: {
-        "Content-type": "application/json",
-      },
-      method: "POST",
+  const onLogin = async (data: login) => {
+    setResError(undefined);
+    const { email, password } = data;
+
+    const res = await nextAuthSignIn("credentials", {
+      email,
+      password,
+      redirect: false,
     });
-    if (res.ok) {
-      signIn("credentials", { email: email, password: password });
-    } else {
-      const resError = await res.json();
-      setResError(resError.error);
-    }
+    if (res?.error)
+      setResError("メールアドレスかパスワードが違います");
+    else
+      isClose(false);
   };
+
+  const onSignUp = async (data: login) => {
+    setResError(undefined);
+    const { email, password } = data;
+    const res = await signUp({ email, password });
+    if (res)
+      setResError(res);
+    else
+      await onLogin(data);
+  };
+
   return (
     <div className="h-screen w-full backdrop-blur-xs bg-gray-500/25 absolute top-0 z-50 flex flex-col justify-center items-center" onClick={() => { isClose(false) }}>
       <div className="min-size-96 bg-[#F5F6F2] drop-shadow-2xl rounded-2xl flex flex-col justify-between relative" onClick={(e) => { e.stopPropagation() }}>
@@ -52,14 +60,23 @@ export function SignIn({ isClose }: { isClose: Dispatch<SetStateAction<boolean>>
               <p className="text-[#fc4f4f] px-5">{resError}</p>
           }
         </div>
-        <form onSubmit={handleSubmit(handleLogin)} className="loginText">
-
+        <form className="loginText" onSubmit={(e) => e.preventDefault()}>
           <input type="email" placeholder="メールアドレス"   {...register("email")} />
           <input type="password" placeholder="パスワード"   {...register("password")} />
           <div className="flex gap-5 w-[90%]">
-            <button className=" w-[90%] rounded-full bg-[#FFAE46] text-[#F5F6F2] h-10 hover:bg-[#814800] duration-200 ease-in-out" onClick={() => setpage("signUp")}>新規登録
+            <button
+              type="button"
+              className=" w-[90%] rounded-full bg-[#FFAE46] text-[#F5F6F2] h-10 hover:bg-[#814800] duration-200 ease-in-out"
+              onClick={handleSubmit(onSignUp)}
+            >
+              新規登録
             </button>
-            <button className=" w-[90%] rounded-full bg-[#FFAE46] hover:bg-[#814800] duration-200 ease-in-out text-[#F5F6F2] h-10" onClick={() => setpage("signIn")}>ログイン
+            <button
+              type="button"
+              className=" w-[90%] rounded-full bg-[#FFAE46] hover:bg-[#814800] duration-200 ease-in-out text-[#F5F6F2] h-10"
+              onClick={handleSubmit(onLogin)}
+            >
+              ログイン
             </button>
           </div>
         </form>
@@ -71,7 +88,10 @@ export function SignIn({ isClose }: { isClose: Dispatch<SetStateAction<boolean>>
                 { pv: "google", dom: <PiGoogleLogoBold size={30} /> },
                 { pv: "discord", dom: <FaDiscord size={30} /> },
                 { pv: "instagram", dom: <FaInstagram size={30} /> },
-                { pv: "twitter", dom: <FaXTwitter size={30} /> }].map((e, k) => <button key={k} onClick={() => signIn(e.pv, { callbackUrl: "/" })}>
+                { pv: "twitter", dom: <FaXTwitter size={30} /> }].map((e, k) => <button key={k} onClick={() => {
+                  // signIn(e.pv, { callbackUrl: "/" })
+
+                }}>
                   {e.dom}
                 </button>)
             }

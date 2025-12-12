@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { useState, useEffect, useRef } from "react";
 import { ShoppingCart } from "lucide-react";
-import { SignIn } from "../@logInWindow/page";
+import { SignInWindow } from "../@logInWindow/page";
 import { useSession } from "next-auth/react";
 import HoverMenu from "./hoverMenu";
 import { getAvatarAndAuth } from "@/app/api/user/utilities/getavator";
@@ -113,7 +113,7 @@ export default function MainNavgation({
         </div>
       </div>
       <main>{children}</main>
-      {loginBtn ? <SignIn isClose={setloginBtn} /> : ""}
+      {loginBtn ? <SignInWindow isClose={setloginBtn} /> : null}
     </div>
   );
 }
