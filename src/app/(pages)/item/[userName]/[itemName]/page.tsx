@@ -6,6 +6,8 @@ import LeftImage from "./ItemClient";
 import { itemInfo, itemInfoType } from "./action";
 import AddCart from "./addCartClient";
 import ItemsLists from "./listImtes";
+import { getAuth } from "@/app/api/user/utilities/authentication";
+import { isFavorite } from "@/app/api/itemActions/favorite";
 type Props = {
   params: Promise<{
     userName: string;
@@ -18,6 +20,16 @@ export default async function ItemPage({ params }: Props) {
   const userName = decodeURIComponent(p.userName);
   const itemName = decodeURIComponent(p.itemName);
   const item = await itemInfo({ userName, productName: itemName });
+  const session = await getAuth();
+  let isLiked = false;
+  let userId: number | undefined = undefined;
+
+  if (session.data && item) {
+    userId = session.data;
+    const likeStatus = await isFavorite(userId, item.productID);
+    isLiked = likeStatus.liked;
+  }
+
   return (
     <MainNavgation>
       <>
@@ -30,6 +42,9 @@ export default async function ItemPage({ params }: Props) {
                 userImage: item.user.userImage,
                 userName: item.user.userName,
               }}
+              productId={item.productID}
+              userId={userId}
+              initialLiked={isLiked}
             />
           ) : (
             <></>

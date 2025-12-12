@@ -5,7 +5,7 @@ import { sales } from "./sales";
 export const delivery = pgTable("T_delivery", {
   deliveryID: uuid("C_delivery_id")
     .primaryKey()
-    .default(sql`uuid_generate_v7()`),
+    .default(sql`gen_random_uuid()`),
   salesID: integer("C_sales_id")
     .notNull()
     .references(() => sales.salesID)

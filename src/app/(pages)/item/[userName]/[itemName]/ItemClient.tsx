@@ -1,13 +1,16 @@
 "use client";
 import { Dispatch, SetStateAction, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { FaRegHeart, FaHeart } from "react-icons/fa";
 import Link from "next/link";
 import Image from "next/image";
+import LikeButton from "@/app/components/LikeButton";
 export default function LeftImage({
   bottomImage,
   title,
   user,
+  productId,
+  userId,
+  initialLiked,
 }: {
   bottomImage: string[];
   title: string;
@@ -15,11 +18,20 @@ export default function LeftImage({
     userImage: string | null;
     userName: string;
   };
+  productId: number;
+  userId: number | undefined;
+  initialLiked: boolean;
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   return (
     <div>
-      <TopImage image={bottomImage[currentIndex]} title={title} />
+      <TopImage 
+        image={bottomImage[currentIndex]} 
+        title={title} 
+        productId={productId}
+        userId={userId}
+        initialLiked={initialLiked}
+      />
       <BottmIcons
         bottomImage={bottomImage}
         currentIndex={currentIndex}
@@ -29,8 +41,19 @@ export default function LeftImage({
     </div>
   );
 }
-const TopImage = ({ image, title }: { image: string; title: string }) => {
-  const [favorite, setFavorite] = useState(false);
+const TopImage = ({ 
+  image, 
+  title,
+  productId,
+  userId,
+  initialLiked
+}: { 
+  image: string; 
+  title: string;
+  productId: number;
+  userId: number | undefined;
+  initialLiked: boolean;
+}) => {
   return (
     <div className="relative flex w-96 flex-col items-center rounded-lg bg-white">
       <div className="relative flex size-96 items-center justify-center overflow-clip bg-white">
@@ -42,15 +65,13 @@ const TopImage = ({ image, title }: { image: string; title: string }) => {
           unoptimized
         />
       </div>
-      {favorite ? (
-        <FaHeart
-          onClick={() => setFavorite(false)}
-          className="absolute right-2 bottom-2 size-10 cursor-pointer text-pink-400"
-        />
-      ) : (
-        <FaRegHeart
-          onClick={() => setFavorite(true)}
-          className="absolute right-2 bottom-2 size-10 cursor-pointer text-black"
+      {userId && (
+        <LikeButton
+          productId={productId}
+          userId={userId}
+          initialLiked={initialLiked}
+          className="absolute right-2 bottom-2 z-10 p-2"
+          iconSize="size-10"
         />
       )}
     </div>

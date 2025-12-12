@@ -14,6 +14,7 @@ import { getAllMaterials } from "@/app/api/_sqlcall/material";
 import { addOrUpdateCartItem } from "@/app/api/_sqlcall/cart";
 
 export type itemInfoType = {
+  productID: number;
   title: string;
   explanation: string;
   tag: string[];
@@ -89,6 +90,7 @@ export async function itemInfo(params: {
   // 4. レスポンス構築
 
   return {
+    productID: product.productID,
     title: product.name,
     explanation: product.description,
     tag:

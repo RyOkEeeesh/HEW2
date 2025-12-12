@@ -38,6 +38,7 @@ export async function getItemServerAction(
         }
       }
       return {
+        id: e.productID,
         title: e.name,
         userName: user,
         text: e.description,

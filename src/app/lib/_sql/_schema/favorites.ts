@@ -1,13 +1,13 @@
 import { relations } from "drizzle-orm";
 import { pgTable, integer } from "drizzle-orm/pg-core";
 import { users } from "./users";
-import { productDetails } from "./products";
+import { products } from "./products";
 
 export const favorite = pgTable("T_favorites", {
   favoriteID: integer("C_favorite_id").primaryKey().generatedAlwaysAsIdentity(),
-  productID: integer("C_product_detail_id")
+  productID: integer("C_product_id")
     .notNull()
-    .references(() => productDetails.productDetailID),
+    .references(() => products.productID),
   userID: integer("C_user_id")
     .notNull()
     .references(() => users.id),
@@ -18,8 +18,8 @@ export const favoriteRelations = relations(favorite, ({ one }) => ({
     fields: [favorite.userID],
     references: [users.id],
   }),
-  products: one(productDetails, {
+  products: one(products, {
     fields: [favorite.productID],
-    references: [productDetails.productDetailID],
+    references: [products.productID],
   }),
 }));

@@ -7,10 +7,14 @@ import { ItemView } from "./types/item";
 import { ItemViewPoint } from "./lib/@ItemViewStyle/page";
 import { getItemServerAction } from "./api/itemActions/getItemServerAction";
 import { useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { getFavorites } from "./api/itemActions/favorite";
 
 export default function Home() {
   // localhost/ ←の場所
+  const { data: session } = useSession();
   const [item, setItem] = useState<ItemView[]>();
+  const [likedItems, setLikedItems] = useState<Set<number>>(new Set());
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -20,6 +24,17 @@ export default function Home() {
       setItem(e);
     });
   }, [searchParams]);
+
+  useEffect(() => {
+    if (session?.user?.id) {
+      const userId = Number(session.user.id);
+      getFavorites(userId).then((res) => {
+        if (res.data) {
+          setLikedItems(new Set(res.data.map((i) => i.productID)));
+        }
+      });
+    }
+  }, [session]);
 
   return (
     <MainNavgation>
@@ -38,7 +53,11 @@ export default function Home() {
               検索結果が見つかりませんでした
             </div>
           ) : (
-            <ItemViewPoint items={item} />
+            <ItemViewPoint 
+              items={item} 
+              userId={session?.user?.id ? Number(session.user.id) : undefined}
+              likedItems={likedItems}
+            />
           )}
         </div>
       </div>
