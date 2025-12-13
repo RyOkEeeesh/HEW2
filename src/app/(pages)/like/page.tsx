@@ -8,26 +8,16 @@ import { useSession } from "next-auth/react";
 import { ItemView } from "@/app/types/item";
 
 export default function FavoriteListPage() {
-  const { data: session } = useSession();
+  const { status: session } = useSession();
   const [items, setItems] = useState<ItemView[]>([]);
   const [likedItems, setLikedItems] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (session?.user?.id) {
-      const userId = Number(session.user.id);
-      getFavorites(userId).then((res) => {
+
+    if (session === "authenticated") {
+      getFavorites().then((res) => {
         if (res.data) {
-          // Map to ItemView format
-          // Note: getFavorites returns product data + creatorName. 
-          // We need to fetch images separately or update getFavorites to return images.
-          // For now, let's assume image is not available or use a placeholder/fetch it.
-          // Actually, getItemServerAction fetches images. getFavorites should probably do the same or we reuse logic.
-          // For simplicity, I'll use a placeholder or try to fetch if possible.
-          // But wait, getFavorites just returns DB columns.
-          // I should probably update getFavorites to return ItemView compatible data including image.
-          // Or I can just use what I have.
-          
           const mappedItems: ItemView[] = res.data.map((item: any) => ({
             id: item.productID,
             title: item.name,
@@ -57,7 +47,6 @@ export default function FavoriteListPage() {
         ) : (
           <ItemViewPoint 
             items={items} 
-            userId={session?.user?.id ? Number(session.user.id) : undefined}
             likedItems={likedItems}
           />
         )}

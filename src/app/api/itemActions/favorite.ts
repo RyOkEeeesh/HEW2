@@ -1,5 +1,7 @@
 "use server";
 
+import 'server-only'
+
 import { db } from "@/app/lib/_sql/sqlConnect";
 import { favorite } from "@/app/lib/_sql/_schema/favorites";
 import { products } from "@/app/lib/_sql/_schema/products";
@@ -7,18 +9,14 @@ import { users } from "@/app/lib/_sql/_schema/users";
 import { and, eq, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getImage } from "../user/utilities/getImage";
+import { getAuth } from '../user/utilities/authentication';
 
 export async function toggleFavorite(userId: number, productId: number) {
   console.log("toggleFavorite called", { userId, productId });
   try {
-    const existing = await db
-      .select()
-      .from(favorite)
-      .where(
-        and(eq(favorite.userID, userId), eq(favorite.productID, productId))
-      );
+    const existing = await db.query.favorite.findFirst({ where:(fv, { eq, and })=> and(eq(fv.userID,userId),eq(favorite.productID,productId))})
 
-    if (existing.length > 0) {
+    if (existing) {
       await db
         .delete(favorite)
         .where(
@@ -42,21 +40,20 @@ export async function toggleFavorite(userId: number, productId: number) {
 
 export async function isFavorite(userId: number, productId: number) {
   try {
-    const result = await db
-      .select()
-      .from(favorite)
-      .where(
-        and(eq(favorite.userID, userId), eq(favorite.productID, productId))
-      );
-    return { liked: result.length > 0, error: null };
+    const result = await db.query.favorite.findFirst({ where:(fv, { eq, and })=> and(eq(fv.userID,userId),eq(favorite.productID,productId))})
+    return { liked: result? true:false, error: null };
   } catch (err) {
     console.error("Error checking favorite:", err);
     return { liked: false, error: err };
   }
 }
 
-export async function getFavorites(userId: number) {
+export async function getFavorites() {
+  const au = await getAuth(true);
+  if (!au.data)    return { data: [], error: "err" };
+
   try {
+    
     const result = await db
       .select({
         favoriteID: favorite.favoriteID,
@@ -64,12 +61,14 @@ export async function getFavorites(userId: number) {
         creator: users,
       })
       .from(favorite)
-      .leftJoin(products, eq(favorite.productID, products.productID))
-      .leftJoin(users, eq(products.creatorID, users.id))
-      .where(eq(favorite.userID, userId))
+      .innerJoin(products, eq(favorite.productID, products.productID))
+      .innerJoin(users, eq(products.creatorID, users.id))
+      .where(eq(favorite.userID, au.data))
       .orderBy(desc(favorite.favoriteID));
     
     // Filter out null products and map to ItemView-like structure
+    console.log(result);
+    console.log("AAAAAAAAAAAAA")
     const items = await Promise.all(
       result
         .filter((r) => r.product !== null && r.creator !== null)
