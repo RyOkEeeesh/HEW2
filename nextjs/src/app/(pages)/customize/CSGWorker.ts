@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 export type CSGType = 'union' | 'sub' | 'intersect';
 
-export type msgData = {
+export type CSGMsg = {
   type: CSGType;
   obj: {
     positionA: THREE.TypedArray;
@@ -17,7 +17,7 @@ export type msgData = {
   };
 };
 
-self.onmessage = (e: MessageEvent<msgData>) => {
+self.onmessage = (e: MessageEvent<CSGMsg>) => {
   try {
     const { type, obj } = e.data;
 

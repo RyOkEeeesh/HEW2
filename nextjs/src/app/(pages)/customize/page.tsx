@@ -12,12 +12,39 @@ import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
+import { is } from 'drizzle-orm';
 
-type EditerType = 'pen' | 'line' | 'bucket' | 'shapes' | 'move';
+function getCSGWorker() {
+  const CSGWorker = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return new Worker(new URL('./CSGWorker.ts', import.meta.url), { type: 'module' });
+    } catch (error) {
+      console.error('Failed to load CSG worker:', error);
+      return null;
+    }
+  }, []);
+  return { CSGWorker };
+}
 
-const editerOptions: Record<EditerType, {
+function getIslandWorker() {
+  const islandWorker = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return new Worker(new URL('./islandWorker.ts', import.meta.url), { type: 'module' });
+    } catch (error) {
+      console.error('Failed to load island worker:', error);
+      return null;
+    }
+  }, []);
+  return { islandWorker };
+}
+
+type EditType = 'pen' | 'line' | 'bucket' | 'shapes' | 'move';
+
+const editerOptions: Record<EditType, {
   jsx: React.JSX.Element;
-  option: {};
+  option: Record<string, string | number>;
 }> = {
   pen: {
     jsx: <Pen />,
@@ -47,32 +74,27 @@ function ToolBarBtn({ onClick, children }: ToolBarBtnProps) {
 }
 
 type ToolBarProps = {
-  editer: EditerType | null;
-  setEditer: React.Dispatch<React.SetStateAction<EditerType | null>>;
+  editer: EditType | null;
+  setEditer: React.Dispatch<React.SetStateAction<EditType | null>>;
 }
 
 function ToolBar({ editer, setEditer }: ToolBarProps) {
-  function handleBtnClick(type: EditerType) {
+  function handleBtnClick(type: EditType) {
     if (editer !== type) setEditer(type);
   }
   return (
     <nav className="flex gap-4">
-      {Object.entries(editerOptions).map(([k, v]) => (<ToolBarBtn key={k} onClick={() => handleBtnClick(k as EditerType)}>{v.jsx}</ToolBarBtn>))}
+      {Object.entries(editerOptions).map(([k, v]) => (<ToolBarBtn key={k} onClick={() => handleBtnClick(k as EditType)}>{v.jsx}</ToolBarBtn>))}
     </nav>
   )
 }
 
 function ToolOption() {
-  const [cookies, setCookie, removeCookie] = useCookies(['customise-options']);
+  const [cookies, setCookie, removeCookie] = useCookies(['customize-options']);
   console.log(cookies)
   return null;
 }
 
-
-const EXTERNAL_SHAPE = 6.5;
-const THICKNESS = 0.5;
-const DENT = 0.07;
-const DIFFERENCE = 0.4;
 const HOVER_CLR = '#ffb9f0';
 
 type Material = "metal" | "plastic";
@@ -88,6 +110,11 @@ const materialOfColor: Record<
 type MeshProps = { mat: Material };
 
 const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(({ mat }, ref) => {
+  const EXTERNAL_SHAPE = 6.5;
+  const THICKNESS = 0.5;
+  const DENT = 0.07;
+  const DIFFERENCE = 0.4;
+
   const points = [
     new THREE.Vector2(),
     new THREE.Vector2(EXTERNAL_SHAPE, 0),
@@ -115,19 +142,93 @@ const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(({ mat }, ref) => {
 });
 
 export default function App() {
-  const [editer, setEditer] = useState<EditerType | null>(null);
+  const [editor, setEditor] = useState<EditType | null>(null);
   const groupRef = useRef<THREE.Group>(null!);
   const editMeshRef = useRef<THREE.Mesh>(null!);
   const camera = useRef<THREE.PerspectiveCamera>(null!);
 
   const material = 'metal';
 
+  const { islandWorker } = getIslandWorker();
+
+  useEffect(() => {
+    if (!islandWorker) return;
+
+    const positions = new Float32Array([
+      // 面1: (0, 0, 0), (1, 0, 0), (0, 1, 0)
+      0, 0, 0,
+      1, 0, 0,
+      0, 1, 0,
+
+      // 面2: (1, 0, 0), (1, 1, 0), (0, 1, 0)
+      1, 0, 0,
+      1, 1, 0,
+      0, 1, 0,
+
+      // 面3: (2, 0, 0), (3, 0, 0), (2, 1, 0)
+      2, 0, 0,
+      3, 0, 0,
+      2, 1, 0,
+
+      // 面4: (3, 0, 0), (3, 1, 0), (2, 1, 0)
+      3, 0, 0,
+      3, 1, 0,
+      2, 1, 0
+    ]);
+
+    const normals = new Float32Array([
+      // 面1: (0, 0, -1), (0, 0, -1), (0, 0, -1)
+      0, 0, -1,
+      0, 0, -1,
+      0, 0, -1,
+
+      // 面2: (0, 0, -1), (0, 0, -1), (0, 0, -1)
+      0, 0, -1,
+      0, 0, -1,
+      0, 0, -1,
+
+      // 面3: (0, 0, -1), (0, 0, -1), (0, 0, -1)
+      0, 0, -1,
+      0, 0, -1,
+      0, 0, -1,
+
+      // 面4: (0, 0, -1), (0, 0, -1), (0, 0, -1)
+      0, 0, -1,
+      0, 0, -1,
+      0, 0, -1
+    ]);
+
+    islandWorker.onmessage = function (event) {
+      if (!event.data.success) {
+        console.error('Failed to separate islands:', event.data.error);
+        return;
+      }
+
+      const { islands } = event.data;
+
+      // 各島についてポジションとノーマルデータを表示する
+      islands.forEach((island, index) => {
+        console.log(`Island ${index + 1} Positions:`, island.position);
+        console.log(`Island ${index + 1} Normals:`, island.normal);
+      });
+
+    };
+
+    islandWorker.postMessage({ positions, normals });
+
+    return () => {
+      if (islandWorker) {
+        islandWorker.terminate();
+      }
+    };
+  }, [islandWorker]);
+
 
   return (
     <>
       <CookiesProvider>
         <header className="h-header-h w-screen bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
-          <ToolBar editer={editer} setEditer={setEditer} />
+          <ToolBar editer={editor} setEditer={setEditor} />
           <ToolOption />
         </header>
         <Canvas
