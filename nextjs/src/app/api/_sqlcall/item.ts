@@ -7,12 +7,12 @@ import {
   tags,
   users,
 } from "@/app/lib/_sql/_schema";
-import { db } from "@/app/lib/_sql/sqlConnect";
+import { readDatabase , writeDatabase} from "@/app/lib/_sql/sqlConnect";
 import { and, eq, like, inArray } from "drizzle-orm";
 
 export async function getItemsByUserId(params: { id: number }) {
   try {
-    const result = await db
+    const result = await readDatabase
       .select()
       .from(products)
       .where(eq(products.creatorID, params.id));
@@ -26,7 +26,7 @@ export async function getItemByUserAndProductName(params: {
   productName: string;
 }) {
   try {
-    const result = await db
+    const result = await readDatabase
       .select()
       .from(products)
       .leftJoin(users, eq(users.id, products.creatorID))
@@ -43,7 +43,7 @@ export async function getItemByUserAndProductName(params: {
 }
 export async function getProductDetailsById(params: { id: number }) {
   try {
-    const result = await db
+    const result = await readDatabase
       .select()
       .from(productDetails)
       .where(eq(productDetails.productDetailID, params.id));
@@ -54,7 +54,7 @@ export async function getProductDetailsById(params: { id: number }) {
 }
 export async function getUserByProductDetailId(params: { id: number }) {
   try {
-    const result = await db
+    const result = await readDatabase
       .select({ user: users })
       .from(productDetails)
       .leftJoin(products, eq(productDetails.productID, products.productID))
@@ -67,7 +67,7 @@ export async function getUserByProductDetailId(params: { id: number }) {
 }
 export async function getItemTags(params: { productID: number }) {
   try {
-    const result = await db
+    const result = await readDatabase
       .select()
       .from(tags)
       .leftJoin(categories, eq(tags.categorieID, categories.categoriesID))
@@ -80,7 +80,7 @@ export async function getItemTags(params: { productID: number }) {
 }
 export async function getProductByDetailId(params: { id: number }) {
   try {
-    const result = await db
+    const result = await readDatabase
       .select()
       .from(productDetails)
       .where(eq(productDetails.productDetailID, params.id));
@@ -94,7 +94,7 @@ export async function findProductDetails(params: {
   objectID: number;
 }) {
   try {
-    const result = await db
+    const result = await readDatabase
       .select()
       .from(productDetails)
       .where(
@@ -113,7 +113,7 @@ export async function createProductDetails(params: {
   objectID: number;
 }) {
   try {
-    const result = await db
+    const result = await writeDatabase
       .insert(productDetails)
       .values({ object: params.objectID, productID: params.productID })
       .returning();
@@ -128,7 +128,7 @@ export async function getProductDetailsWithItems(params: {
   productID: number;
 }) {
   try {
-    const result = await db
+    const result = await readDatabase
       .select()
       .from(productDetails)
       .where(eq(productDetails.productID, params.productID));
@@ -162,7 +162,7 @@ export async function getItem({
           conditions.push(
             inArray(
               products.creatorID,
-              db
+              readDatabase
                 .select({ id: users.id })
                 .from(users)
                 .where(
@@ -177,7 +177,7 @@ export async function getItem({
           conditions.push(
             inArray(
               products.productID,
-              db
+              readDatabase
                 .select({ id: tags.productID })
                 .from(tags)
                 .leftJoin(
@@ -197,7 +197,7 @@ export async function getItem({
       }
     }
 
-    let query = db.select().from(products).$dynamic();
+    let query = readDatabase.select().from(products).$dynamic();
 
     if (conditions.length > 0) query = query.where(and(...conditions));
 

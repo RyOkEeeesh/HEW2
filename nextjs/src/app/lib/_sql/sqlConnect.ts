@@ -15,7 +15,13 @@ const pool = new Pool({
 
 import * as schema from "./_schema";
 
-export const db = drizzle(pool, {
+export const readDatabase = drizzle(pool, {
+  schema,
+  // logger: true
+});
+
+
+export const writeDatabase = drizzle(pool, {
   schema,
   // logger: true
 });

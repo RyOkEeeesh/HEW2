@@ -11,7 +11,7 @@ import {
   salesDetails,
   size,
 } from "@/app/lib/_sql/_schema";
-import { db } from "@/app/lib/_sql/sqlConnect";
+import { readDatabase } from "@/app/lib/_sql/sqlConnect";
 import { eq, and, desc, sql } from "drizzle-orm";
 import { getImage } from "@/app/api/user/utilities/getImage";
 
@@ -43,7 +43,7 @@ export async function getOrderHistory(params: { userID: number }): Promise<{
 }> {
   try {
     // ユーザーの購入履歴（isCart = false）を取得
-    const orders = await db
+    const orders = await readDatabase
       .select({
         salesID: sales.salesID,
         saleDate: sales.saleDate,

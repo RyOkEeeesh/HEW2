@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/app/lib/_sql/sqlConnect";
+import { readDatabase } from "@/app/lib/_sql/sqlConnect";
 
 export async function getSuggestions(query: string) {
   if (!query) return [];
@@ -15,7 +15,7 @@ export async function getSuggestions(query: string) {
 
     if (lastTerm.startsWith("#")) {
       const tagQuery = lastTerm.slice(1);
-      const categoryResults = await db.query.categories.findMany({
+      const categoryResults = await readDatabase.query.categories.findMany({
         columns: { name: true },
         where: (ca, { like }) => like(ca.name, `%${tagQuery}%`),
         limit: 5,
@@ -23,14 +23,14 @@ export async function getSuggestions(query: string) {
       results = categoryResults.map((c) => `#${c.name}`);
     } else if (lastTerm.startsWith("@")) {
       const userQuery = lastTerm.slice(1);
-      const userResults = await db.query.users.findMany({
+      const userResults = await readDatabase.query.users.findMany({
         columns: { nickName: true },
         where: (us, { like }) => like(us.nickName, `%${userQuery}%`),
         limit: 5,
       });
       results = userResults.map((u) => `@${u.nickName}`);
     } else {
-      const productResults = await db.query.products.findMany({
+      const productResults = await readDatabase.query.products.findMany({
         columns: { name: true },
         where: (prd, { like }) => like(prd.name, `%${lastTerm}%`),
         limit: 5,

@@ -10,12 +10,12 @@ import {
   salesDetails,
   size,
 } from "@/app/lib/_sql/_schema";
-import { db } from "@/app/lib/_sql/sqlConnect";
+import { readDatabase, writeDatabase } from "@/app/lib/_sql/sqlConnect";
 import { eq, and, sql } from "drizzle-orm";
 
 export async function getCart(params: { userID: number }) {
   try {
-    const cartItems = await db
+    const cartItems = await readDatabase
       .select({
         quantity: salesDetails.quantity,
         salesDetailsID: productDetails.productDetailID,
@@ -61,7 +61,7 @@ export async function addOrUpdateCartItem(params: {
 }) {
   try {
     //カートが存在してるかの確認
-    const cartSale = await db.query.sales.findFirst({
+    const cartSale = await readDatabase.query.sales.findFirst({
       where: (s, { and, eq }) =>
         and(eq(s.userID, params.userID), eq(s.isCart, true)),
     });
@@ -70,7 +70,7 @@ export async function addOrUpdateCartItem(params: {
 
     if (!cartSale) {
       //ユーザーのリレーションにカートがない場合
-      const newSale = await db
+      const newSale = await writeDatabase
         .insert(sales)
         .values({
           userID: params.userID,
@@ -83,7 +83,7 @@ export async function addOrUpdateCartItem(params: {
 
     // 既に同じ商品がカートにあるか確認
 
-    const existingItem = await db.query.salesDetails.findFirst({
+    const existingItem = await readDatabase.query.salesDetails.findFirst({
       where: (sd, { and, eq }) =>
         and(
           eq(sd.salesID, salesID),
@@ -92,7 +92,7 @@ export async function addOrUpdateCartItem(params: {
     });
     const del = async () => {
       console.log("_sqlCall_cart.ts");
-      const remove = await db
+      const remove = await writeDatabase
         .delete(salesDetails)
         .where(eq(salesDetails.productDetailID, params.productDetailID));
       return {
@@ -108,7 +108,7 @@ export async function addOrUpdateCartItem(params: {
         // 既存の商品の数量を更新
         if (existingItem.quantity + params.action.quantity <= 0)
           return await del();
-        const updated = await db
+        const updated = await writeDatabase
           .update(salesDetails)
           .set({
             quantity: existingItem.quantity + params.action.quantity,
@@ -124,7 +124,7 @@ export async function addOrUpdateCartItem(params: {
       }
     } else if (!("remove" in params.action)) {
       // 新しい商品をカートに追加
-      const getprice = await db.query.productDetails.findFirst({
+      const getprice = await readDatabase.query.productDetails.findFirst({
         with: {
           product: { columns: { amount: true } },
           object: { columns: { amount: true } },
@@ -139,7 +139,7 @@ export async function addOrUpdateCartItem(params: {
         };
       }
 
-      const inserted = await db
+      const inserted = await writeDatabase
         .insert(salesDetails)
         .values({
           salesID: salesID,
@@ -174,12 +174,12 @@ export async function confirmOrder(params: { userID: number }) {
     // ユーザーの配送設定を取得
 
     const [cartSale, userDeliv] = await Promise.all([
-      db.query.sales.findFirst({
+      readDatabase.query.sales.findFirst({
         columns: { salesID: true },
         where: (sa, { and, eq }) =>
           and(eq(sa.userID, params.userID), eq(sa.isCart, true)),
       }),
-      db.query.users.findFirst({
+      readDatabase.query.users.findFirst({
         columns: {
           likeDelivery: true,
         },
@@ -192,7 +192,7 @@ export async function confirmOrder(params: { userID: number }) {
 
     // salesとdeliveryを同時に更新・挿入
     const [, newDelivery] = await Promise.all([
-      db
+      writeDatabase
         .update(sales)
         .set({
           saleDate: new Date().toISOString().split("T")[0],
@@ -200,7 +200,7 @@ export async function confirmOrder(params: { userID: number }) {
         })
         .where(eq(sales.salesID, cartSale.salesID))
         .returning(),
-      db
+      writeDatabase
         .insert(delivery)
         .values({
           salesID: cartSale.salesID,

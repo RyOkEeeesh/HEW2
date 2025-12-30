@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/app/lib/_sql/sqlConnect";
+import { readDatabase } from "@/app/lib/_sql/sqlConnect";
 import { categories } from "@/app/lib/_sql/_schema";
 import { like } from "drizzle-orm";
 
@@ -8,7 +8,7 @@ export async function searchTagsAction(query: string) {
   if (!query || query.length < 1) return [];
 
   try {
-    const results = await db
+    const results = await readDatabase
       .select({ name: categories.name })
       .from(categories)
       .where(like(categories.name, `%${query}%`))
