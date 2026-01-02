@@ -4,11 +4,11 @@ import MainNavgation from "./lib/@MainNavgation/page";
 import Slider from "./lib/@slider/page";
 import { createSlider } from "./types/slider";
 import { ItemView } from "./types/item";
-import { ItemViewPoint } from "./lib/@ItemViewStyle/page";
-import { getItemServerAction } from "./api/itemActions/getItemServerAction";
+import  ItemViewPoint from "./lib/@ItemViewStyle/page";
+import { getItemServerAction } from "./actions/itemActions/getItemServerAction";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { getFavorites } from "./api/itemActions/favorite";
+import { getFavorites } from "./actions/itemActions/favorite";
 
 export default function Home() {
   // localhost/ ←の場所
@@ -27,8 +27,7 @@ export default function Home() {
 
   useEffect(() => {
     if (session?.user?.id) {
-      const userId = Number(session.user.id);
-      getFavorites(userId).then((res) => {
+      getFavorites().then((res) => {
         if (res.data) {
           setLikedItems(new Set(res.data.map((i) => i.productID)));
         }

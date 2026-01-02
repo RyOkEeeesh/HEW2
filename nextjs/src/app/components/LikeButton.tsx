@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { FaRegHeart, FaHeart } from "react-icons/fa";
-import { toggleFavorite } from "@/app/api/itemActions/favorite";
+import { toggleFavorite } from "@/app/actions/itemActions/favorite";
 
 type LikeButtonProps = {
   productId: number;

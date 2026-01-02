@@ -2,15 +2,15 @@
 import {
   addOrUpdateCartItem,
   getCart as getCartFromDb,
-} from "@/app/api/_sqlcall/cart";
+} from "@/app/actions/_sqlcall/cart";
 import {
   getDeliveryCompany,
   getLikeDelivery,
   setLikeDelivery,
-} from "@/app/api/_sqlcall/delivery";
-import { getUserNameByUserId } from "@/app/api/_sqlcall/user";
-import { getAuth } from "@/app/api/user/utilities/authentication";
-import { getImage } from "@/app/api/user/utilities/getImage";
+} from "@/app/actions/_sqlcall/delivery";
+import { getUserNameByUserId } from "@/app/actions/_sqlcall/user";
+import { getAuth } from "@/app/actions/user/utilities/authentication";
+import { getImage } from "@/app/actions/user/utilities/getImage";
 import { ItemView } from "@/app/types/item";
 import { signOut } from "@/auth";
 import "server-only";

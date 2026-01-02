@@ -1,8 +1,8 @@
 "use server";
 import "server-only";
 
-import { getAvatar } from "@/app/api/user/utilities/getavator";
-import { findUserByNickname } from "@/app/api/_sqlcall/user";
+import { getAvatar } from "@/app/actions/user/utilities/getavator";
+import { findUserByNickname } from "@/app/actions/_sqlcall/user";
 
 export interface UserProfile {
   avatar: string;

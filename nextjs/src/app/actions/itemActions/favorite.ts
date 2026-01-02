@@ -50,10 +50,9 @@ export async function isFavorite(userId: number, productId: number) {
 
 export async function getFavorites() {
   const au = await getAuth(true);
-  if (!au.data)    return { data: [], error: "err" };
+  if (!au.data) return { data: [], error: "err" };
 
   try {
-    
     const result = await readDatabase
       .select({
         favoriteID: favorite.favoriteID,

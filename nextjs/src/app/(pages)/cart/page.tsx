@@ -3,7 +3,7 @@ import {
   getDeliveryCompanyServerAction,
   getLikeDeliveryServerAction,
 } from "./action";
-import { getItemServerAction } from "@/app/api/itemActions/getItemServerAction";
+import { getItemServerAction } from "@/app/actions/itemActions/getItemServerAction";
 import CartClient from "./CartClient";
 
 export default async function Home() {

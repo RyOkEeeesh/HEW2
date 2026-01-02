@@ -1,7 +1,7 @@
 'use server'
 import 'server-only'
 import { handlers } from "@/auth"
-import { createUser, validateUserLogin } from '@/app/api/_sqlcall/user';
+import { createUser, validateUserLogin } from '@/app/actions/_sqlcall/user';
 export const { GET, POST } = handlers;
 
 

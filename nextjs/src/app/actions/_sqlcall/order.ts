@@ -13,7 +13,7 @@ import {
 } from "@/app/lib/_sql/_schema";
 import { readDatabase } from "@/app/lib/_sql/sqlConnect";
 import { eq, and, desc, sql } from "drizzle-orm";
-import { getImage } from "@/app/api/user/utilities/getImage";
+import { getImage } from "@/app/actions/user/utilities/getImage";
 
 export interface OrderHistoryItem {
   productName: string;
