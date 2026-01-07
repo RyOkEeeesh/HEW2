@@ -1,8 +1,6 @@
 'use server'
 import 'server-only'
-import { handlers } from "@/auth"
-import { createUser, validateUserLogin } from '@/app/actions/_sqlcall/user';
-export const { GET, POST } = handlers;
+import { createUser } from '../_sqlcall/user';
 
 
 export async function signUp(req: {email:string,password:string}) :Promise<string|undefined> {
@@ -12,7 +10,7 @@ export async function signUp(req: {email:string,password:string}) :Promise<strin
   console.log("Email:", email);
   console.log("Password:", password);
 
-  if (!email || !password) 
+  if (!email || !password)
     return "メールアドレスとパスワードを入力してください";
   try {
     const t = await createUser({ password, email });
