@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
-import { is } from 'drizzle-orm';
+import { v4 as uuid } from 'uuid';
 
 function getCSGWorker() {
   const CSGWorker = useMemo(() => {
@@ -38,6 +38,12 @@ function getIslandWorker() {
     }
   }, []);
   return { islandWorker };
+}
+
+type HistoryObj = {
+  id: string;
+  json: THREE.MeshJSON;
+  isConvex: boolean;
 }
 
 type EditType = 'pen' | 'line' | 'bucket' | 'shapes' | 'move';
@@ -73,14 +79,10 @@ function ToolBarBtn({ onClick, children }: ToolBarBtnProps) {
   return <button className="h-10 w-10 flex items-center justify-center" onClick={onClick}>{children}</button>
 }
 
-type ToolBarProps = {
-  editer: EditType | null;
-  setEditer: React.Dispatch<React.SetStateAction<EditType | null>>;
-}
 
-function ToolBar({ editer, setEditer }: ToolBarProps) {
+function ToolBar() {
   function handleBtnClick(type: EditType) {
-    if (editer !== type) setEditer(type);
+    // if (editer !== type) setEditer(type);
   }
   return (
     <nav className="flex gap-4">
@@ -141,14 +143,43 @@ const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(({ mat }, ref) => {
   );
 });
 
-export default function App() {
-  const [editor, setEditor] = useState<EditType | null>(null);
+function Scene() {
+  const [history, setHistory] = useState<HistoryObj[]>([]);
+  const [current, setCurrent] = useState<number>(null!);
   const groupRef = useRef<THREE.Group>(null!);
-  const editMeshRef = useRef<THREE.Mesh>(null!);
   const camera = useRef<THREE.PerspectiveCamera>(null!);
-
   const material = 'metal';
+  const editMeshRef = useRef<THREE.Mesh>(null!);
 
+  useEffect(() => {
+    if (!editMeshRef.current) return;
+    console.log(editMeshRef.current);
+    console.log('aaa');
+  }, []);
+
+  return (
+    <>
+      <PerspectiveCamera
+        makeDefault
+        ref={camera}
+        position={[0, 20, 0]}
+        fov={45}
+      />
+      <OrbitControls
+        camera={camera.current}
+        enableRotate={false}
+        enablePan={true}
+      />
+      <ambientLight color={0xffffff} intensity={1} />
+      <directionalLight position={[0, 30, 0]} intensity={0.7} />
+      <group ref={groupRef}>
+        <ManholeMesh ref={editMeshRef} mat={material} />
+      </group>
+    </>
+  )
+}
+
+export default function App() {
   const { islandWorker } = getIslandWorker();
 
   useEffect(() => {
@@ -207,7 +238,7 @@ export default function App() {
       const { islands } = event.data;
 
       // 各島についてポジションとノーマルデータを表示する
-      islands.forEach((island, index) => {
+      islands.forEach((island: any, index: number) => {
         console.log(`Island ${index + 1} Positions:`, island.position);
         console.log(`Island ${index + 1} Normals:`, island.normal);
       });
@@ -228,29 +259,14 @@ export default function App() {
     <>
       <CookiesProvider>
         <header className="h-header-h w-screen bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
-          <ToolBar editer={editor} setEditer={setEditor} />
+          <ToolBar />
           <ToolOption />
         </header>
         <Canvas
           className="block"
           style={{ background: "#d4d4d4", height: "calc(100vh - var(--header-h))" }}
         >
-          <PerspectiveCamera
-            makeDefault
-            ref={camera}
-            position={[0, 20, 0]}
-            fov={45}
-          />
-          <OrbitControls
-            camera={camera.current}
-            enableRotate={false}
-            enablePan={true}
-          />
-          <ambientLight color={0xffffff} intensity={1} />
-          <directionalLight position={[0, 30, 0]} intensity={0.7} />
-          <group ref={groupRef}>
-            <ManholeMesh ref={editMeshRef} mat={material} />
-          </group>
+          <Scene />
         </Canvas>
       </CookiesProvider>
     </>
