@@ -14,7 +14,16 @@ import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
 import { v4 as uuid } from 'uuid';
 
-function getCSGWorker() {
+const box1 = new THREE.Box3()
+const box2 = new THREE.Box3()
+function checkCollision(mesh1: THREE.Mesh, mesh2: THREE.Mesh): boolean {
+  if (!mesh1 || !mesh2) return false
+  box1.setFromObject(mesh1)
+  box2.setFromObject(mesh2)
+  return box1.intersectsBox(box2)
+}
+
+function getWebWorker() {
   const CSGWorker = useMemo(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -24,10 +33,7 @@ function getCSGWorker() {
       return null;
     }
   }, []);
-  return { CSGWorker };
-}
 
-function getIslandWorker() {
   const islandWorker = useMemo(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -37,18 +43,13 @@ function getIslandWorker() {
       return null;
     }
   }, []);
-  return { islandWorker };
-}
 
-type HistoryObj = {
-  id: string;
-  json: THREE.MeshJSON;
-  isConvex: boolean;
+  return { CSGWorker, islandWorker };
 }
 
 type EditType = 'pen' | 'line' | 'bucket' | 'shapes' | 'move';
 
-const editerOptions: Record<EditType, {
+const editorOptions: Record<EditType, {
   jsx: React.JSX.Element;
   option: Record<string, string | number>;
 }> = {
@@ -79,14 +80,13 @@ function ToolBarBtn({ onClick, children }: ToolBarBtnProps) {
   return <button className="h-10 w-10 flex items-center justify-center" onClick={onClick}>{children}</button>
 }
 
-
 function ToolBar() {
   function handleBtnClick(type: EditType) {
-    // if (editer !== type) setEditer(type);
+    // if (editor !== type) setEditor(type);
   }
   return (
     <nav className="flex gap-4">
-      {Object.entries(editerOptions).map(([k, v]) => (<ToolBarBtn key={k} onClick={() => handleBtnClick(k as EditType)}>{v.jsx}</ToolBarBtn>))}
+      {/* {Object.entries(editorOptions).map(([k, v]) => (<ToolBarBtn key={k} onClick={() => handleBtnClick(k as EditType)}>{v.jsx}</ToolBarBtn>))} */}
     </nav>
   )
 }
@@ -137,14 +137,22 @@ const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(({ mat }, ref) => {
         rotation={[-Math.PI / 2, 0, 0]}
       >
         <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
-        <meshStandardMaterial {...materialOfColor[mat]} side={THREE.DoubleSide} />
       </mesh>
     </>
   );
 });
 
+type HistoryObj = {
+  id: string;
+  json: THREE.MeshJSON;
+  isConvex: boolean;
+}
+
+const loader = new THREE.ObjectLoader();
+
 function Scene() {
-  const [history, setHistory] = useState<HistoryObj[]>([]);
+  const editMap = new Map<string, string[]>();
+  const [history, setHistory] = useState<HistoryObj[][]>([]);
   const [current, setCurrent] = useState<number>(null!);
   const groupRef = useRef<THREE.Group>(null!);
   const camera = useRef<THREE.PerspectiveCamera>(null!);
@@ -153,108 +161,58 @@ function Scene() {
 
   useEffect(() => {
     if (!editMeshRef.current) return;
-    console.log(editMeshRef.current);
-    console.log('aaa');
+    const tempGeo = editMeshRef.current.geometry.clone();
+    const tempMat = new THREE.MeshStandardMaterial(materialOfColor[material]);
+    const tempMesh = new THREE.Mesh(tempGeo, tempMat);
+    tempMesh.position.copy(editMeshRef.current.position);
+    tempMesh.rotation.copy(editMeshRef.current.rotation);
+    tempMesh.updateMatrix();
+    tempMesh.updateMatrixWorld();
+    const json = tempMesh.toJSON();
+    setHistory([[{id: uuid(), json, isConvex: false }]]);
+    setCurrent(0);
+    tempGeo.dispose();
+    tempMat.dispose();
   }, []);
+
+  useEffect(() => {
+    if (!history.length) return;
+    history.forEach(objs => 
+      objs.forEach(obj => 
+        !editMap.has(obj.id) && editMap.set(obj.id, [])
+      )
+    );
+    console.log(editMap);
+  }, [history]);
+
+  const displayMeshes = useMemo(() => {
+    if (current === null || !history[current]) return [];
+    return history[current].map((obj) => loader.parse(obj.json));
+  }, [current, history]);
 
   return (
     <>
-      <PerspectiveCamera
-        makeDefault
-        ref={camera}
-        position={[0, 20, 0]}
-        fov={45}
-      />
-      <OrbitControls
-        camera={camera.current}
-        enableRotate={false}
-        enablePan={true}
-      />
+      <PerspectiveCamera makeDefault ref={camera} position={[0, 20, 0]} fov={45} />
+      <OrbitControls camera={camera.current} enableRotate={false} enablePan={true} />
+
       <ambientLight color={0xffffff} intensity={1} />
       <directionalLight position={[0, 30, 0]} intensity={0.7} />
+
       <group ref={groupRef}>
         <ManholeMesh ref={editMeshRef} mat={material} />
+
+        {displayMeshes.map((mesh, i) => (
+          <primitive
+            key={`history-mesh-${mesh.uuid}-${i}`}
+            object={mesh}
+          />
+        ))}
       </group>
     </>
-  )
+  );
 }
 
 export default function App() {
-  const { islandWorker } = getIslandWorker();
-
-  useEffect(() => {
-    if (!islandWorker) return;
-
-    const positions = new Float32Array([
-      // 面1: (0, 0, 0), (1, 0, 0), (0, 1, 0)
-      0, 0, 0,
-      1, 0, 0,
-      0, 1, 0,
-
-      // 面2: (1, 0, 0), (1, 1, 0), (0, 1, 0)
-      1, 0, 0,
-      1, 1, 0,
-      0, 1, 0,
-
-      // 面3: (2, 0, 0), (3, 0, 0), (2, 1, 0)
-      2, 0, 0,
-      3, 0, 0,
-      2, 1, 0,
-
-      // 面4: (3, 0, 0), (3, 1, 0), (2, 1, 0)
-      3, 0, 0,
-      3, 1, 0,
-      2, 1, 0
-    ]);
-
-    const normals = new Float32Array([
-      // 面1: (0, 0, -1), (0, 0, -1), (0, 0, -1)
-      0, 0, -1,
-      0, 0, -1,
-      0, 0, -1,
-
-      // 面2: (0, 0, -1), (0, 0, -1), (0, 0, -1)
-      0, 0, -1,
-      0, 0, -1,
-      0, 0, -1,
-
-      // 面3: (0, 0, -1), (0, 0, -1), (0, 0, -1)
-      0, 0, -1,
-      0, 0, -1,
-      0, 0, -1,
-
-      // 面4: (0, 0, -1), (0, 0, -1), (0, 0, -1)
-      0, 0, -1,
-      0, 0, -1,
-      0, 0, -1
-    ]);
-
-    islandWorker.onmessage = function (event) {
-      if (!event.data.success) {
-        console.error('Failed to separate islands:', event.data.error);
-        return;
-      }
-
-      const { islands } = event.data;
-
-      // 各島についてポジションとノーマルデータを表示する
-      islands.forEach((island: any, index: number) => {
-        console.log(`Island ${index + 1} Positions:`, island.position);
-        console.log(`Island ${index + 1} Normals:`, island.normal);
-      });
-
-    };
-
-    islandWorker.postMessage({ positions, normals });
-
-    return () => {
-      if (islandWorker) {
-        islandWorker.terminate();
-      }
-    };
-  }, [islandWorker]);
-
-
   return (
     <>
       <CookiesProvider>

@@ -1,5 +1,4 @@
 /// <reference lib="webworker" />
-import * as THREE from 'three';
 
 export type IslandMsgData = {
   positions: Float32Array;
@@ -11,7 +10,6 @@ function separateIslands(positions: Float32Array, normals: Float32Array) {
   const faceVisited = new Uint8Array(numFaces);
   const islands: { position: Float32Array; normal: Float32Array }[] = [];
 
-  // 頂点共有マップの作成
   const vertexToFaces = new Map<string, number[]>();
   const precision = 10000; 
 
@@ -52,7 +50,6 @@ function separateIslands(positions: Float32Array, normals: Float32Array) {
       }
     }
 
-    // 抽出された面から型付き配列を生成
     const pos = new Float32Array(currentIslandFaces.length * 9);
     const norm = new Float32Array(currentIslandFaces.length * 9);
     for (let j = 0; j < currentIslandFaces.length; j++) {
