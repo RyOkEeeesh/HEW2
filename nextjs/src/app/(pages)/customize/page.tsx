@@ -9,10 +9,15 @@ import React, {
   useState,
 } from "react";
 import * as THREE from "three";
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
+import { Canvas, ThreeEvent } from "@react-three/fiber";
+import { OrbitControls, PerspectiveCamera, GizmoHelper, GizmoViewport } from "@react-three/drei";
 import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
 import { v4 as uuid } from 'uuid';
+
+const EXTERNAL_SHAPE = 6.5;
+const THICKNESS = 0.5;
+const DENT = 0.07;
+const DIFFERENCE = 0.4;
 
 const box1 = new THREE.Box3()
 const box2 = new THREE.Box3()
@@ -109,14 +114,14 @@ const materialOfColor: Record<
   plastic: { color: "#eeeeee", metalness: 0.1, roughness: 0.8 },
 };
 
-type MeshProps = { mat: Material };
+type MeshProps = {
+  mat: Material;
+  onPointerDown: (e: ThreeEvent<PointerEvent>) => void;
+  onPointerMove: (e: ThreeEvent<PointerEvent>) => void;
+  onPointerUp: (e: ThreeEvent<PointerEvent>) => void;
+};
 
-const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(({ mat }, ref) => {
-  const EXTERNAL_SHAPE = 6.5;
-  const THICKNESS = 0.5;
-  const DENT = 0.07;
-  const DIFFERENCE = 0.4;
-
+const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(({ mat, onPointerDown, onPointerMove, onPointerUp }, ref) => {
   const points = [
     new THREE.Vector2(),
     new THREE.Vector2(EXTERNAL_SHAPE, 0),
@@ -135,6 +140,9 @@ const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(({ mat }, ref) => {
         ref={ref}
         position={[0, THICKNESS / 2 - DENT, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
       >
         <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
       </mesh>
@@ -169,7 +177,7 @@ function Scene() {
     tempMesh.updateMatrix();
     tempMesh.updateMatrixWorld();
     const json = tempMesh.toJSON();
-    setHistory([[{id: uuid(), json, isConvex: false }]]);
+    setHistory([[{ id: uuid(), json, isConvex: false }]]);
     setCurrent(0);
     tempGeo.dispose();
     tempMat.dispose();
@@ -177,29 +185,65 @@ function Scene() {
 
   useEffect(() => {
     if (!history.length) return;
-    history.forEach(objs => 
-      objs.forEach(obj => 
+    history.forEach(objs =>
+      objs.forEach(obj =>
         !editMap.has(obj.id) && editMap.set(obj.id, [])
       )
     );
-    console.log(editMap);
   }, [history]);
+
+  const [isDrawing, setIsDrawing] = useState<boolean>(false);
+  const pointsRef = useRef<THREE.Vector3[]>([]);
 
   const displayMeshes = useMemo(() => {
     if (current === null || !history[current]) return [];
     return history[current].map((obj) => loader.parse(obj.json));
   }, [current, history]);
 
+  function onPointerDown(e: ThreeEvent<PointerEvent>) {
+    e.stopPropagation();
+    if (!isDrawing) setIsDrawing(true);
+    pointsRef.current = [editMeshRef.current.worldToLocal(e.point.clone())];
+  }
+
+  function onPointerMove(e: ThreeEvent<PointerEvent>) {
+    if (!isDrawing) return;
+    e.stopPropagation();
+    const localPoint = editMeshRef.current.worldToLocal(e.point.clone());
+    const lastPoint = pointsRef.current[pointsRef.current.length - 1];
+    if (!lastPoint || lastPoint.distanceTo(localPoint) > 0.1) pointsRef.current.push(localPoint);
+  }
+
+  function onPointerUp(e: ThreeEvent<PointerEvent>) {
+    if (isDrawing /* && pointsRef.current.length > 3 */) {
+      console.log(pointsRef.current);
+    }
+    setIsDrawing(false);
+    pointsRef.current = [];
+  }
+
   return (
     <>
       <PerspectiveCamera makeDefault ref={camera} position={[0, 20, 0]} fov={45} />
       <OrbitControls camera={camera.current} enableRotate={false} enablePan={true} />
+      <GizmoHelper
+        alignment="bottom-right" // widget alignment within scene
+        margin={[80, 80]} // widget margins (X, Y)
+      >
+        <GizmoViewport axisColors={['red', 'green', 'blue']} labelColor="black" />
+      </GizmoHelper>
 
       <ambientLight color={0xffffff} intensity={1} />
       <directionalLight position={[0, 30, 0]} intensity={0.7} />
 
       <group ref={groupRef}>
-        <ManholeMesh ref={editMeshRef} mat={material} />
+        <ManholeMesh
+          ref={editMeshRef}
+          mat={material}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+        />
 
         {displayMeshes.map((mesh, i) => (
           <primitive
