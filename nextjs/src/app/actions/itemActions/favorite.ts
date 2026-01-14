@@ -73,7 +73,6 @@ export async function getFavorites() {
         .filter((r) => r.product !== null && r.creator !== null)
         .map(async (r) => {
           const igResult = await getImage([
-            "public",
             "user",
             `${r.product!.creatorID}`,
             `${r.product!.productID}`,

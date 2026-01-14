@@ -40,7 +40,6 @@ export async function getCart() {
   const t: ItemInfo[] = await Promise.all(
     result.data.map(async (e) => {
       const imageResult = await getImage([
-        "public",
         "user",
         `${e.creatorID}`,
         `${e.productID}`,

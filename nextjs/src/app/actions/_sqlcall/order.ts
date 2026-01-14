@@ -107,7 +107,6 @@ export async function getOrderHistory(params: { userID: number }): Promise<{
         order.items = await Promise.all(
           order.items.map(async (item) => {
             const imageResult = await getImage([
-              "public",
               "user",
               `${item.creatorID}`,
               `${item.productID}`,

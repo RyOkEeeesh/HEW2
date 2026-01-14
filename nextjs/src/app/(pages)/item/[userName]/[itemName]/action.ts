@@ -65,7 +65,6 @@ export async function itemInfo(params: {
   const [tagResult, imageResult, userImage, material] = await Promise.all([
     getItemTags({ productID: product.productID }),
     getImage([
-      "public",
       "user/",
       user.id.toString(),
       product.productID.toString(),

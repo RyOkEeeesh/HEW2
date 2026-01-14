@@ -36,7 +36,7 @@ def startup():
     """コンテナのクリーンアップと起動を行う"""
     print("--- データベース環境をリセット＆起動します ---")
     # 1. 既存のコンテナを停止・削除
-    run_command(["docker-compose", "down", "--volumes"])
+    run_command(["docker", "compose", "down", "--volumes"])
     # 2. 古いデータボリュームを削除
     print(f"\n> Deleting directory: {DB_DATA_DIR}")
     if os.path.exists(DB_DATA_DIR):
@@ -44,7 +44,7 @@ def startup():
         print(f"'{DB_DATA_DIR}' を削除しました。")
     else:
         print(f"'{DB_DATA_DIR}' は存在しないため、削除をスキップしました。")
-    run_command(["docker-compose", "up", "-d"])
+    run_command(["docker", "compose", "up", "-d"])
     print("\n> データベースの起動を待っています...")
     time.sleep(15)
     print("--- 起動完了 ---")
@@ -199,7 +199,7 @@ def shutdown_and_backup():
         shutil.rmtree(DB_DATA_DIR)
         print(f"'{DB_DATA_DIR}' を削除しました。")
     print(f"--- コンテナを停止します ---")
-    run_command(["docker-compose", "down"])
+    run_command(["docker", "compose", "down"])
     print("\n--- すべての処理が完了しました ---")
 
 

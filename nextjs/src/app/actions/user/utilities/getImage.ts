@@ -1,10 +1,10 @@
 import "server-only";
-import { readFile } from "fs/promises";
 import { join } from "path";
+import { getMainImage } from "@/app/lib/files/contants";
 export const getImage = async (_imagePath: string[]) => {
   try {
-    const imagePath = join(process.cwd(), ..._imagePath);
-    const imageBuffer = await readFile(imagePath);
+    const imagePath = join(  ..._imagePath);
+    const imageBuffer = await getMainImage(imagePath);
     const ext = imagePath.split(".").pop()?.toLowerCase();
     const mimeType =
       ext === "png"
