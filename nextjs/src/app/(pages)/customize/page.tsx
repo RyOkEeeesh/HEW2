@@ -9,10 +9,12 @@ import React, {
   useState,
 } from "react";
 import * as THREE from "three";
+import { ConvexGeometry } from 'three-stdlib'
 import { Canvas, ThreeEvent } from "@react-three/fiber";
-import { OrbitControls, PerspectiveCamera, GizmoHelper, GizmoViewport } from "@react-three/drei";
+import { OrbitControls, PerspectiveCamera, GizmoHelper, GizmoViewport, GizmoViewcube, Line } from "@react-three/drei";
 import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
 import { v4 as uuid } from 'uuid';
+import { material } from '@/app/lib/_sql/_schema';
 
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
@@ -166,9 +168,11 @@ function Scene() {
   const camera = useRef<THREE.PerspectiveCamera>(null!);
   const material = 'metal';
   const editMeshRef = useRef<THREE.Mesh>(null!);
+  const lineRef = useRef(null!);
+  const [linePoints, setLinePoints] = useState<THREE.Vector3[]>([new THREE.Vector3()]);
 
   useEffect(() => {
-    if (!editMeshRef.current) return;
+    if (!editMeshRef.current || !lineRef.current) return;
     const tempGeo = editMeshRef.current.geometry.clone();
     const tempMat = new THREE.MeshStandardMaterial(materialOfColor[material]);
     const tempMesh = new THREE.Mesh(tempGeo, tempMat);
@@ -200,8 +204,38 @@ function Scene() {
     return history[current].map((obj) => loader.parse(obj.json));
   }, [current, history]);
 
+  function generateStrokePoints(points: THREE.Vector3[], radius: number) {
+    const vertices: THREE.Vector3[] = [];
+
+    for (let i = 0; i < points.length; i++) {
+      const current = points[i];
+      let dir = new THREE.Vector3();
+
+      // 1. 進行方向の割り出し
+      if (i < points.length - 1) {
+        // 次の点がある場合
+        dir.subVectors(points[i + 1], current).normalize();
+      } else {
+        // 終端の場合、一つ前の点からの方向を引き継ぐ
+        dir.subVectors(current, points[i - 1]).normalize();
+      }
+
+      // ローカル座標で Z=0 前提なら、(x, y, 0) を (-y, x, 0) にすれば垂直になる
+      const normal = new THREE.Vector3(-dir.y, dir.x, 0).multiplyScalar(radius);
+
+      // 3. 左右にオフセットした点を追加
+      const leftSide = current.clone().add(normal);
+      const rightSide = current.clone().sub(normal);
+
+      vertices.push(leftSide, rightSide);
+    }
+
+    return vertices;
+  }
+
   function onPointerDown(e: ThreeEvent<PointerEvent>) {
     e.stopPropagation();
+    if (e.button !== 0) return;
     if (!isDrawing) setIsDrawing(true);
     pointsRef.current = [editMeshRef.current.worldToLocal(e.point.clone())];
   }
@@ -216,7 +250,21 @@ function Scene() {
 
   function onPointerUp(e: ThreeEvent<PointerEvent>) {
     if (isDrawing /* && pointsRef.current.length > 3 */) {
-      console.log(pointsRef.current);
+      // console.log(pointsRef.current);
+      // setLinePoints(generateStrokePoints(pointsRef.current, 0.2));
+      const points = generateStrokePoints(pointsRef.current, 0.2);
+      const geometry = new ConvexGeometry([
+        ...points,
+        ...points.map(p => new THREE.Vector3(p.x, p.y, p.z + DENT))
+      ]);
+      const mat = new THREE.MeshStandardMaterial({color: 'orange'});
+      const mesh = new THREE.Mesh(geometry, mat);
+      const json = mesh.toJSON();
+      const newHis = [...history[current], {id: uuid (), json, isConvex: true}];
+      setHistory([...history, newHis]);
+      setCurrent(c => c + 1);
+      geometry.dispose();
+      mat.dispose();
     }
     setIsDrawing(false);
     pointsRef.current = [];
@@ -225,18 +273,13 @@ function Scene() {
   return (
     <>
       <PerspectiveCamera makeDefault ref={camera} position={[0, 20, 0]} fov={45} />
-      <OrbitControls camera={camera.current} enableRotate={false} enablePan={true} />
-      <GizmoHelper
-        alignment="bottom-right" // widget alignment within scene
-        margin={[80, 80]} // widget margins (X, Y)
-      >
-        <GizmoViewport axisColors={['red', 'green', 'blue']} labelColor="black" />
-      </GizmoHelper>
+      <OrbitControls enableRotate={false} enablePan={true} />
+
 
       <ambientLight color={0xffffff} intensity={1} />
       <directionalLight position={[0, 30, 0]} intensity={0.7} />
 
-      <group ref={groupRef}>
+      <group ref={groupRef} rotation={[Math.PI / 4, 0, 0]}>
         <ManholeMesh
           ref={editMeshRef}
           mat={material}
@@ -251,7 +294,17 @@ function Scene() {
             object={mesh}
           />
         ))}
+
+        <Line ref={lineRef} points={linePoints} color="white"/>
       </group>
+
+      <GizmoHelper
+        alignment="bottom-right"
+        margin={[80, 80]}
+      >
+        <GizmoViewport axisColors={['red', 'green', 'blue']} labelColor="black" />
+        <GizmoViewcube />
+      </GizmoHelper>
     </>
   );
 }
