@@ -13,8 +13,7 @@ import { ConvexGeometry } from 'three-stdlib'
 import { Canvas, ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera, GizmoHelper, GizmoViewport, GizmoViewcube, Line } from "@react-three/drei";
 import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
-import { v4 as uuid } from 'uuid';
-import { material } from '@/app/lib/_sql/_schema';
+// import { v4 as uuid } from 'uuid';
 
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
@@ -152,17 +151,57 @@ const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(({ mat, onPointerDown, onP
   );
 });
 
-type HistoryObj = {
-  id: string;
-  json: THREE.MeshJSON;
+type HistoryStep = {
+  meshId: string;
   isConvex: boolean;
+};
+
+type MeshJson = {
+  geoId: string;
+  matId: string[];
+  matrix: number[];
 }
 
-const loader = new THREE.ObjectLoader();
+const geoLoader = new THREE.ObjectLoader();
+const matLoader = new THREE.MaterialLoader();
+
+function getMats(mesh: THREE.Mesh): THREE.Material[] {
+  return Array.isArray(mesh.material) ? [...mesh.material] : [mesh.material];
+}
+
+function meshAttrDispose(mesh: THREE.Mesh) {
+  mesh.geometry?.dispose();
+  getMats(mesh).forEach(m => m.dispose());
+}
 
 function Scene() {
   const editMap = new Map<string, string[]>();
-  const [history, setHistory] = useState<HistoryObj[][]>([]);
+  const meshMap = new Map<string, MeshJson>();
+  const geoMap = new Map<string, THREE.BufferGeometryJSON>();
+  const matMap = new Map<string, THREE.MaterialJSON>();
+
+  function setMeshForMap(mesh: THREE.Mesh) {
+    const mats = getMats(mesh);
+    !editMap.has(mesh.uuid) && editMap.set(mesh.uuid, []);
+    !meshMap.has(mesh.uuid) && meshMap.set(
+      mesh.uuid,
+      {
+        geoId: mesh.geometry.uuid,
+        matId: [...mats.map(m => {
+          !matMap.has(m.uuid) && matMap.set(m.uuid, m.toJSON())
+          return m.uuid
+        })],
+        matrix: mesh.matrix.toArray()
+      }
+    );
+    !geoMap.has(mesh.geometry.uuid) && geoMap.set(
+      mesh.geometry.uuid,
+      mesh.geometry.toJSON()
+    );
+  }
+
+  const [history, setHistory] = useState<HistoryStep[][]>([]);
+  const [tmpConvexMesh, setTmpConvexMesh] = useState<THREE.Mesh | null>(null);
   const [current, setCurrent] = useState<number>(null!);
   const groupRef = useRef<THREE.Group>(null!);
   const camera = useRef<THREE.PerspectiveCamera>(null!);
@@ -173,35 +212,39 @@ function Scene() {
 
   useEffect(() => {
     if (!editMeshRef.current || !lineRef.current) return;
-    const tempGeo = editMeshRef.current.geometry.clone();
-    const tempMat = new THREE.MeshStandardMaterial(materialOfColor[material]);
-    const tempMesh = new THREE.Mesh(tempGeo, tempMat);
-    tempMesh.position.copy(editMeshRef.current.position);
-    tempMesh.rotation.copy(editMeshRef.current.rotation);
-    tempMesh.updateMatrix();
-    tempMesh.updateMatrixWorld();
-    const json = tempMesh.toJSON();
-    setHistory([[{ id: uuid(), json, isConvex: false }]]);
+    const tmpMesh = new THREE.Mesh(
+      editMeshRef.current.geometry.clone(),
+      new THREE.MeshStandardMaterial(materialOfColor[material])
+    );
+    tmpMesh.position.copy(editMeshRef.current.position);
+    tmpMesh.rotation.copy(editMeshRef.current.rotation);
+    tmpMesh.updateMatrix();
+    tmpMesh.updateMatrixWorld();
+    setMeshForMap(tmpMesh);
+    setHistory([[{ meshId: tmpMesh.uuid, isConvex: false }]]);
     setCurrent(0);
-    tempGeo.dispose();
-    tempMat.dispose();
+    tmpMesh.geometry.dispose();
+    tmpMesh.material.dispose();
   }, []);
 
   useEffect(() => {
-    if (!history.length) return;
-    history.forEach(objs =>
-      objs.forEach(obj =>
-        !editMap.has(obj.id) && editMap.set(obj.id, [])
-      )
-    );
-  }, [history]);
+    if (!tmpConvexMesh) return;
+    setMeshForMap(tmpConvexMesh);
+    const newHistory = [...history[current], { meshId: tmpConvexMesh.uuid, isConvex: true }];
+    setHistory([...history, newHistory]);
+    setCurrent(c => c + 1);
+    meshAttrDispose(tmpConvexMesh);
+    setTmpConvexMesh(null);
+  }, [tmpConvexMesh]);
 
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const pointsRef = useRef<THREE.Vector3[]>([]);
 
   const displayMeshes = useMemo(() => {
     if (current === null || !history[current]) return [];
-    return history[current].map((obj) => loader.parse(obj.json));
+    return history[current].map(step => geoLoader.parse(geoMap.get(
+      meshMap.get(step.meshId).geoId
+    )));
   }, [current, history]);
 
   function generateStrokePoints(points: THREE.Vector3[], radius: number) {
@@ -211,19 +254,14 @@ function Scene() {
       const current = points[i];
       let dir = new THREE.Vector3();
 
-      // 1. 進行方向の割り出し
       if (i < points.length - 1) {
-        // 次の点がある場合
         dir.subVectors(points[i + 1], current).normalize();
       } else {
-        // 終端の場合、一つ前の点からの方向を引き継ぐ
         dir.subVectors(current, points[i - 1]).normalize();
       }
 
-      // ローカル座標で Z=0 前提なら、(x, y, 0) を (-y, x, 0) にすれば垂直になる
       const normal = new THREE.Vector3(-dir.y, dir.x, 0).multiplyScalar(radius);
 
-      // 3. 左右にオフセットした点を追加
       const leftSide = current.clone().add(normal);
       const rightSide = current.clone().sub(normal);
 
@@ -257,14 +295,8 @@ function Scene() {
         ...points,
         ...points.map(p => new THREE.Vector3(p.x, p.y, p.z + DENT))
       ]);
-      const mat = new THREE.MeshStandardMaterial({color: 'orange'});
-      const mesh = new THREE.Mesh(geometry, mat);
-      const json = mesh.toJSON();
-      const newHis = [...history[current], {id: uuid (), json, isConvex: true}];
-      setHistory([...history, newHis]);
-      setCurrent(c => c + 1);
-      geometry.dispose();
-      mat.dispose();
+      const mat = new THREE.MeshStandardMaterial({ color: 'orange' });
+      setTmpConvexMesh(new THREE.Mesh(geometry, mat));
     }
     setIsDrawing(false);
     pointsRef.current = [];
@@ -274,11 +306,8 @@ function Scene() {
     <>
       <PerspectiveCamera makeDefault ref={camera} position={[0, 20, 0]} fov={45} />
       <OrbitControls enableRotate={false} enablePan={true} />
-
-
       <ambientLight color={0xffffff} intensity={1} />
       <directionalLight position={[0, 30, 0]} intensity={0.7} />
-
       <group ref={groupRef} rotation={[Math.PI / 4, 0, 0]}>
         <ManholeMesh
           ref={editMeshRef}
@@ -287,15 +316,13 @@ function Scene() {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
         />
-
         {displayMeshes.map((mesh, i) => (
           <primitive
             key={`history-mesh-${mesh.uuid}-${i}`}
             object={mesh}
           />
         ))}
-
-        <Line ref={lineRef} points={linePoints} color="white"/>
+        <Line ref={lineRef} points={linePoints} color="white" />
       </group>
 
       <GizmoHelper
