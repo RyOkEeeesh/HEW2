@@ -33,6 +33,39 @@ services:
         condition: service_healthy
     networks:
       - pma_net
+  
+  # GarageHQ
+  garage:
+    image: dxflrs/garage:v2.1.0
+    container_name: garage
+    restart: always
+    ports:
+      - 3900:3900 # S3 endpoint
+      # - 3901:3901 # RPC endpoint(複数ノードによる連携時に必要)
+      # - 3902:3902 # S3 Web endpoint
+      - 3903:3903 # admin endpoint
+    environment:
+      GARAGE_RPC_SECRET: 1bf99f6b055b0f3b1a9ad37576dbd9a8fc3d3dcad58b069a7ed9b9a7386449f9
+      GARAGE_ADMIN_TOKEN: qqq
+      GARAGE_METRICS_TOKEN: qqq
+    volumes:
+      - ./garage.toml:/etc/garage.toml
+      # 全てカレントディレクトリ直下に作成
+      - ./meta:/var/lib/garage/meta
+      - ./data:/var/lib/garage/data
+  webui:
+    image: khairul169/garage-webui
+    container_name: garage-webui
+    restart: unless-stopped
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+    ports:
+     z
+    environment:
+      API_BASE_URL: http://garage:3903
+      API_ADMIN_KEY: qqq
+      S3_ENDPOINT_URL: http://garage:3900
+      S3_REGION: garage
 
 networks:
   pma_net:
