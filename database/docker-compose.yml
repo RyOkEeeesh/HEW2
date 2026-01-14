@@ -60,13 +60,21 @@ services:
     volumes:
       - ./garage.toml:/etc/garage.toml:ro
     ports:
-     z
+      - 3909:3909
     environment:
       API_BASE_URL: http://garage:3903
       API_ADMIN_KEY: qqq
       S3_ENDPOINT_URL: http://garage:3900
       S3_REGION: garage
 
+  # Web UI (S3 File Browser)
+  filestash:
+    image: machines/filestash:latest
+    container_name: garage-ui
+    ports:
+      - "8334:8334"
+    depends_on:
+      - garage
 networks:
   pma_net:
     driver: bridge
