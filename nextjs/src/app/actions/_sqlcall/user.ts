@@ -219,6 +219,27 @@ export async function getUserIdByEmail(params: {
     return { data: null, error: `${err}` };
   }
 }
+export async function getUserByUserId(params: { userId: number }) {
+  try {
+    const r = await params.userId;
+    const result = await readDatabase.query.users.findFirst({ where: (e, { eq }) => eq(e.id,r) });
+    return {data:result,error:null};
+  }
+  catch (err) {
+    return {data:null,error:err}
+  }
+}
+export async function getUserByUserName(params: { nickName: string }) {
+  try {
+    const r = await params.nickName;
+    const result = await readDatabase.query.users.findFirst({ where: (e, { eq }) => eq(e.nickName, r) });
+    return {data:result,error:null}
+  }
+  catch (err) {
+    return {data:null,error:err}
+  }
+  
+}
 export async function getUserNameByUserId(params: { userId: number }) {
   try {
     const result = await readDatabase

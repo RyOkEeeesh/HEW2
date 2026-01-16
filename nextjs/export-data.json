@@ -302,7 +302,13 @@
       "name": "TPU"
     }
   ],
-  "favorites": [],
+  "favorites": [
+    {
+      "favoriteID": 3,
+      "productID": 3,
+      "userID": 3
+    }
+  ],
   "payment": [],
   "paymentMethods": [],
   "sales": [

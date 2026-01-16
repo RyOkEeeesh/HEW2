@@ -70,7 +70,7 @@ export async function itemInfo(params: {
       product.productID.toString(),
       "main.png",
     ]),
-    getAvatar(user.id),
+    getAvatar(user.avatorImage ?? undefined),
     getAllMaterials(),
   ]);
 

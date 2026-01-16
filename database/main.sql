@@ -2,7 +2,7 @@
 -- PostgreSQL database cluster dump
 --
 
-\restrict G9opUAKaHouWlSuCGXeej0trxR8Jp86hwsMT6ieM9khMIwysuHnxQ0pLJdbvABi
+\restrict R4d86zBXu5YTp7Tvn7EVosK9BqRfSw0LYGlbbYE9OP0Ye3mi4znFnX1nuJgg2v9
 
 SET default_transaction_read_only = off;
 
@@ -14,7 +14,7 @@ SET standard_conforming_strings = on;
 --
 
 CREATE ROLE postgres;
-ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION BYPASSRLS PASSWORD 'SCRAM-SHA-256$4096:X+vexuQNZkUrGZEKE0a7Fw==$LKSSTq9V8K5KpZFp9mWAVJ/DfaBS8x3CFVhPoDwQytw=:pPGF8J+MJv/q+Y9bIcsA+xiOFu4v8kP7Srnq7+zX0j0=';
+ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION BYPASSRLS PASSWORD 'SCRAM-SHA-256$4096:lG5rxSFdIKAZyhcRlwi23A==$sntY7pgEgZAOigGzrmR3sVgH1wt4OaJB2VSwNICbNFE=:9nKwLTx7xpddLvwi16VnP1/gga75641ggQpL5mRVgLE=';
 
 --
 -- User Configurations
@@ -27,7 +27,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 
 
 
-\unrestrict G9opUAKaHouWlSuCGXeej0trxR8Jp86hwsMT6ieM9khMIwysuHnxQ0pLJdbvABi
+\unrestrict R4d86zBXu5YTp7Tvn7EVosK9BqRfSw0LYGlbbYE9OP0Ye3mi4znFnX1nuJgg2v9
 
 --
 -- Databases
@@ -43,7 +43,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 -- PostgreSQL database dump
 --
 
-\restrict lVEafxZhaQw8iMhOL4LjB5DMJyS3YG0bZoOpOkuzRrxIlCDGya0HPDoo8TDnnsq
+\restrict gQfB00R8v08egeRrUtdTYSIkLfqwUbUi5SgTxYamrea8FukSc7mvJC32v6R4SbJ
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -64,7 +64,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict lVEafxZhaQw8iMhOL4LjB5DMJyS3YG0bZoOpOkuzRrxIlCDGya0HPDoo8TDnnsq
+\unrestrict gQfB00R8v08egeRrUtdTYSIkLfqwUbUi5SgTxYamrea8FukSc7mvJC32v6R4SbJ
 
 --
 -- Database "hew2_db" dump
@@ -74,7 +74,7 @@ SET row_security = off;
 -- PostgreSQL database dump
 --
 
-\restrict bIeigcBdr7qEAqJswwdupf0cqDrrvog9SrJitlgieYhfVUzvSubncReGae7ee5q
+\restrict alLlwP5te9ac1MbqvKObkxCoc9LrG8QntZjiZQfUrowDPk7p9UXUjrptaNB4VsJ
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -100,9 +100,9 @@ CREATE DATABASE hew2_db WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVI
 
 ALTER DATABASE hew2_db OWNER TO postgres;
 
-\unrestrict bIeigcBdr7qEAqJswwdupf0cqDrrvog9SrJitlgieYhfVUzvSubncReGae7ee5q
+\unrestrict alLlwP5te9ac1MbqvKObkxCoc9LrG8QntZjiZQfUrowDPk7p9UXUjrptaNB4VsJ
 \connect hew2_db
-\restrict bIeigcBdr7qEAqJswwdupf0cqDrrvog9SrJitlgieYhfVUzvSubncReGae7ee5q
+\restrict alLlwP5te9ac1MbqvKObkxCoc9LrG8QntZjiZQfUrowDPk7p9UXUjrptaNB4VsJ
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -441,7 +441,9 @@ CREATE TABLE public."T_products" (
     "C_product_description" character varying(255) NOT NULL,
     "C_creator_id" integer NOT NULL,
     "C_listing_date" date NOT NULL,
-    "C_amount" integer
+    "C_amount" integer,
+    "C_is_share" boolean,
+    "C_image_count" integer
 );
 
 
@@ -587,7 +589,8 @@ CREATE TABLE public."T_users" (
     "C_phone_number" character varying(20),
     "C_introduction" character varying(255),
     "C_like_delivery_company" integer,
-    "C_prefecture_id" integer
+    "C_prefecture_id" integer,
+    "C_avator" character varying(255) DEFAULT 'default/userIcon1.png'::character varying
 );
 
 
@@ -674,6 +677,8 @@ COPY public."T_delivery_status" ("C_status_id", "C_status") FROM stdin;
 
 COPY public."T_favorites" ("C_favorite_id", "C_product_id", "C_user_id") FROM stdin;
 3	3	3
+4	5	3
+5	2	3
 \.
 
 
@@ -754,13 +759,13 @@ COPY public."T_product_details" ("C_product_detail_id", "C_product_id", "C_objec
 -- Data for Name: T_products; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."T_products" ("C_product_id", "C_product_name", "C_product_description", "C_creator_id", "C_listing_date", "C_amount") FROM stdin;
-1	大阪万博マンホール	2025年度大阪万博のマンホールです	1	2025-11-08	500
-2	Test Product	Test Description	3	2025-12-06	1000
-3	Julius Wittingaa	てすと	1	2025-12-06	0
-4	test	test	1	2025-12-06	2
-5	あああああ	あああ\r\n	3	2025-12-08	0
-6	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	3	2025-12-08	9999999
+COPY public."T_products" ("C_product_id", "C_product_name", "C_product_description", "C_creator_id", "C_listing_date", "C_amount", "C_is_share", "C_image_count") FROM stdin;
+1	大阪万博マンホール	2025年度大阪万博のマンホールです	1	2025-11-08	500	\N	\N
+2	Test Product	Test Description	3	2025-12-06	1000	\N	\N
+3	Julius Wittingaa	てすと	1	2025-12-06	0	\N	\N
+4	test	test	1	2025-12-06	2	\N	\N
+5	あああああ	あああ\r\n	3	2025-12-08	0	\N	\N
+6	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	3	2025-12-08	9999999	\N	\N
 \.
 
 
@@ -847,10 +852,10 @@ COPY public."T_tags" ("C_tag_id", "C_categorie_id", "C_product_id") FROM stdin;
 -- Data for Name: T_users; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."T_users" ("C_user_id", "C_full_name", "C_nickname", "C_email", "C_password", "C_birth_date", "C_phone_number", "C_introduction", "C_like_delivery_company", "C_prefecture_id") FROM stdin;
-2	\N	2n4e1x6n5228mipnhxwa	kaji@kaji.jp	$2b$10$llgbyke4UB/4c4RoJWk9FO9wPGri4NPkmWBLOE/UQJf1IBDD80KdC	\N	\N	\N	\N	\N
-1	\N	offical	test1@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	ああああああああああああああああああああああああ	3	\N
-3	\N	test	test@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	\N	3	\N
+COPY public."T_users" ("C_user_id", "C_full_name", "C_nickname", "C_email", "C_password", "C_birth_date", "C_phone_number", "C_introduction", "C_like_delivery_company", "C_prefecture_id", "C_avator") FROM stdin;
+2	\N	2n4e1x6n5228mipnhxwa	kaji@kaji.jp	$2b$10$llgbyke4UB/4c4RoJWk9FO9wPGri4NPkmWBLOE/UQJf1IBDD80KdC	\N	\N	\N	\N	\N	default/userIcon1.png
+1	\N	offical	test1@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	ああああああああああああああああああああああああ	3	\N	default/userIcon1.png
+3	\N	test	test@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	\N	3	\N	default/userIcon1.png
 \.
 
 
@@ -879,7 +884,7 @@ SELECT pg_catalog.setval('public."T_delivery_status_C_status_id_seq"', 6, true);
 -- Name: T_favorites_C_favorite_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_favorites_C_favorite_id_seq"', 3, true);
+SELECT pg_catalog.setval('public."T_favorites_C_favorite_id_seq"', 5, true);
 
 
 --
@@ -1345,7 +1350,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump complete
 --
 
-\unrestrict bIeigcBdr7qEAqJswwdupf0cqDrrvog9SrJitlgieYhfVUzvSubncReGae7ee5q
+\unrestrict alLlwP5te9ac1MbqvKObkxCoc9LrG8QntZjiZQfUrowDPk7p9UXUjrptaNB4VsJ
 
 --
 -- Database "postgres" dump
@@ -1357,7 +1362,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump
 --
 
-\restrict ibuVzp2fG35oc2A2Mf71be5F8ESegXhpXPAhWR2j1JNf2TDr9cVdbDPdPQ7hexk
+\restrict 4abbjX5ZWcf4NSFOyMzzqGUa7PzZTefAfbc49JcenXpoZPlwmJB0Xs3tzcA8NB8
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -1378,7 +1383,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ibuVzp2fG35oc2A2Mf71be5F8ESegXhpXPAhWR2j1JNf2TDr9cVdbDPdPQ7hexk
+\unrestrict 4abbjX5ZWcf4NSFOyMzzqGUa7PzZTefAfbc49JcenXpoZPlwmJB0Xs3tzcA8NB8
 
 --
 -- PostgreSQL database cluster dump complete

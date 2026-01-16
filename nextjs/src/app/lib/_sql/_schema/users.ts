@@ -18,6 +18,7 @@ export const users = pgTable("T_users", {
   prefecture: integer("C_prefecture_id").references(
     () => prefectures.prefectureID,
   ),
+  avatorImage:varchar("C_avator",{length:255}).default("default/userIcon1.png")
 });
 export const prefectures = pgTable("T_prefectures", {
   prefectureID: integer("C_prefecture_id")

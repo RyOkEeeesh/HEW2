@@ -79,8 +79,6 @@ export async function createProductAction(formData: FormData) {
     // 3. File System Operations
     // Path: public/user/[userId]/[productId]
     const dirPath = path.join(
-      process.cwd(),
-      "public",
       "user",
       userId.toString(),
       productId.toString(),
@@ -92,12 +90,6 @@ export async function createProductAction(formData: FormData) {
     const arrayBuffer = await imageFile.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     await fs.writeFile(path.join(dirPath, "main.png"), buffer);
-
-    // Save list.json (Empty as per Design Only requirement)
-    await fs.writeFile(
-      path.join(dirPath, "list.json"),
-      JSON.stringify([], null, 2),
-    );
   } catch (error) {
     console.error("Error creating product:", error);
     return { error: "Failed to create product" };

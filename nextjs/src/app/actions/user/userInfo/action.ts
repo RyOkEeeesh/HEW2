@@ -7,6 +7,7 @@ import {
   updateEmail,
   updateIntroduction,
   getUserNameByUserId,
+  getUserByUserId,
 } from "../../_sqlcall/user";
 import { getAuth } from "../utilities/authentication";
 import { signOut } from "@/auth";
@@ -18,11 +19,11 @@ export async function info() {
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
   if (au.error != null) return null;
 
+  const userByIdResult = await getUserByUserId({ userId: au.data });
   const [avatar, userResult] = await Promise.all([
-    getAvatar(au.data),
+    getAvatar(userByIdResult?.data?.avatorImage ?? undefined),
     getUserNameByUserId({ userId: au.data }),
   ]);
-
   const user = userResult.data;
 
   return {
