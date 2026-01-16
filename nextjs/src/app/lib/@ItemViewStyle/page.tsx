@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ReactNode } from "react";
 import LikeButton from "@/app/components/LikeButton";
 
-export function ItemViewPoint({
+export default function ItemViewPoint({
   items,
   isExplanation = true,
   isValue = true,

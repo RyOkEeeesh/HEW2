@@ -4,7 +4,7 @@ import {
   chengeProfile,
   getBuyHistory,
   info,
-} from "@/app/api/user/userInfo/route";
+} from "@/app/actions/user/userInfo/action";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
 import { JapaneseYen } from "lucide-react";
 import { Session } from "next-auth";

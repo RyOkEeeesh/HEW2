@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { ItemViewPoint } from "@/app/lib/@ItemViewStyle/page";
+import ItemViewPoint  from "@/app/lib/@ItemViewStyle/page";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
 import { ItemView } from "@/app/types/item";
 import { Trash2 } from "lucide-react";

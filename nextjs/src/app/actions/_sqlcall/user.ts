@@ -11,12 +11,12 @@ import {
   salesDetails,
   users,
 } from "@/app/lib/_sql/_schema";
-import { db } from "@/app/lib/_sql/sqlConnect";
+import { readDatabase,writeDatabase } from "@/app/lib/_sql/sqlConnect";
 import { eq, desc, sql, sum, and, max } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 export async function getAllUsers() {
-  return await db
+  return await readDatabase
     .select({
       id: users.id,
       name: users.name,
@@ -34,7 +34,7 @@ export async function getPurchaseHistory(params: {
   min: number;
   max: number;
 }) {
-  const result = await db
+  const result = await readDatabase
     .select({
       imageUrl: {
         userid: products.creatorID,
@@ -83,12 +83,12 @@ export async function getPurchaseHistory(params: {
 }
 
 export async function findUserByEmail(email: string) {
-  const result = await db.select().from(users).where(eq(users.email, email));
+  const result = await readDatabase.select().from(users).where(eq(users.email, email));
   return result.length > 0 ? result[0] : null;
 }
 
 export async function findUserByNickname(nickname: string) {
-  const result = await db
+  const result = await readDatabase
     .select()
     .from(users)
     .where(eq(users.nickName, nickname));
@@ -137,7 +137,7 @@ export async function createUser(params: { password: string; email: string }) {
   const uniqueNickname = await generateUniqueNickname();
 
   try {
-    await db.insert(users).values({
+    await writeDatabase.insert(users).values({
       nickName: uniqueNickname,
       password: hashedPassword,
       email: params.email,
@@ -152,7 +152,7 @@ export async function validateUserLogin(params: {
   email: string;
   password: string;
 }) {
-  const result = await db
+  const result = await readDatabase
     .select()
     .from(users)
     .where(eq(users.email, params.email));
@@ -184,7 +184,7 @@ export async function updateNickname(params: {
   }
 
   // ニックネームを更新
-  const result = await db
+  const result = await writeDatabase
     .update(users)
     .set({ nickName: params.newNickname })
     .where(eq(users.id, params.userId))
@@ -207,7 +207,7 @@ export async function getUserIdByEmail(params: {
   email: string;
 }): Promise<getUserIdByEmailType> {
   try {
-    const result = await db
+    const result = await readDatabase
       .select({ id: users.id })
       .from(users)
       .where(eq(users.email, params.email));
@@ -221,7 +221,7 @@ export async function getUserIdByEmail(params: {
 }
 export async function getUserNameByUserId(params: { userId: number }) {
   try {
-    const result = await db
+    const result = await readDatabase
       .select()
       .from(users)
       .where(eq(users.id, params.userId));
@@ -235,7 +235,7 @@ export async function getUserNameByUserId(params: { userId: number }) {
   }
 }
 export async function getUserIntroduction(params: { id: number }) {
-  const result = await db
+  const result = await readDatabase
     .select({ introduction: users.introduction })
     .from(users)
     .where(eq(users.id, params.id));
@@ -245,7 +245,7 @@ export async function getUserIntroduction(params: { id: number }) {
   return result[0];
 }
 export async function getUserPrefecture(params: { id: number }) {
-  const result = await db
+  const result = await readDatabase
     .select({ pref: users.prefecture })
     .from(users)
     .where(eq(users.id, params.id));
@@ -261,7 +261,7 @@ export async function updateEmail(params: {
     throw new Error("このメールアドレスは既に使用されています");
   }
 
-  const result = await db
+  const result = await writeDatabase
     .update(users)
     .set({ email: params.newEmail })
     .where(eq(users.id, params.userId))
@@ -274,7 +274,7 @@ export async function updateIntroduction(params: {
   userId: number;
   newIntroduction: string;
 }) {
-  const result = await db
+  const result = await writeDatabase
     .update(users)
     .set({ introduction: params.newIntroduction })
     .where(eq(users.id, params.userId))

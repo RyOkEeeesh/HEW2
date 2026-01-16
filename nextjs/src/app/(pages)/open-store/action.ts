@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
-import { db } from "@/app/lib/_sql/sqlConnect";
+import { readDatabase,writeDatabase } from "@/app/lib/_sql/sqlConnect";
 import { products, tags, categories } from "@/app/lib/_sql/_schema";
 import fs from "fs/promises";
 import path from "path";
@@ -14,7 +14,7 @@ export async function createProductAction(formData: FormData) {
   }
 
   // Fetch true user ID from DB based on auth email
-  const userRecord = await db.query.users.findFirst({
+  const userRecord = await readDatabase.query.users.findFirst({
     where: (users, { eq }) => eq(users.email, session.user!.email!),
   });
 
@@ -38,7 +38,7 @@ export async function createProductAction(formData: FormData) {
 
   try {
     // 1. Insert Product
-    const [newProduct] = await db
+    const [newProduct] = await writeDatabase
       .insert(products)
       .values({
         name,
@@ -55,14 +55,14 @@ export async function createProductAction(formData: FormData) {
     for (const tagName of tagList) {
       // Find or create category found
       let categoryId: number;
-      const existingCategory = await db.query.categories.findFirst({
+      const existingCategory = await readDatabase.query.categories.findFirst({
         where: (cat, { eq }) => eq(cat.name, tagName),
       });
 
       if (existingCategory) {
         categoryId = existingCategory.categoriesID;
       } else {
-        const [newCat] = await db
+        const [newCat] = await writeDatabase
           .insert(categories)
           .values({ name: tagName })
           .returning();
@@ -70,7 +70,7 @@ export async function createProductAction(formData: FormData) {
       }
 
       // Link tag
-      await db.insert(tags).values({
+      await writeDatabase.insert(tags).values({
         productID: productId,
         categorieID: categoryId,
       });

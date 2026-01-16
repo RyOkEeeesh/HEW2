@@ -1,7 +1,7 @@
 "use client";
 
-import { getItemServerAction } from "@/app/api/itemActions/getItemServerAction";
-import { ItemViewPoint } from "@/app/lib/@ItemViewStyle/page";
+import { getItemServerAction } from "@/app/actions/itemActions/getItemServerAction";
+import ItemViewPoint from "@/app/lib/@ItemViewStyle/page";
 import { useEffect, useState } from "react";
 import { ItemView } from "@/app/types/item";
 import { getProfile, UserProfile } from "./actions";

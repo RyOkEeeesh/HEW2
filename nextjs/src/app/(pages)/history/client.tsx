@@ -1,6 +1,6 @@
 "use client";
 
-import { OrderHistory, OrderHistoryItem } from "@/app/api/_sqlcall/order";
+import { OrderHistory, OrderHistoryItem } from "@/app/actions/_sqlcall/order";
 import Image from "next/image";
 
 export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {

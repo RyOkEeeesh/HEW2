@@ -1,5 +1,5 @@
 
-import { db } from "../src/app/lib/_sql/sqlConnect";
+import { writeDatabase } from "../src/app/lib/_sql/sqlConnect";
 import * as schema from "../src/app/lib/_sql/_schema";
 import fs from "fs/promises";
 import path from "path";
@@ -17,28 +17,28 @@ async function importData() {
     console.log("Deleting existing data...");
     
     // Order matters greatly here to avoid foreign key constraint violations
-    await db.delete(schema.delivery);
-    await db.delete(schema.salesDetails);
-    await db.delete(schema.sales);
-    await db.delete(schema.payment);
-    await db.delete(schema.favorite);
-    await db.delete(schema.tags);
+    await writeDatabase.delete(schema.delivery);
+    await writeDatabase.delete(schema.salesDetails);
+    await writeDatabase.delete(schema.sales);
+    await writeDatabase.delete(schema.payment);
+    await writeDatabase.delete(schema.favorite);
+    await writeDatabase.delete(schema.tags);
     // productDetails depends on products AND items(object)
-    await db.delete(schema.productDetails);
+    await writeDatabase.delete(schema.productDetails);
     // products depends on users
-    await db.delete(schema.products);
-    await db.delete(schema.follows);
+    await writeDatabase.delete(schema.products);
+    await writeDatabase.delete(schema.follows);
     // users depends on prefectures
-    await db.delete(schema.users);
+    await writeDatabase.delete(schema.users);
     
-    await db.delete(schema.prefectures);
-    await db.delete(schema.object); // items
-    await db.delete(schema.size);
-    await db.delete(schema.material);
-    await db.delete(schema.deliveryStatus);
-    await db.delete(schema.deliveryCompany);
-    await db.delete(schema.categories);
-    await db.delete(schema.paymentMethods);
+    await writeDatabase.delete(schema.prefectures);
+    await writeDatabase.delete(schema.object); // items
+    await writeDatabase.delete(schema.size);
+    await writeDatabase.delete(schema.material);
+    await writeDatabase.delete(schema.deliveryStatus);
+    await writeDatabase.delete(schema.deliveryCompany);
+    await writeDatabase.delete(schema.categories);
+    await writeDatabase.delete(schema.paymentMethods);
 
     console.log("Deletion complete.");
 
@@ -46,47 +46,47 @@ async function importData() {
     console.log("Inserting new data...");
 
     // Independent tables (or root dependencies)
-    if (data.prefectures?.length) await db.insert(schema.prefectures).overridingSystemValue().values(data.prefectures);
+    if (data.prefectures?.length) await writeDatabase.insert(schema.prefectures).overridingSystemValue().values(data.prefectures);
     // Users (depend on prefectures if linked, but usually high level)
-    if (data.users?.length) await db.insert(schema.users).overridingSystemValue().values(data.users);
-    if (data.categories?.length) await db.insert(schema.categories).overridingSystemValue().values(data.categories);
-    if (data.sizes?.length) await db.insert(schema.size).overridingSystemValue().values(data.sizes);
-    if (data.materials?.length) await db.insert(schema.material).overridingSystemValue().values(data.materials);
+    if (data.users?.length) await writeDatabase.insert(schema.users).overridingSystemValue().values(data.users);
+    if (data.categories?.length) await writeDatabase.insert(schema.categories).overridingSystemValue().values(data.categories);
+    if (data.sizes?.length) await writeDatabase.insert(schema.size).overridingSystemValue().values(data.sizes);
+    if (data.materials?.length) await writeDatabase.insert(schema.material).overridingSystemValue().values(data.materials);
     
     // Items (depends on size, material)
-    if (data.items?.length) await db.insert(schema.object).overridingSystemValue().values(data.items);
+    if (data.items?.length) await writeDatabase.insert(schema.object).overridingSystemValue().values(data.items);
     
-    if (data.deliveryStatus?.length) await db.insert(schema.deliveryStatus).overridingSystemValue().values(data.deliveryStatus);
-    if (data.deliveryCompany?.length) await db.insert(schema.deliveryCompany).overridingSystemValue().values(data.deliveryCompany);
-    if (data.paymentMethods?.length) await db.insert(schema.paymentMethods).overridingSystemValue().values(data.paymentMethods);
+    if (data.deliveryStatus?.length) await writeDatabase.insert(schema.deliveryStatus).overridingSystemValue().values(data.deliveryStatus);
+    if (data.deliveryCompany?.length) await writeDatabase.insert(schema.deliveryCompany).overridingSystemValue().values(data.deliveryCompany);
+    if (data.paymentMethods?.length) await writeDatabase.insert(schema.paymentMethods).overridingSystemValue().values(data.paymentMethods);
 
     // Products (depends on users)
-    if (data.products?.length) await db.insert(schema.products).overridingSystemValue().values(data.products);
+    if (data.products?.length) await writeDatabase.insert(schema.products).overridingSystemValue().values(data.products);
     
     // Product Details (depends on products, items)
-    if (data.productDetails?.length) await db.insert(schema.productDetails).overridingSystemValue().values(data.productDetails);
+    if (data.productDetails?.length) await writeDatabase.insert(schema.productDetails).overridingSystemValue().values(data.productDetails);
 
     // Tags (depends on categories, products)
-    if (data.tags?.length) await db.insert(schema.tags).overridingSystemValue().values(data.tags);
+    if (data.tags?.length) await writeDatabase.insert(schema.tags).overridingSystemValue().values(data.tags);
     
     // Favorites (depends on users, productDetails)
-    if (data.favorites?.length) await db.insert(schema.favorite).overridingSystemValue().values(data.favorites);
+    if (data.favorites?.length) await writeDatabase.insert(schema.favorite).overridingSystemValue().values(data.favorites);
 
     // Payment (depends on users, paymentMethods)
-    if (data.payment?.length) await db.insert(schema.payment).overridingSystemValue().values(data.payment);
+    if (data.payment?.length) await writeDatabase.insert(schema.payment).overridingSystemValue().values(data.payment);
 
     // Sales (depends on users)
-    if (data.sales?.length) await db.insert(schema.sales).overridingSystemValue().values(data.sales);
+    if (data.sales?.length) await writeDatabase.insert(schema.sales).overridingSystemValue().values(data.sales);
     
     // Sales Details (depends on sales, productDetails)
-    if (data.salesDetails?.length) await db.insert(schema.salesDetails).overridingSystemValue().values(data.salesDetails);
+    if (data.salesDetails?.length) await writeDatabase.insert(schema.salesDetails).overridingSystemValue().values(data.salesDetails);
     
     // Delivery (depends on sales, deliveryCompany, deliveryStatus)
     // Delivery ID is UUID, likely not generated always as identity (usually default gen_random_uuid())
-    if (data.delivery?.length) await db.insert(schema.delivery).values(data.delivery);
+    if (data.delivery?.length) await writeDatabase.insert(schema.delivery).values(data.delivery);
     
     // Follows (depends on users)
-    if (data.follows?.length) await db.insert(schema.follows).overridingSystemValue().values(data.follows);
+    if (data.follows?.length) await writeDatabase.insert(schema.follows).overridingSystemValue().values(data.follows);
 
     // Reset sequences mostly for auto-increment IDs to avoid collisions on new inserts
     // This is optional but good practice if we want to add more data later. 
@@ -119,7 +119,7 @@ async function importData() {
     for (const { table, column } of tablesWithIdentity) {
         try {
             // Quotes are needed for mixed-case/case-sensitive table names
-             await db.execute(sql.raw(`SELECT setval(pg_get_serial_sequence('"${table}"', '${column}'), MAX("${column}")) FROM "${table}";`));
+             await writeDatabase.execute(sql.raw(`SELECT setval(pg_get_serial_sequence('"${table}"', '${column}'), MAX("${column}")) FROM "${table}";`));
         } catch (e) {
             console.warn(`Failed to reset sequence for ${table}:`, e);
         }

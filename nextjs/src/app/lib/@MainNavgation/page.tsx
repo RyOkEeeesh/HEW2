@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 
-import { useState, useEffect, useRef } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import { ShoppingCart } from "lucide-react";
-import { SignInWindow } from "../@logInWindow/page";
+import SignInWindow from "../@logInWindow/page";
 import { useSession } from "next-auth/react";
 import HoverMenu from "./hoverMenu";
-import { getAvatarAndAuth } from "@/app/api/user/utilities/getavator";
+import { getAvatarAndAuth } from "@/app/actions/user/utilities/getavator";
 import SearchInput from "./SearchInput";
 import Image from "next/image";
 
@@ -70,7 +70,9 @@ export default function MainNavgation({
           <p className="w-fit text-center text-nowrap text-white">マンホール</p>
           <div className="logo size-15" />
         </Link>
-        <SearchInput onSearch={onSearch} />
+        <Suspense fallback={<div className="h-[50%] w-[50%] bg-white/20 animate-pulse rounded-2xl" />}>
+          <SearchInput onSearch={onSearch} />
+        </Suspense>
         <div className="flex items-center justify-center gap-5">
           <Link href="/open-store">
             <p>テスト出店ページ</p>

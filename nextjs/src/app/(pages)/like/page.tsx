@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
-import { ItemViewPoint } from "@/app/lib/@ItemViewStyle/page";
-import { getFavorites } from "@/app/api/itemActions/favorite";
+import ItemViewPoint from "@/app/lib/@ItemViewStyle/page";
+import { getFavorites } from "@/app/actions/itemActions/favorite";
 import { useSession } from "next-auth/react";
 import { ItemView } from "@/app/types/item";
 
