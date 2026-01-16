@@ -13,7 +13,7 @@ import { ConvexGeometry } from 'three-stdlib'
 import { Canvas, ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera, GizmoHelper, GizmoViewport, GizmoViewcube, Line } from "@react-three/drei";
 import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
-// import { v4 as uuid } from 'uuid';
+import { v4 as uuid } from 'uuid';
 
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
@@ -162,9 +162,6 @@ type MeshJson = {
   matrix: number[];
 }
 
-const geoLoader = new THREE.ObjectLoader();
-const matLoader = new THREE.MaterialLoader();
-
 function getMats(mesh: THREE.Mesh): THREE.Material[] {
   return Array.isArray(mesh.material) ? [...mesh.material] : [mesh.material];
 }
@@ -177,10 +174,10 @@ function meshAttrDispose(mesh: THREE.Mesh) {
 function Scene() {
   const editMap = new Map<string, string[]>();
   const meshMap = new Map<string, MeshJson>();
-  const geoMap = new Map<string, THREE.BufferGeometryJSON>();
-  const matMap = new Map<string, THREE.MaterialJSON>();
+  const geoMap = new Map<string, Float32Array>();
+  const matMap = new Map<string, THREE.MeshStandardMaterial>();
 
-  function setMeshForMap(mesh: THREE.Mesh) {
+  function setMeshForMap(attr: {}, isConvex: boolean) {
     const mats = getMats(mesh);
     !editMap.has(mesh.uuid) && editMap.set(mesh.uuid, []);
     !meshMap.has(mesh.uuid) && meshMap.set(
@@ -188,7 +185,7 @@ function Scene() {
       {
         geoId: mesh.geometry.uuid,
         matId: [...mats.map(m => {
-          !matMap.has(m.uuid) && matMap.set(m.uuid, m.toJSON())
+          !matMap.has(m.uuid) && matMap.set(m.uuid, m as THREE.MeshStandardMaterial);
           return m.uuid
         })],
         matrix: mesh.matrix.toArray()
@@ -196,12 +193,12 @@ function Scene() {
     );
     !geoMap.has(mesh.geometry.uuid) && geoMap.set(
       mesh.geometry.uuid,
-      mesh.geometry.toJSON()
+      new Float32Array(mesh.geometry.attributes.position.array)
     );
   }
 
   const [history, setHistory] = useState<HistoryStep[][]>([]);
-  const [tmpConvexMesh, setTmpConvexMesh] = useState<THREE.Mesh | null>(null);
+  // const [tmpConvexMesh, setTmpConvexMesh] = useState<THREE.Mesh | null>(null);
   const [current, setCurrent] = useState<number>(null!);
   const groupRef = useRef<THREE.Group>(null!);
   const camera = useRef<THREE.PerspectiveCamera>(null!);
@@ -227,76 +224,116 @@ function Scene() {
     tmpMesh.material.dispose();
   }, []);
 
-  useEffect(() => {
-    if (!tmpConvexMesh) return;
-    setMeshForMap(tmpConvexMesh);
-    const newHistory = [...history[current], { meshId: tmpConvexMesh.uuid, isConvex: true }];
-    setHistory([...history, newHistory]);
-    setCurrent(c => c + 1);
-    meshAttrDispose(tmpConvexMesh);
-    setTmpConvexMesh(null);
-  }, [tmpConvexMesh]);
+  // useEffect(() => {
+  //   if (!tmpConvexMesh) return;
+  //   setMeshForMap(tmpConvexMesh);
+  //   const newHistory = [...history[current], { meshId: tmpConvexMesh.uuid, isConvex: true }];
+  //   setHistory([...history, newHistory]);
+  //   setCurrent(c => c + 1);
+  //   meshAttrDispose(tmpConvexMesh);
+  //   setTmpConvexMesh(null);
+  // }, [tmpConvexMesh]);
 
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
-  const pointsRef = useRef<THREE.Vector3[]>([]);
+  const pointsRef = useRef<THREE.Vector2Like[]>([]);
 
   const displayMeshes = useMemo(() => {
     if (current === null || !history[current]) return [];
-    return history[current].map(step => geoLoader.parse(geoMap.get(
-      meshMap.get(step.meshId).geoId
-    )));
+    return history[current].map(step => )
   }, [current, history]);
 
-  function generateStrokePoints(points: THREE.Vector3[], radius: number) {
-    const vertices: THREE.Vector3[] = [];
+  function getVec2Like(v: THREE.Vector2Like | THREE.Vector3Like): THREE.Vector2Like {
+    return { x: v.x, y: v.y };
+  }
+
+  function getVec3Like(v: THREE.Vector2Like | THREE.Vector3Like): THREE.Vector3Like {
+    return { x: v.x, y: v.y, z: ('z' in v) ? (v.z ?? 0) : 0 };
+  }
+
+  // 1. 計算用の作業用変数をまとめて準備（これらはメモリ上で使い回される）
+  const tmpDir = useRef(new THREE.Vector2());
+  const tmpNormal = useRef(new THREE.Vector2());
+
+  function generateStrokePoints(points: THREE.Vector2Like[], radius: number) {
+    const vertices: THREE.Vector2Like[] = [];
 
     for (let i = 0; i < points.length; i++) {
-      const current = points[i];
-      let dir = new THREE.Vector3();
+      const curr = points[i];
 
-      if (i < points.length - 1) {
-        dir.subVectors(points[i + 1], current).normalize();
-      } else {
-        dir.subVectors(current, points[i - 1]).normalize();
-      }
+      // --- ① 進行方向（dir）を計算 ---
+      if (i < points.length - 1)
+        // points[i+1] - points[i]
+        tmpDir.current.set(points[i + 1].x - curr.x, points[i + 1].y - curr.y).normalize();
+      else if (i > 0)
+        // points[i] - points[i-1]
+        tmpDir.current.set(curr.x - points[i - 1].x, curr.y - points[i - 1].y).normalize();
 
-      const normal = new THREE.Vector3(-dir.y, dir.x, 0).multiplyScalar(radius);
+      // --- ② 法線（normal）を計算 ---
+      // 2Dの法線は (x, y) -> (-y, x)
+      tmpNormal.current.set(-tmpDir.current.y, tmpDir.current.x).multiplyScalar(radius);
 
-      const leftSide = current.clone().add(normal);
-      const rightSide = current.clone().sub(normal);
+      // --- ③ 左側の頂点を追加 ---
+      // current + normal
+      vertices.push({
+        x: curr.x + tmpNormal.current.x,
+        y: curr.y + tmpNormal.current.y
+      });
 
-      vertices.push(leftSide, rightSide);
+      // --- ④ 右側の頂点を追加 ---
+      // current - normal
+      vertices.push({
+        x: curr.x - tmpNormal.current.x,
+        y: curr.y - tmpNormal.current.y
+      });
     }
 
     return vertices;
   }
 
+  function toFloat32Arr(v: THREE.Vector2Like[] | THREE.Vector3Like[]): Float32Array {
+    const positions = new Float32Array(v.length * 3);
+    for (let i = 0; i < v.length; i++) {
+      const p = v[i];
+      const i3 = i * 3;
+      positions[i3 + 0] = p.x;
+      positions[i3 + 1] = p.y;
+      positions[i3 + 2] = ('z' in v ? (v.z ?? 0) : 0) as number;
+    }
+    return positions;
+  }
+
+  const pointerEventTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
   function onPointerDown(e: ThreeEvent<PointerEvent>) {
     e.stopPropagation();
     if (e.button !== 0) return;
     if (!isDrawing) setIsDrawing(true);
-    pointsRef.current = [editMeshRef.current.worldToLocal(e.point.clone())];
+    pointerEventTmpVec3.current.copy(e.point);
+    editMeshRef.current.worldToLocal(pointerEventTmpVec3.current);
+    pointsRef.current = [getVec2Like(pointerEventTmpVec3.current)];
   }
 
+  const pointerEventLastTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
   function onPointerMove(e: ThreeEvent<PointerEvent>) {
     if (!isDrawing) return;
     e.stopPropagation();
-    const localPoint = editMeshRef.current.worldToLocal(e.point.clone());
-    const lastPoint = pointsRef.current[pointsRef.current.length - 1];
-    if (!lastPoint || lastPoint.distanceTo(localPoint) > 0.1) pointsRef.current.push(localPoint);
+    pointerEventTmpVec3.current.copy(e.point);
+    editMeshRef.current.worldToLocal(pointerEventTmpVec3.current)
+    const localPoint = getVec3Like(pointerEventTmpVec3.current);
+    pointerEventLastTmpVec3.current.copy(getVec3Like(pointsRef.current[pointsRef.current.length - 1]));
+    if (pointerEventLastTmpVec3.current.distanceTo(localPoint) > 0.1) pointsRef.current.push(getVec2Like(localPoint));
   }
 
   function onPointerUp(e: ThreeEvent<PointerEvent>) {
     if (isDrawing /* && pointsRef.current.length > 3 */) {
       // console.log(pointsRef.current);
       // setLinePoints(generateStrokePoints(pointsRef.current, 0.2));
-      const points = generateStrokePoints(pointsRef.current, 0.2);
-      const geometry = new ConvexGeometry([
+
+      const points = [...generateStrokePoints(pointsRef.current, 0.2).map(getVec3Like)];
+      const positions = toFloat32Arr(([
         ...points,
-        ...points.map(p => new THREE.Vector3(p.x, p.y, p.z + DENT))
-      ]);
+        ...points.map(p => { p.x, p.y, p.z + DENT })
+      ]) as THREE.Vector3Like[]);
       const mat = new THREE.MeshStandardMaterial({ color: 'orange' });
-      setTmpConvexMesh(new THREE.Mesh(geometry, mat));
     }
     setIsDrawing(false);
     pointsRef.current = [];
