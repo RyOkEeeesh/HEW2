@@ -57,7 +57,6 @@ export async function getBuyHistory(min: number, limit: number) {
   await Promise.all(
     t.map(async (e) => {
       const im = await getImage([
-        "public",
         "user",
         String(e.imageUrl.userid ?? ""),
         String(e.imageUrl.prodid ?? ""),

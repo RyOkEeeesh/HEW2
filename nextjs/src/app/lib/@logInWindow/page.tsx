@@ -6,14 +6,14 @@ import { X } from "lucide-react";
 import { Dispatch, SetStateAction, useState } from "react";
 import { useForm } from "react-hook-form";
 import { signIn as nextAuthSignIn } from "next-auth/react";
-import { signUp } from "@/app/api/auth/[...nextauth]/route";
+import { signUp } from "@/app/actions/auth/signup";
 
 interface login {
   email: string
   password: string
 }
 
-export function SignInWindow({ isClose }: { isClose: Dispatch<SetStateAction<boolean>> }) {
+export default function SignInWindow({ isClose }: { isClose: Dispatch<SetStateAction<boolean>> }) {
 
   const [resError, setResError] = useState<string | undefined>();
 

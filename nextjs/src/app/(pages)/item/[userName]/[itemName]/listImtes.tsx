@@ -1,8 +1,8 @@
 'use client';
-import { ItemViewPoint } from "@/app/lib/@ItemViewStyle/page";
+import ItemViewPoint from "@/app/lib/@ItemViewStyle/page";
 
 import { ItemView } from "@/app/types/item";
-import { getItemServerAction } from "@/app/api/itemActions/getItemServerAction";
+import { getItemServerAction } from "@/app/actions/itemActions/getItemServerAction";
 import { useEffect, useState } from "react";
 export default function ItemsLists() {
   const [items, setItems] = useState<ItemView[]>();

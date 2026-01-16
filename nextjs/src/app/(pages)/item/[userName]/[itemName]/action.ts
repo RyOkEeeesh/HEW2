@@ -5,13 +5,13 @@ import {
   findProductDetails,
   getItemTags,
   createProductDetails,
-} from "@/app/api/_sqlcall/item";
-import { getAvatar } from "@/app/api/user/utilities/getavator";
-import { getImage } from "@/app/api/user/utilities/getImage";
-import { getAuth } from "@/app/api/user/utilities/authentication";
+} from "@/app/actions/_sqlcall/item";
+import { getAvatar } from "@/app/actions/user/utilities/getavator";
+import { getImage } from "@/app/actions/user/utilities/getImage";
+import { getAuth } from "@/app/actions/user/utilities/authentication";
 import { signOut } from "@/auth";
-import { getAllMaterials } from "@/app/api/_sqlcall/material";
-import { addOrUpdateCartItem } from "@/app/api/_sqlcall/cart";
+import { getAllMaterials } from "@/app/actions/_sqlcall/material";
+import { addOrUpdateCartItem } from "@/app/actions/_sqlcall/cart";
 
 export type itemInfoType = {
   productID: number;
@@ -65,7 +65,6 @@ export async function itemInfo(params: {
   const [tagResult, imageResult, userImage, material] = await Promise.all([
     getItemTags({ productID: product.productID }),
     getImage([
-      "public",
       "user/",
       user.id.toString(),
       product.productID.toString(),

@@ -1,17 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import MainNavgation from "./lib/@MainNavgation/page";
 import Slider from "./lib/@slider/page";
 import { createSlider } from "./types/slider";
 import { ItemView } from "./types/item";
-import { ItemViewPoint } from "./lib/@ItemViewStyle/page";
-import { getItemServerAction } from "./api/itemActions/getItemServerAction";
+import ItemViewPoint from "./lib/@ItemViewStyle/page";
+import { getItemServerAction } from "./actions/itemActions/getItemServerAction";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { getFavorites } from "./api/itemActions/favorite";
+import { getFavorites } from "./actions/itemActions/favorite";
 
-export default function Home() {
-  // localhost/ ←の場所
+function HomeContent() {
   const { data: session } = useSession();
   const [item, setItem] = useState<ItemView[]>();
   const [likedItems, setLikedItems] = useState<Set<number>>(new Set());
@@ -27,8 +26,7 @@ export default function Home() {
 
   useEffect(() => {
     if (session?.user?.id) {
-      const userId = Number(session.user.id);
-      getFavorites(userId).then((res) => {
+      getFavorites().then((res) => {
         if (res.data) {
           setLikedItems(new Set(res.data.map((i) => i.productID)));
         }
@@ -37,30 +35,39 @@ export default function Home() {
   }, [session]);
 
   return (
-    <MainNavgation>
-      <div className="h-fit w-full">
-        <Slider
-          className="h-96 w-full"
-          time={2}
-          viewItems={[
-            createSlider({ url: "/ad1.png" }),
-            createSlider({ url: "/ad2.png" }),
-          ]}
-        ></Slider>
-        <div className="pt-2">
-          {item && item.length === 0 ? (
-            <div className="mt-10 w-full text-center text-gray-500">
-              検索結果が見つかりませんでした
-            </div>
-          ) : (
-            <ItemViewPoint 
-              items={item} 
-              userId={session?.user?.id ? Number(session.user.id) : undefined}
-              likedItems={likedItems}
-            />
-          )}
-        </div>
+    <div className="h-fit w-full">
+      <Slider
+        className="h-96 w-full"
+        time={2}
+        viewItems={[
+          createSlider({ url: "/ad1.png" }),
+          createSlider({ url: "/ad2.png" }),
+        ]}
+      />
+      <div className="pt-2">
+        {item && item.length === 0 ? (
+          <div className="mt-10 w-full text-center text-gray-500">
+            検索結果が見つかりませんでした
+          </div>
+        ) : (
+          <ItemViewPoint
+            items={item}
+            userId={session?.user?.id ? Number(session.user.id) : undefined}
+            likedItems={likedItems}
+          />
+        )}
       </div>
+    </div>
+  );
+}
+
+// メインコンポーネントでSuspenseを使用
+export default function Home() {
+  return (
+    <MainNavgation>
+      <Suspense fallback={<div className="w-full text-center py-10">Loading...</div>}>
+        <HomeContent />
+      </Suspense>
     </MainNavgation>
   );
 }

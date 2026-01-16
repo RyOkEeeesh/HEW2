@@ -1,8 +1,8 @@
 "use server";
 
 import "server-only";
-import { confirmOrder } from "@/app/api/_sqlcall/cart";
-import { getAuth } from "@/app/api/user/utilities/authentication";
+import { confirmOrder } from "@/app/actions/_sqlcall/cart";
+import { getAuth } from "@/app/actions/user/utilities/authentication";
 import { signOut } from "@/auth";
 
 export async function SetCheckoutCart() {

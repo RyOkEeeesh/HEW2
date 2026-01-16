@@ -1,11 +1,11 @@
 "use server";
 import { deliveryCompany, users } from "@/app/lib/_sql/_schema";
-import { db } from "@/app/lib/_sql/sqlConnect";
+import { readDatabase,writeDatabase } from "@/app/lib/_sql/sqlConnect";
 import { eq } from "drizzle-orm";
 import "server-only";
 export async function getDeliveryCompany() {
   try {
-    const result = db.select().from(deliveryCompany);
+    const result = readDatabase.select().from(deliveryCompany);
     return { data: result, error: null };
   } catch (e) {
     console.log(e);
@@ -14,7 +14,7 @@ export async function getDeliveryCompany() {
 }
 export async function getLikeDelivery(params: { userid: number }) {
   try {
-    const result = db
+    const result = readDatabase
       .select({ like: users.likeDelivery })
       .from(users)
       .where(eq(users.id, params.userid));
@@ -30,7 +30,7 @@ export async function setLikeDelivery(params: {
   deliveryID: number;
 }) {
   try {
-    const result = await db
+    const result = await writeDatabase
       .update(users)
       .set({ likeDelivery: params.deliveryID })
       .where(eq(users.id, params.userid));

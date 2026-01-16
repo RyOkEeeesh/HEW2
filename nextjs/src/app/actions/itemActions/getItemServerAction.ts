@@ -21,7 +21,6 @@ export async function getItemServerAction(
   const re: ItemView[] = await Promise.all(
     t.data.map(async (e) => {
       const igResult = await getImage([
-        "public",
         "user",
         `${e.creatorID}`,
         `${e.productID}`,

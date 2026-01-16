@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { getSuggestions } from "@/app/api/itemActions/getSuggestions";
+import { getSuggestions } from "@/app/actions/itemActions/getSuggestions";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function SearchInput({

@@ -2,7 +2,7 @@
 
 import 'server-only'
 
-import { db } from "@/app/lib/_sql/sqlConnect";
+import { readDatabase,writeDatabase } from "@/app/lib/_sql/sqlConnect";
 import { favorite } from "@/app/lib/_sql/_schema/favorites";
 import { products } from "@/app/lib/_sql/_schema/products";
 import { users } from "@/app/lib/_sql/_schema/users";
@@ -14,10 +14,10 @@ import { getAuth } from '../user/utilities/authentication';
 export async function toggleFavorite(userId: number, productId: number) {
   console.log("toggleFavorite called", { userId, productId });
   try {
-    const existing = await db.query.favorite.findFirst({ where:(fv, { eq, and })=> and(eq(fv.userID,userId),eq(favorite.productID,productId))})
+    const existing = await readDatabase.query.favorite.findFirst({ where:(fv, { eq, and })=> and(eq(fv.userID,userId),eq(favorite.productID,productId))})
 
     if (existing) {
-      await db
+      await writeDatabase
         .delete(favorite)
         .where(
           and(eq(favorite.userID, userId), eq(favorite.productID, productId))
@@ -25,7 +25,7 @@ export async function toggleFavorite(userId: number, productId: number) {
       revalidatePath("/like");
       return { liked: false, error: null };
     } else {
-      await db.insert(favorite).values({
+      await writeDatabase.insert(favorite).values({
         userID: userId,
         productID: productId,
       });
@@ -40,7 +40,7 @@ export async function toggleFavorite(userId: number, productId: number) {
 
 export async function isFavorite(userId: number, productId: number) {
   try {
-    const result = await db.query.favorite.findFirst({ where:(fv, { eq, and })=> and(eq(fv.userID,userId),eq(favorite.productID,productId))})
+    const result = await readDatabase.query.favorite.findFirst({ where:(fv, { eq, and })=> and(eq(fv.userID,userId),eq(favorite.productID,productId))})
     return { liked: result? true:false, error: null };
   } catch (err) {
     console.error("Error checking favorite:", err);
@@ -50,11 +50,10 @@ export async function isFavorite(userId: number, productId: number) {
 
 export async function getFavorites() {
   const au = await getAuth(true);
-  if (!au.data)    return { data: [], error: "err" };
+  if (!au.data) return { data: [], error: "err" };
 
   try {
-    
-    const result = await db
+    const result = await readDatabase
       .select({
         favoriteID: favorite.favoriteID,
         product: products,
@@ -74,7 +73,6 @@ export async function getFavorites() {
         .filter((r) => r.product !== null && r.creator !== null)
         .map(async (r) => {
           const igResult = await getImage([
-            "public",
             "user",
             `${r.product!.creatorID}`,
             `${r.product!.productID}`,

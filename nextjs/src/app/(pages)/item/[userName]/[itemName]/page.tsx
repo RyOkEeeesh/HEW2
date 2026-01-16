@@ -6,8 +6,8 @@ import LeftImage from "./ItemClient";
 import { itemInfo, itemInfoType } from "./action";
 import AddCart from "./addCartClient";
 import ItemsLists from "./listImtes";
-import { getAuth } from "@/app/api/user/utilities/authentication";
-import { isFavorite } from "@/app/api/itemActions/favorite";
+import { getAuth } from "@/app/actions/user/utilities/authentication";
+import { isFavorite } from "@/app/actions/itemActions/favorite";
 type Props = {
   params: Promise<{
     userName: string;
