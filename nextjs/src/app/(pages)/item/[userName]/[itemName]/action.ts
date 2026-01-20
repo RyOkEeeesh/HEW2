@@ -12,6 +12,9 @@ import { getAuth } from "@/app/actions/user/utilities/authentication";
 import { signOut } from "@/auth";
 import { getAllMaterials } from "@/app/actions/_sqlcall/material";
 import { addOrUpdateCartItem } from "@/app/actions/_sqlcall/cart";
+import { readDatabase } from "@/app/lib/_sql/sqlConnect";
+import { count, desc } from "drizzle-orm";
+import { favorite } from "@/app/lib/_sql/_schema";
 
 export type itemInfoType = {
   productID: number;
@@ -35,6 +38,36 @@ export type itemInfoType = {
     userName: string;
     userImage: string;
   };
+  star: number;
+};
+const getFavorite = async (productID: number) => {
+  const [i, all] = await Promise.all([
+    readDatabase.query.favorite.findMany({
+      where: (e, { eq }) => eq(e.productID, productID),
+    }),
+    readDatabase
+      .select({ value: count() })
+      .from(favorite)
+      .groupBy(favorite.productID)
+      .orderBy(desc(count()))
+      .limit(1),
+  ]);
+
+  const calculateWeightedScore = (
+    likes: number,
+    maxLikes: number,
+    exponent: number = 0.4,
+  ): number => {
+    if (maxLikes <= 0) return 0;
+
+    const ratio = Math.min(Math.max(likes / maxLikes, 0), 1);
+
+    const boostedRatio = Math.pow(ratio, exponent);
+
+    return Math.round(boostedRatio * 5 * 10) / 10;
+  };
+
+  return calculateWeightedScore(i.length, all[0].value ?? 0);
 };
 
 export async function itemInfo(params: {
@@ -46,7 +79,7 @@ export async function itemInfo(params: {
     name: params.userName,
     productName: params.productName,
   });
-
+  console.log(items.data);
   if (items.error || !items.data || items.data.length === 0) {
     console.log(items.error);
     return null;
@@ -62,17 +95,20 @@ export async function itemInfo(params: {
   if (!product || !user) return null;
 
   // 2. 並列処理で複数のデータを同時取得
-  const [tagResult, imageResult, userImage, material] = await Promise.all([
-    getItemTags({ productID: product.productID }),
-    getImage([
-      "user/",
-      user.id.toString(),
-      product.productID.toString(),
-      "main.png",
-    ]),
-    getAvatar(user.avatorImage ?? undefined),
-    getAllMaterials(),
-  ]);
+  const [tagResult, imageResult, userImage, material, star] = await Promise.all(
+    [
+      getItemTags({ productID: product.productID }),
+      getImage([
+        "user/",
+        user.id.toString(),
+        product.productID.toString(),
+        "main.png",
+      ]),
+      getAvatar(user.avatorImage ?? undefined),
+      getAllMaterials(),
+      getFavorite(product.productID),
+    ],
+  );
 
   // 3. エラーチェック
   if (
@@ -114,6 +150,7 @@ export async function itemInfo(params: {
       userName: user.nickName,
       userImage,
     },
+    star: star,
   };
 }
 export async function addCartServerAction(params: {

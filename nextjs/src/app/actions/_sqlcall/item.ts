@@ -7,15 +7,28 @@ import {
   tags,
   users,
 } from "@/app/lib/_sql/_schema";
-import { readDatabase , writeDatabase} from "@/app/lib/_sql/sqlConnect";
+import { readDatabase, writeDatabase } from "@/app/lib/_sql/sqlConnect";
 import { and, eq, like, inArray } from "drizzle-orm";
 
-export async function getItemsByUserId(params: { id: number }) {
+export async function getItemsByUserId(params: {
+  id: number;
+  isShare?: { isShare: boolean; userid: number };
+}) {
   try {
     const result = await readDatabase
       .select()
       .from(products)
-      .where(eq(products.creatorID, params.id));
+      .where(
+        and(
+          eq(products.creatorID, params.id),
+          params.isShare
+            ? and(
+                eq(products.isShare, params.isShare.isShare),
+                eq(products.creatorID, params.isShare.userid),
+              )
+            : eq(products.isShare, false),
+        ),
+      );
     return { data: result, error: null };
   } catch (err) {
     console.log(err);
@@ -24,6 +37,7 @@ export async function getItemsByUserId(params: { id: number }) {
 export async function getItemByUserAndProductName(params: {
   name: string;
   productName: string;
+  isShare?: { isShare: boolean; userid: number };
 }) {
   try {
     const result = await readDatabase
@@ -34,6 +48,12 @@ export async function getItemByUserAndProductName(params: {
         and(
           eq(users.nickName, params.name),
           eq(products.name, params.productName),
+          params.isShare
+            ? and(
+                eq(products.isShare, params.isShare.isShare),
+                eq(products.creatorID, params.isShare.userid),
+              )
+            : eq(products.isShare, true),
         ),
       );
     return { data: result, error: null };
@@ -41,30 +61,30 @@ export async function getItemByUserAndProductName(params: {
     return { data: null, error: err };
   }
 }
-export async function getProductDetailsById(params: { id: number }) {
-  try {
-    const result = await readDatabase
-      .select()
-      .from(productDetails)
-      .where(eq(productDetails.productDetailID, params.id));
-    return { data: result, error: null };
-  } catch (err) {
-    return { data: null, error: err };
-  }
-}
-export async function getUserByProductDetailId(params: { id: number }) {
-  try {
-    const result = await readDatabase
-      .select({ user: users })
-      .from(productDetails)
-      .leftJoin(products, eq(productDetails.productID, products.productID))
-      .leftJoin(users, eq(products.creatorID, users.id))
-      .where(eq(productDetails.productDetailID, params.id));
-    return { data: result, error: null };
-  } catch (err) {
-    return { data: null, error: err };
-  }
-}
+// export async function getProductDetailsById(params: { id: number }) {
+//   try {
+//     const result = await readDatabase
+//       .select()
+//       .from(productDetails)
+//       .where(eq(productDetails.productDetailID, params.id));
+//     return { data: result, error: null };
+//   } catch (err) {
+//     return { data: null, error: err };
+//   }
+// }
+// export async function getUserByProductDetailId(params: { id: number }) {
+//   try {
+//     const result = await readDatabase
+//       .select({ user: users })
+//       .from(productDetails)
+//       .leftJoin(products, eq(productDetails.productID, products.productID))
+//       .leftJoin(users, eq(products.creatorID, users.id))
+//       .where(eq(productDetails.productDetailID, params.id));
+//     return { data: result, error: null };
+//   } catch (err) {
+//     return { data: null, error: err };
+//   }
+// }
 export async function getItemTags(params: { productID: number }) {
   try {
     const result = await readDatabase
@@ -144,12 +164,14 @@ export async function getItem({
   search = undefined,
   StrictUser = false,
   StrictTag = false,
+  isShare = { isShare: true, userID: undefined },
 }: {
   offset?: number;
   limit?: number;
   search?: string;
   StrictUser?: boolean;
   StrictTag?: boolean;
+  isShare?: { isShare: boolean; userID: number | undefined };
 }) {
   try {
     const conditions = [];
@@ -185,14 +207,32 @@ export async function getItem({
                   eq(tags.categorieID, categories.categoriesID),
                 )
                 .where(
-                  StrictTag
-                    ? eq(categories.name, tagQuery)
-                    : like(categories.name, `%${tagQuery}%`),
+                  and(
+                    StrictTag
+                      ? eq(categories.name, tagQuery)
+                      : like(categories.name, `%${tagQuery}%`),
+                    isShare && isShare.userID != undefined
+                      ? and(
+                          eq(products.isShare, isShare.isShare),
+                          eq(products.creatorID, isShare.userID),
+                        )
+                      : eq(products.isShare, true),
+                  ),
                 ),
             ),
           );
         } else {
-          conditions.push(like(products.name, `%${term}%`));
+          conditions.push(
+            and(
+              like(products.name, `%${term}%`),
+              isShare && isShare.userID != undefined
+                ? and(
+                    eq(products.isShare, isShare.isShare),
+                    eq(products.creatorID, isShare.userID),
+                  )
+                : eq(products.isShare, true),
+            ),
+          );
         }
       }
     }

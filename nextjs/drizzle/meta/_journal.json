@@ -15,6 +15,20 @@
       "when": 1768579338110,
       "tag": "0001_funny_dracula",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1768807772124,
+      "tag": "0002_organic_roland_deschain",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1768808722202,
+      "tag": "0003_next_zarek",
+      "breakpoints": true
     }
   ]
 }

@@ -58,12 +58,10 @@ export default async function ItemPage({ params }: Props) {
 }
 
 function RightInfo({ item }: { item: itemInfoType | null }) {
-  const rating = "3.5";
-
   return (
     <div className="w-full max-w-lg rounded-2xl bg-white text-wrap wrap-anywhere">
       <p className="mb-4 text-2xl font-bold text-gray-900">{item?.title}</p>
-      <Tag tag={item?.tag ?? []} rating={rating} />
+      <Tag tag={item?.tag ?? []} rating={item?.star ?? 0} />
       <div className="flex"></div>
       <AddCart item={item} />
 
@@ -99,10 +97,10 @@ function StarRating({ rating }: { rating: number }) {
     </div>
   );
 }
-const Tag = ({ tag, rating }: { tag: string[]; rating: string }) => {
+const Tag = ({ tag, rating }: { tag: string[]; rating: number }) => {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-4">
-      <StarRating rating={parseFloat(rating)} />
+      <StarRating rating={rating} />
       <span className="text-sm text-gray-600">({rating})</span>
       <div className="flex flex-wrap items-center gap-2">
         {tag.map((e, k) => (
