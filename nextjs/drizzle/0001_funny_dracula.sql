@@ -1,0 +1,1 @@
+ALTER TABLE "T_users" ADD COLUMN "C_avator" varchar(255) DEFAULT 'default/userIcon1.png';

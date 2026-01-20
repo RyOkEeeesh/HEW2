@@ -70,7 +70,11 @@ export default function MainNavgation({
           <p className="w-fit text-center text-nowrap text-white">マンホール</p>
           <div className="logo size-15" />
         </Link>
-        <Suspense fallback={<div className="h-[50%] w-[50%] bg-white/20 animate-pulse rounded-2xl" />}>
+        <Suspense
+          fallback={
+            <div className="h-[50%] w-[50%] animate-pulse rounded-2xl bg-white/20" />
+          }
+        >
           <SearchInput onSearch={onSearch} />
         </Suspense>
         <div className="flex items-center justify-center gap-5">

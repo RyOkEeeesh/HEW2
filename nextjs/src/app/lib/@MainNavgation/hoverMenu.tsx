@@ -26,7 +26,7 @@ export default function HoverMenu() {
         カスタムマンホール
       </Link>
 
-      <a href="/original" className={sty}>
+      <a href="/listing" className={sty}>
         <SquarePen strokeWidth={3} />
         出品
       </a>

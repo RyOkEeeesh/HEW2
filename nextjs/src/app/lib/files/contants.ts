@@ -13,8 +13,8 @@ const s3 = new S3Client({
 });
 
 
-export async function getMainImage(key: string, bucketName: string = 'image') {
-  console.log(`[getMainImage] Bucket: ${bucketName}, Key: ${key}`);
+export async function loadImage(key: string, bucketName: string = 'image') {
+  console.log(`[loadImage] Bucket: ${bucketName}, Key: ${key}`);
   try {
     const res = await s3.send(
       new GetObjectCommand({
@@ -22,13 +22,32 @@ export async function getMainImage(key: string, bucketName: string = 'image') {
         Key: key,
       })
     );
-    console.log(`[getMainImage] Success, ContentLength: ${res.ContentLength}`);
+    console.log(`[loadImage] Success, ContentLength: ${res.ContentLength}`);
     if (!res.Body) {
       throw new Error("No body");
     }
     return Buffer.from(await res.Body.transformToByteArray());
   } catch (error) {
-    console.error(`[getMainImage] Error fetching ${key} from ${bucketName}:`, error);
+    console.error(`[loadImage] Error fetching ${key} from ${bucketName}:`, error);
     throw error;
   }
+}
+export async function saveImage(key: string, body: string, bucketName: string = 'image') {
+  console.log(`[saveImage] Bucket: ${bucketName}, Key: ${key}`);
+  try {
+    const res = await s3.send(
+      new PutObjectCommand({
+        Body: body,
+        Bucket: bucketName,
+        Key: key,
+      }));
+  }
+  catch (error) {
+    console.error(`[saveImage] Error fetching ${key} from ${bucketName}:`, error);
+    throw error;
+  }
+  
+}
+export async function get3dFile(key:string) {
+  
 }

@@ -13,6 +13,7 @@ CREATE TABLE "T_users" (
 	"C_birth_date" date,
 	"C_phone_number" varchar(20),
 	"C_introduction" varchar(255),
+	"C_like_delivery_company" integer,
 	"C_prefecture_id" integer,
 	CONSTRAINT "T_users_C_nickname_unique" UNIQUE("C_nickname"),
 	CONSTRAINT "T_users_C_email_unique" UNIQUE("C_email")
@@ -34,9 +35,11 @@ CREATE TABLE "T_products" (
 	"C_product_id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "T_products_C_product_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
 	"C_product_name" varchar(255) NOT NULL,
 	"C_product_description" varchar(255) NOT NULL,
-	"C_creator_id" integer,
+	"C_creator_id" integer NOT NULL,
 	"C_listing_date" date NOT NULL,
-	"C_amount" integer
+	"C_amount" integer,
+	"C_is_share" boolean,
+	"C_image_count" integer
 );
 --> statement-breakpoint
 CREATE TABLE "T_categories" (
@@ -74,7 +77,7 @@ CREATE TABLE "T_size" (
 --> statement-breakpoint
 CREATE TABLE "T_favorites" (
 	"C_favorite_id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "T_favorites_C_favorite_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
-	"C_product_detail_id" integer NOT NULL,
+	"C_product_id" integer NOT NULL,
 	"C_user_id" integer NOT NULL
 );
 --> statement-breakpoint
@@ -93,7 +96,7 @@ CREATE TABLE "T_payment_methods" (
 CREATE TABLE "T_sales" (
 	"C_sales_id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "T_sales_C_sales_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
 	"C_user_id" integer NOT NULL,
-	"C_sales_date" date,
+	"C_sales_date" date NOT NULL,
 	"C_cart" boolean
 );
 --> statement-breakpoint
@@ -106,18 +109,20 @@ CREATE TABLE "T_sales_details" (
 );
 --> statement-breakpoint
 CREATE TABLE "T_delivery" (
-	"C_delivery_id" uuid PRIMARY KEY DEFAULT uuid_generate_v7() NOT NULL,
+	"C_delivery_id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"C_sales_id" integer NOT NULL,
 	"C_delivery_company_id" integer NOT NULL,
 	"C_delivery_status_id" integer NOT NULL,
 	"C_destination_address" varchar(255) NOT NULL,
 	"C_tracking_number" varchar(255),
-	"C_delivery_date" date
+	"C_delivery_date" date,
+	CONSTRAINT "T_delivery_C_sales_id_unique" UNIQUE("C_sales_id")
 );
 --> statement-breakpoint
 CREATE TABLE "T_delivery_company" (
 	"C_company_id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "T_delivery_company_C_company_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
-	"C_company_name" varchar(255)
+	"C_company_name" varchar(255),
+	"C_value" integer
 );
 --> statement-breakpoint
 CREATE TABLE "T_delivery_status" (
@@ -136,7 +141,7 @@ ALTER TABLE "T_tags" ADD CONSTRAINT "T_tags_C_categorie_id_T_categories_C_catego
 ALTER TABLE "T_tags" ADD CONSTRAINT "T_tags_C_product_id_T_products_C_product_id_fk" FOREIGN KEY ("C_product_id") REFERENCES "public"."T_products"("C_product_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "T_items" ADD CONSTRAINT "T_items_C_size_id_T_size_C_size_id_fk" FOREIGN KEY ("C_size_id") REFERENCES "public"."T_size"("C_size_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "T_items" ADD CONSTRAINT "T_items_C_material_id_T_material_C_material_id_fk" FOREIGN KEY ("C_material_id") REFERENCES "public"."T_material"("C_material_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "T_favorites" ADD CONSTRAINT "T_favorites_C_product_detail_id_T_product_details_C_product_detail_id_fk" FOREIGN KEY ("C_product_detail_id") REFERENCES "public"."T_product_details"("C_product_detail_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "T_favorites" ADD CONSTRAINT "T_favorites_C_product_id_T_products_C_product_id_fk" FOREIGN KEY ("C_product_id") REFERENCES "public"."T_products"("C_product_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "T_favorites" ADD CONSTRAINT "T_favorites_C_user_id_T_users_C_user_id_fk" FOREIGN KEY ("C_user_id") REFERENCES "public"."T_users"("C_user_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "T_payments" ADD CONSTRAINT "T_payments_C_user_id_T_users_C_user_id_fk" FOREIGN KEY ("C_user_id") REFERENCES "public"."T_users"("C_user_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "T_payments" ADD CONSTRAINT "T_payments_C_payment_method_id_T_payment_methods_C_payment_method_id_fk" FOREIGN KEY ("C_payment_method_id") REFERENCES "public"."T_payment_methods"("C_payment_method_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint

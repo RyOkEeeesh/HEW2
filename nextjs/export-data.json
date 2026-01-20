@@ -10,7 +10,8 @@
       "phone": null,
       "introduction": null,
       "likeDelivery": null,
-      "prefecture": null
+      "prefecture": null,
+      "avatorImage": "default/userIcon1.png"
     },
     {
       "id": 1,
@@ -22,7 +23,8 @@
       "phone": null,
       "introduction": "ああああああああああああああああああああああああ",
       "likeDelivery": 3,
-      "prefecture": null
+      "prefecture": null,
+      "avatorImage": "default/userIcon1.png"
     },
     {
       "id": 3,
@@ -34,7 +36,8 @@
       "phone": null,
       "introduction": null,
       "likeDelivery": 3,
-      "prefecture": null
+      "prefecture": null,
+      "avatorImage": "default/userIcon1.png"
     }
   ],
   "prefectures": [],
@@ -46,7 +49,9 @@
       "description": "2025年度大阪万博のマンホールです",
       "creatorID": 1,
       "listingDate": "2025-11-08",
-      "amount": 500
+      "amount": 500,
+      "isShare":  true,
+      "productImageCount": null
     },
     {
       "productID": 2,
@@ -54,7 +59,9 @@
       "description": "Test Description",
       "creatorID": 3,
       "listingDate": "2025-12-06",
-      "amount": 1000
+      "amount": 1000,
+      "isShare":  true,
+      "productImageCount": null
     },
     {
       "productID": 3,
@@ -62,7 +69,9 @@
       "description": "てすと",
       "creatorID": 1,
       "listingDate": "2025-12-06",
-      "amount": 0
+      "amount": 0,
+      "isShare":  true,
+      "productImageCount": null
     },
     {
       "productID": 4,
@@ -70,7 +79,9 @@
       "description": "test",
       "creatorID": 1,
       "listingDate": "2025-12-06",
-      "amount": 2
+      "amount": 2,
+      "isShare":  true,
+      "productImageCount": null
     },
     {
       "productID": 5,
@@ -78,7 +89,9 @@
       "description": "あああ\r\n",
       "creatorID": 3,
       "listingDate": "2025-12-08",
-      "amount": 0
+      "amount": 0,
+      "isShare":  true,
+      "productImageCount": null
     },
     {
       "productID": 6,
@@ -86,7 +99,9 @@
       "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "creatorID": 3,
       "listingDate": "2025-12-08",
-      "amount": 9999999
+      "amount": 9999999,
+      "isShare":  true,
+      "productImageCount": null
     }
   ],
   "productDetails": [
@@ -302,7 +317,23 @@
       "name": "TPU"
     }
   ],
-  "favorites": [],
+  "favorites": [
+    {
+      "favoriteID": 3,
+      "productID": 3,
+      "userID": 3
+    },
+    {
+      "favoriteID": 4,
+      "productID": 5,
+      "userID": 3
+    },
+    {
+      "favoriteID": 5,
+      "productID": 2,
+      "userID": 3
+    }
+  ],
   "payment": [],
   "paymentMethods": [],
   "sales": [

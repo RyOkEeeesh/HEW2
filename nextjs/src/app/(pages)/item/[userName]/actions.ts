@@ -2,7 +2,7 @@
 import "server-only";
 
 import { getAvatar } from "@/app/actions/user/utilities/getavator";
-import { findUserByNickname } from "@/app/actions/_sqlcall/user";
+import { findUserByNickname, getUserByUserName } from "@/app/actions/_sqlcall/user";
 
 export interface UserProfile {
   avatar: string;
@@ -13,7 +13,7 @@ export async function getProfile(params: {
   userName: string;
 }): Promise<UserProfile | undefined> {
   const [av, user] = await Promise.all([
-    getAvatar(2),
+    getAvatar((await getUserByUserName({nickName: params.userName}))?.data?.avatorImage ?? undefined),
     findUserByNickname(params.userName),
   ]);
   if (!av || !user) return undefined;
