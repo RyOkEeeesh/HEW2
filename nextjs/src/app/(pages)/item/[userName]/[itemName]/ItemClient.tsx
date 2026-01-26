@@ -25,30 +25,30 @@ export default function LeftImage({
   const [currentIndex, setCurrentIndex] = useState(0);
   return (
     <div>
-      <TopImage 
-        image={bottomImage[currentIndex]} 
-        title={title} 
+      <TopImage
+        image={bottomImage[currentIndex]}
+        title={title}
         productId={productId}
         userId={userId}
         initialLiked={initialLiked}
       />
-      <BottmIcons
+      {/* <BottmIcons
         bottomImage={bottomImage}
         currentIndex={currentIndex}
         setCurrentIndex={setCurrentIndex}
-      />
+      /> */}
       <User user={user} />
     </div>
   );
 }
-const TopImage = ({ 
-  image, 
+const TopImage = ({
+  image,
   title,
   productId,
   userId,
-  initialLiked
-}: { 
-  image: string; 
+  initialLiked,
+}: {
+  image: string;
   title: string;
   productId: number;
   userId: number | undefined;
@@ -102,10 +102,11 @@ const BottmIcons = ({
           <div
             key={index}
             onClick={() => setCurrentIndex(index)}
-            className={`relative h-16 w-16 cursor-pointer overflow-hidden rounded-md border-2 transition-transform ${currentIndex === index
+            className={`relative h-16 w-16 cursor-pointer overflow-hidden rounded-md border-2 transition-transform ${
+              currentIndex === index
                 ? "scale-105 border-yellow-400"
                 : "border-gray-300 hover:scale-105"
-              }`}
+            }`}
           >
             <Image
               src={src}

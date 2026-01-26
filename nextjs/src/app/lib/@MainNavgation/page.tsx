@@ -42,7 +42,7 @@ export default function MainNavgation({
     }, 500); // 0.5秒後に閉じる
   };
   useEffect(() => {
-    if (status === "unauthenticated") {
+    if (status === "unauthenticated" && isLoginWindow) {
       setloginBtn(true);
     }
     if (status === "authenticated") {
@@ -78,10 +78,6 @@ export default function MainNavgation({
           <SearchInput onSearch={onSearch} />
         </Suspense>
         <div className="flex items-center justify-center gap-5">
-          <Link href="/open-store">
-            <p>テスト出店ページ</p>
-          </Link>
-
           <Link href="/cart">
             <ShoppingCart
               size={40}

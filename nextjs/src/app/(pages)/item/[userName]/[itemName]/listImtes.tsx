@@ -1,4 +1,4 @@
-'use client';
+"use client";
 import ItemViewPoint from "@/app/lib/@ItemViewStyle/page";
 
 import { ItemView } from "@/app/types/item";
@@ -10,9 +10,14 @@ export default function ItemsLists() {
     getItemServerAction().then((e) => {
       if (!e) return;
       setItems(e);
-    })
+    });
   }, []);
 
-
-  return <div className="flex w-full items-center justify-center"><div className="w-[80%]"><ItemViewPoint items={items}></ItemViewPoint></div></div>
+  return (
+    <div className="flex w-full items-center justify-center">
+      <div className="w-[80%]">
+        <ItemViewPoint items={items}></ItemViewPoint>
+      </div>
+    </div>
+  );
 }

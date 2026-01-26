@@ -167,7 +167,13 @@ export async function addOrUpdateCartItem(params: {
 /**
  * カートの注文を確定（deliveryIDを設定）
  */
-export async function confirmOrder(params: { userID: number }) {
+export async function confirmOrder(params: {
+  userID: number;
+  postName: string;
+  postNumber: string;
+  phoneNumber: string;
+  address: string;
+}) {
   try {
     // ユーザーのカートを取得
 
@@ -203,10 +209,13 @@ export async function confirmOrder(params: { userID: number }) {
       writeDatabase
         .insert(delivery)
         .values({
+          name: params.postName,
+          postNumber: params.postNumber,
+          phoneNumber: params.phoneNumber,
           salesID: cartSale.salesID,
           companyID: userDeliv?.likeDelivery ?? 1,
           status: 1,
-          address: "",
+          address: params.address,
         })
         .returning(),
     ]);

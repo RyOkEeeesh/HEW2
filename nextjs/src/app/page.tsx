@@ -65,7 +65,9 @@ function HomeContent() {
 export default function Home() {
   return (
     <MainNavgation>
-      <Suspense fallback={<div className="w-full text-center py-10">Loading...</div>}>
+      <Suspense
+        fallback={<div className="w-full py-10 text-center">Loading...</div>}
+      >
         <HomeContent />
       </Suspense>
     </MainNavgation>

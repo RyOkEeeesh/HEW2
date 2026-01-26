@@ -15,13 +15,25 @@ import Image from "next/image";
 export default function PaymentPage() {
   const [cartItems, setCartItems] = useState<ItemInfo[]>();
   const router = useRouter();
+  const [form, setForm] = useState<{
+    postName: string;
+    postNumber: string;
+    phoneNumber: string;
+    address: string;
+  }>({
+    postName: "",
+    postNumber: "",
+    phoneNumber: "",
+    address: "",
+  });
 
   useEffect(() => {
     getCart().then((result) => setCartItems(result));
   }, []);
 
   const handlePlaceOrder = async () => {
-    const result = await SetCheckoutCart();
+    if (!form) return;
+    const result = await SetCheckoutCart(form);
     if (result && result.success) {
       alert("注文が完了しました！");
       router.push("/");
@@ -45,21 +57,37 @@ export default function PaymentPage() {
                 type="text"
                 placeholder="氏名"
                 className="w-full rounded-lg border p-3"
+                value={form.postName}
+                onChange={(e) =>
+                  setForm((i) => ({ ...i, postName: e.target.value }))
+                }
               />
               <input
                 type="text"
                 placeholder="郵便番号"
                 className="w-full rounded-lg border p-3"
+                value={form.postNumber}
+                onChange={(e) =>
+                  setForm((i) => ({ ...i, postNumber: e.target.value }))
+                }
               />
               <input
                 type="text"
                 placeholder="住所"
                 className="w-full rounded-lg border p-3"
+                value={form.address}
+                onChange={(e) =>
+                  setForm((i) => ({ ...i, address: e.target.value }))
+                }
               />
               <input
                 type="text"
                 placeholder="電話番号"
                 className="w-full rounded-lg border p-3"
+                value={form.phoneNumber}
+                onChange={(e) =>
+                  setForm((i) => ({ ...i, phoneNumber: e.target.value }))
+                }
               />
             </div>
 

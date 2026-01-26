@@ -32,27 +32,23 @@ export default async function ItemPage({ params }: Props) {
 
   return (
     <MainNavgation>
-      <>
-        <div className="mt-5 flex w-full items-center justify-center gap-5">
-          {item ? (
-            <LeftImage
-              bottomImage={item.itemImage}
-              title={item.title}
-              user={{
-                userImage: item.user.userImage,
-                userName: item.user.userName,
-              }}
-              productId={item.productID}
-              userId={userId}
-              initialLiked={isLiked}
-            />
-          ) : (
-            <></>
-          )}
-          <RightInfo item={item} />
-        </div>
-        <ItemsLists />
-      </>
+      <div className="mt-5 flex w-full items-center justify-center gap-5">
+        {item ? (
+          <LeftImage
+            bottomImage={item.itemImage}
+            title={item.title}
+            user={{
+              userImage: item.user.userImage,
+              userName: item.user.userName,
+            }}
+            productId={item.productID}
+            userId={userId}
+            initialLiked={isLiked}
+          />
+        ) : null}
+        <RightInfo item={item} />
+      </div>
+      <ItemsLists />
     </MainNavgation>
   );
 }
