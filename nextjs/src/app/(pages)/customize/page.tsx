@@ -1,393 +1,670 @@
-"use client";
-import { CookiesProvider, useCookies } from 'react-cookie';
+'use client'
+
 import React, {
   forwardRef,
-  RefObject,
-  useEffect,
-  useMemo,
   useRef,
   useState,
-} from "react";
-import * as THREE from "three";
-import { ConvexGeometry } from 'three-stdlib'
-import { Canvas, ThreeEvent } from "@react-three/fiber";
-import { OrbitControls, PerspectiveCamera, GizmoHelper, GizmoViewport, GizmoViewcube, Line } from "@react-three/drei";
-import { Move, PaintBucket, Pen, Ruler, Shapes } from "lucide-react";
-import { v4 as uuid } from 'uuid';
+  useEffect,
+  useLayoutEffect,
+} from 'react';
+import { CookiesProvider, useCookies } from 'react-cookie';
+import * as THREE from 'three';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import type { ThreeEvent } from '@react-three/fiber';
+import {
+  OrbitControls,
+  PerspectiveCamera,
+  GizmoHelper,
+  GizmoViewport,
+} from '@react-three/drei';
+import { create } from 'zustand';
+import { useShallow } from 'zustand/react/shallow';
+import { getVec3Like, meshMatrixUpdate } from './threeUnits';
+import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult } from './types';
+import { fitObject } from './camCtrl';
+import { exportGroupToGLB } from './export';
 
+// ------------------------------
+// Constants & Types
+// ------------------------------
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
-const DENT = 0.07;
+const DENT = 0.2;
 const DIFFERENCE = 0.4;
+
+type Material = 'metal' | 'plastic';
+
+const materialOfColor: Record<Material, THREE.MeshStandardMaterialParameters> = {
+  metal: { color: '#666666', metalness: 0.6, roughness: 0.4 },
+  plastic: { color: '#eeeeee', metalness: 0.1, roughness: 0.8 },
+};
 
 const box1 = new THREE.Box3()
 const box2 = new THREE.Box3()
 function checkCollision(mesh1: THREE.Mesh, mesh2: THREE.Mesh): boolean {
   if (!mesh1 || !mesh2) return false
+  // updateMatrixWorldはコストがかかるため、必要なタイミングでのみ呼ぶのが良いですが、
+  // ここでは念のため呼んでおきます。
+  mesh1.updateMatrixWorld();
+  mesh2.updateMatrixWorld();
   box1.setFromObject(mesh1)
   box2.setFromObject(mesh2)
   return box1.intersectsBox(box2)
 }
 
-function getWebWorker() {
-  const CSGWorker = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    try {
-      return new Worker(new URL('./CSGWorker.ts', import.meta.url), { type: 'module' });
-    } catch (error) {
-      console.error('Failed to load CSG worker:', error);
-      return null;
-    }
-  }, []);
 
-  const islandWorker = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    try {
-      return new Worker(new URL('./islandWorker.ts', import.meta.url), { type: 'module' });
-    } catch (error) {
-      console.error('Failed to load island worker:', error);
-      return null;
-    }
-  }, []);
-
-  return { CSGWorker, islandWorker };
+// ------------------------------
+// Zustand Store (Undo/Redo Logic)
+// ------------------------------
+interface Command {
+  undo: () => void;
+  redo: () => void;
 }
 
-type EditType = 'pen' | 'line' | 'bucket' | 'shapes' | 'move';
-
-const editorOptions: Record<EditType, {
-  jsx: React.JSX.Element;
-  option: Record<string, string | number>;
-}> = {
-  pen: {
-    jsx: <Pen />,
-    option: {}
-  }, line: {
-    jsx: <Ruler />,
-    option: {}
-  }, bucket: {
-    jsx: <PaintBucket />,
-    option: {}
-  }, shapes: {
-    jsx: <Shapes />,
-    option: {}
-  }, move: {
-    jsx: <Move />,
-    option: {}
-  }
+interface DrawingState {
+  undoStack: Command[];
+  redoStack: Command[];
+  pushCommand: (cmd: Command) => void;
+  undo: () => void;
+  redo: () => void;
 }
 
-type ToolBarBtnProps = {
-  onClick: () => void;
-  children: React.ReactNode;
-}
+const useStore = create<DrawingState>((set, get) => ({
+  undoStack: [],
+  redoStack: [],
+  pushCommand: (cmd) => {
+    set((state) => ({
+      undoStack: [...state.undoStack, cmd],
+      redoStack: [],
+    }));
+  },
+  undo: () => {
+    const { undoStack, redoStack } = get();
+    if (undoStack.length === 0) return;
+    const cmd = undoStack[undoStack.length - 1];
+    cmd.undo();
+    set({
+      undoStack: undoStack.slice(0, -1),
+      redoStack: [...redoStack, cmd],
+    });
+  },
+  redo: () => {
+    const { undoStack, redoStack } = get();
+    if (redoStack.length === 0) return;
+    const cmd = redoStack[redoStack.length - 1];
+    cmd.redo();
+    set({
+      redoStack: redoStack.slice(0, -1),
+      undoStack: [...undoStack, cmd],
+    });
+  },
+}));
 
-function ToolBarBtn({ onClick, children }: ToolBarBtnProps) {
-  return <button className="h-10 w-10 flex items-center justify-center" onClick={onClick}>{children}</button>
-}
-
-function ToolBar() {
-  function handleBtnClick(type: EditType) {
-    // if (editor !== type) setEditor(type);
-  }
-  return (
-    <nav className="flex gap-4">
-      {/* {Object.entries(editorOptions).map(([k, v]) => (<ToolBarBtn key={k} onClick={() => handleBtnClick(k as EditType)}>{v.jsx}</ToolBarBtn>))} */}
-    </nav>
-  )
-}
-
-function ToolOption() {
-  const [cookies, setCookie, removeCookie] = useCookies(['customize-options']);
-  console.log(cookies)
-  return null;
-}
-
-const HOVER_CLR = '#ffb9f0';
-
-type Material = "metal" | "plastic";
-
-const materialOfColor: Record<
-  Material,
-  ConstructorParameters<typeof THREE.MeshStandardMaterial>[0]
-> = {
-  metal: { color: "#666666", metalness: 0.2, roughness: 0.8 },
-  plastic: { color: "#eeeeee", metalness: 0.1, roughness: 0.8 },
-};
-
-type MeshProps = {
-  mat: Material;
-  onPointerDown: (e: ThreeEvent<PointerEvent>) => void;
-  onPointerMove: (e: ThreeEvent<PointerEvent>) => void;
-  onPointerUp: (e: ThreeEvent<PointerEvent>) => void;
-};
-
-const ManholeMesh = forwardRef<THREE.Mesh, MeshProps>(({ mat, onPointerDown, onPointerMove, onPointerUp }, ref) => {
-  const points = [
-    new THREE.Vector2(),
-    new THREE.Vector2(EXTERNAL_SHAPE, 0),
-    new THREE.Vector2(EXTERNAL_SHAPE, THICKNESS),
-    new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS),
-    new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS - DENT)
-  ];
-
-  return (
-    <>
-      <mesh position={[0, -THICKNESS / 2, 0]}>
-        <latheGeometry args={[points, 128]} />
-        <meshStandardMaterial {...materialOfColor[mat]} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh
-        ref={ref}
-        position={[0, THICKNESS / 2 - DENT, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-      >
-        <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
-      </mesh>
-    </>
-  );
-});
-
-type HistoryStep = {
-  meshId: string;
-  isConvex: boolean;
-};
-
-type MeshJson = {
-  geoId: string;
-  matId: string[];
-  matrix: number[];
-}
-
-function getMats(mesh: THREE.Mesh): THREE.Material[] {
-  return Array.isArray(mesh.material) ? [...mesh.material] : [mesh.material];
-}
-
-function meshAttrDispose(mesh: THREE.Mesh) {
-  mesh.geometry?.dispose();
-  getMats(mesh).forEach(m => m.dispose());
-}
-
-function Scene() {
-  const editMap = new Map<string, string[]>();
-  const meshMap = new Map<string, MeshJson>();
-  const geoMap = new Map<string, Float32Array>();
-  const matMap = new Map<string, THREE.MeshStandardMaterial>();
-
-  function setMeshForMap(attr: {}, isConvex: boolean) {
-    const mats = getMats(mesh);
-    !editMap.has(mesh.uuid) && editMap.set(mesh.uuid, []);
-    !meshMap.has(mesh.uuid) && meshMap.set(
-      mesh.uuid,
-      {
-        geoId: mesh.geometry.uuid,
-        matId: [...mats.map(m => {
-          !matMap.has(m.uuid) && matMap.set(m.uuid, m as THREE.MeshStandardMaterial);
-          return m.uuid
-        })],
-        matrix: mesh.matrix.toArray()
-      }
-    );
-    !geoMap.has(mesh.geometry.uuid) && geoMap.set(
-      mesh.geometry.uuid,
-      new Float32Array(mesh.geometry.attributes.position.array)
-    );
-  }
-
-  const [history, setHistory] = useState<HistoryStep[][]>([]);
-  // const [tmpConvexMesh, setTmpConvexMesh] = useState<THREE.Mesh | null>(null);
-  const [current, setCurrent] = useState<number>(null!);
-  const groupRef = useRef<THREE.Group>(null!);
-  const camera = useRef<THREE.PerspectiveCamera>(null!);
-  const material = 'metal';
-  const editMeshRef = useRef<THREE.Mesh>(null!);
-  const lineRef = useRef(null!);
-  const [linePoints, setLinePoints] = useState<THREE.Vector3[]>([new THREE.Vector3()]);
+// ------------------------------
+// WebWorker Hook
+// ------------------------------
+export function useWebWorker() {
+  const csgWorkerRef = useRef<Worker | null>(null);
+  const islWorkerRef = useRef<Worker | null>(null);
 
   useEffect(() => {
-    if (!editMeshRef.current || !lineRef.current) return;
-    const tmpMesh = new THREE.Mesh(
-      editMeshRef.current.geometry.clone(),
-      new THREE.MeshStandardMaterial(materialOfColor[material])
-    );
-    tmpMesh.position.copy(editMeshRef.current.position);
-    tmpMesh.rotation.copy(editMeshRef.current.rotation);
-    tmpMesh.updateMatrix();
-    tmpMesh.updateMatrixWorld();
-    setMeshForMap(tmpMesh);
-    setHistory([[{ meshId: tmpMesh.uuid, isConvex: false }]]);
-    setCurrent(0);
-    tmpMesh.geometry.dispose();
-    tmpMesh.material.dispose();
+    // Workerのパスは環境に合わせて調整してください
+    const csg = new Worker(new URL('./CSGWorker.ts', import.meta.url), { type: 'module' });
+    const isl = new Worker(new URL('./islWorker.ts', import.meta.url), { type: 'module' });
+    csgWorkerRef.current = csg;
+    islWorkerRef.current = isl;
+    return () => {
+      csg.terminate();
+      isl.terminate();
+    };
   }, []);
 
-  // useEffect(() => {
-  //   if (!tmpConvexMesh) return;
-  //   setMeshForMap(tmpConvexMesh);
-  //   const newHistory = [...history[current], { meshId: tmpConvexMesh.uuid, isConvex: true }];
-  //   setHistory([...history, newHistory]);
-  //   setCurrent(c => c + 1);
-  //   meshAttrDispose(tmpConvexMesh);
-  //   setTmpConvexMesh(null);
-  // }, [tmpConvexMesh]);
+  function postCsgWorker(geoA: THREE.BufferGeometry, geoB: THREE.BufferGeometry, type: CSGType): Promise<CSGResult> {
+    return new Promise((resolve, reject) => {
+      const CSGWorker = csgWorkerRef.current;
+      if (!CSGWorker) return reject(new Error('CSGWorker not initialized'));
 
-  const [isDrawing, setIsDrawing] = useState<boolean>(false);
+      const handleMessage = (e: MessageEvent<CSGResult>) => {
+        CSGWorker.removeEventListener('message', handleMessage);
+        CSGWorker.removeEventListener('error', handleError);
+        if (e.data.success) resolve(e.data);
+        else reject(new Error(e.data.error || 'CSG calculation failed'));
+      };
+
+      const handleError = (err: ErrorEvent) => {
+        CSGWorker.removeEventListener('message', handleMessage);
+        CSGWorker.removeEventListener('error', handleError);
+        reject(err);
+      };
+
+      CSGWorker.addEventListener('message', handleMessage);
+      CSGWorker.addEventListener('error', handleError);
+
+      // indexがない場合のフォールバック
+      const indexA = geoA.index ? geoA.index.array.slice() : undefined;
+      const indexB = geoB.index ? geoB.index.array.slice() : undefined;
+
+      const msg: CSGMsg = {
+        type,
+        obj: {
+          positionA: geoA.attributes.position.array.slice(),
+          normalA: geoA.attributes.normal.array.slice(),
+          indexA: indexA,
+          positionB: geoB.attributes.position.array.slice(),
+          normalB: geoB.attributes.normal.array.slice(),
+          indexB: indexB,
+        }
+      };
+
+      const transfer: ArrayBufferLike[] = [
+        msg.obj.positionA.buffer,
+        msg.obj.normalA.buffer,
+        msg.obj.positionB.buffer,
+        msg.obj.normalB.buffer,
+      ];
+      if (msg.obj.indexA) transfer.push(msg.obj.indexA.buffer);
+      if (msg.obj.indexB) transfer.push(msg.obj.indexB.buffer);
+
+      CSGWorker.postMessage(msg, transfer);
+    });
+  };
+
+  function postIslWorker(mesh: THREE.Mesh): Promise<IslResult> {
+    return new Promise((resolve, reject) => {
+      const islWorker = islWorkerRef.current;
+      if (!islWorker) return reject(new Error('IslWorker not initialized'));
+
+      const handleMessage = (e: MessageEvent<IslResult>) => {
+        islWorker.removeEventListener('message', handleMessage);
+        islWorker.removeEventListener('error', handleError);
+        if (e.data.success) resolve(e.data);
+        else reject(new Error(e.data.error || 'IslWorker calculation failed'));
+      };
+
+      const handleError = (err: ErrorEvent) => {
+        islWorker.removeEventListener('message', handleMessage);
+        islWorker.removeEventListener('error', handleError);
+        reject(err);
+      };
+
+      islWorker.addEventListener('message', handleMessage);
+      islWorker.addEventListener('error', handleError);
+
+      const geo = mesh.geometry.clone();
+
+      const msg: IslMsg = {
+        positions: geo.attributes.position.array.slice(),
+        normals: geo.attributes.normal.array.slice(),
+      };
+      const transfer: ArrayBufferLike[] = [
+        msg.positions.buffer,
+        msg.normals.buffer,
+      ];
+
+      islWorker?.postMessage(msg, transfer);
+    })
+  }
+
+  return { postCsgWorker, postIslWorker };
+}
+
+// ------------------------------
+// Geometry Helpers
+// ------------------------------
+const tmpDir = new THREE.Vector2();
+const tmpNormal = new THREE.Vector2();
+
+function updateGeometry(geo: THREE.BufferGeometry, points: THREE.Vector2Like[]) {
+  if (points.length < 2) {
+    geo.deleteAttribute('position');
+    geo.setIndex(null);
+    return;
+  }
+
+  const radius = 0.1;
+  const depth = DENT;
+  const vertices: number[] = [];
+  const indices: number[] = [];
+
+  for (let i = 0; i < points.length; i++) {
+    const curr = points[i];
+
+    if (i < points.length - 1)
+      tmpDir.set(points[i + 1].x - curr.x, points[i + 1].y - curr.y).normalize();
+    else if (i > 0)
+      tmpDir.set(curr.x - points[i - 1].x, curr.y - points[i - 1].y).normalize();
+
+    tmpNormal.set(-tmpDir.y, tmpDir.x).multiplyScalar(radius);
+
+    // 0:上左, 1:上右, 2:底左, 3:底右
+    // 上面を depth (Z=0.2), 底面を 0 (Z=0) と仮定
+    vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, depth);
+    vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, depth);
+    vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, 0);
+    vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, 0);
+
+    const currIdx = 4 * i;
+
+    // 蓋 (始点)
+    if (i === 0) {
+      indices.push(currIdx + 0, currIdx + 2, currIdx + 1);
+      indices.push(currIdx + 1, currIdx + 2, currIdx + 3);
+    }
+
+    // 側面・上面・底面
+    if (i > 0) {
+      const prev = 4 * (i - 1);
+      // 上面
+      indices.push(prev + 0, prev + 1, currIdx + 0);
+      indices.push(prev + 1, currIdx + 1, currIdx + 0);
+      // 底面
+      indices.push(prev + 2, currIdx + 2, prev + 3);
+      indices.push(prev + 3, currIdx + 2, currIdx + 3);
+      // 側面
+      indices.push(prev + 0, currIdx + 0, prev + 2);
+      indices.push(prev + 2, currIdx + 0, currIdx + 2);
+      indices.push(prev + 1, prev + 3, currIdx + 1);
+      indices.push(prev + 3, currIdx + 3, currIdx + 1);
+    }
+
+    // 蓋 (終点)
+    if (i === points.length - 1 && i > 0) {
+      indices.push(currIdx + 0, currIdx + 1, currIdx + 2);
+      indices.push(currIdx + 1, currIdx + 3, currIdx + 2);
+    }
+  }
+
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  // UVは省略
+}
+
+// ------------------------------
+// Components
+// ------------------------------
+const ManholeMesh = forwardRef<THREE.Mesh, { mat: Material;[key: string]: any }>(
+  ({ mat, ...props }, ref) => {
+    const lathePoints = [
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(EXTERNAL_SHAPE, 0),
+      new THREE.Vector2(EXTERNAL_SHAPE, THICKNESS),
+      new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS),
+      new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS - DENT - 0.1),
+      new THREE.Vector2(0, THICKNESS - DENT - 0.1),
+    ];
+
+    return (
+      <>
+        <mesh position={[0, -THICKNESS / 2, 0]}>
+          <latheGeometry args={[lathePoints, 128]} />
+          <meshStandardMaterial {...materialOfColor[mat as Material]} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh
+          ref={ref}
+          position={[0, THICKNESS / 2 - DENT, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          {...props}
+        >
+          <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
+          <meshStandardMaterial transparent opacity={0} />
+        </mesh>
+      </>
+    );
+  }
+);
+
+type SceneProps = {
+  trigger: boolean;
+}
+
+function Scene({ trigger }: SceneProps) {
+  const { gl, camera, size, scene } = useThree()
+  const exportGroupRef = useRef<THREE.Group>(null!);
+  const cameraPosRef = useRef<THREE.Vector3>(new THREE.Vector3());
+
+  useLayoutEffect(() => {
+    if (!exportGroupRef.current) return;
+    const cam = camera as THREE.PerspectiveCamera;
+    fitObject(cam, exportGroupRef.current, 1.1);
+    cam.updateProjectionMatrix();
+    cameraPosRef.current.copy(cam.position);
+    console.log(cameraPosRef.current)
+  }, [camera, exportGroupRef.current]);
+
+  useEffect(() => {
+    if (!trigger) return;
+    exportGroupToGLB(exportGroupRef.current);
+
+    const cam = camera as THREE.PerspectiveCamera;
+    const prev = { ...size, cam: { ...cam.position } }
+
+    requestAnimationFrame(() => {
+      gl.setSize(512, 512);
+      cam.position.copy(cameraPosRef.current);
+      camera.lookAt(0, 0, 0);
+      cam.aspect = 1;
+      cam.updateProjectionMatrix();
+
+      gl.render(scene, cam);
+      gl.domElement.toBlob((blob) => {
+        if (!blob) return;
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'screenshot.png';
+        a.click();
+
+        URL.revokeObjectURL(url);
+      }, 'image/png');
+    });
+
+    requestAnimationFrame(() => {
+      gl.setSize(prev.width, prev.height);
+      cam.position.copy(prev.cam);
+      cam.aspect = prev.width / prev.height;
+      cam.updateProjectionMatrix();
+      gl.render(scene, cam);
+    });
+
+  }, [trigger]);
+
+  const convexGroupRef = useRef<THREE.Group>(null!);
+  const concaveGroupRef = useRef<THREE.Group>(null!);
+
+  const editMeshRef = useRef<THREE.Mesh>(null!);
+  const drawingMeshRef = useRef<THREE.Mesh>(null!);
+
+  const [isDrawing, setIsDrawing] = useState(false);
   const pointsRef = useRef<THREE.Vector2Like[]>([]);
+  const isPointsUpdateRef = useRef(false);
 
-  const displayMeshes = useMemo(() => {
-    if (current === null || !history[current]) return [];
-    return history[current].map(step => )
-  }, [current, history]);
+  const { postCsgWorker, postIslWorker } = useWebWorker();
+  const pushCommand = useStore((state) => state.pushCommand);
 
-  function getVec2Like(v: THREE.Vector2Like | THREE.Vector3Like): THREE.Vector2Like {
-    return { x: v.x, y: v.y };
-  }
-
-  function getVec3Like(v: THREE.Vector2Like | THREE.Vector3Like): THREE.Vector3Like {
-    return { x: v.x, y: v.y, z: ('z' in v) ? (v.z ?? 0) : 0 };
-  }
-
-  // 1. 計算用の作業用変数をまとめて準備（これらはメモリ上で使い回される）
-  const tmpDir = useRef(new THREE.Vector2());
-  const tmpNormal = useRef(new THREE.Vector2());
-
-  function generateStrokePoints(points: THREE.Vector2Like[], radius: number) {
-    const vertices: THREE.Vector2Like[] = [];
-
-    for (let i = 0; i < points.length; i++) {
-      const curr = points[i];
-
-      // --- ① 進行方向（dir）を計算 ---
-      if (i < points.length - 1)
-        // points[i+1] - points[i]
-        tmpDir.current.set(points[i + 1].x - curr.x, points[i + 1].y - curr.y).normalize();
-      else if (i > 0)
-        // points[i] - points[i-1]
-        tmpDir.current.set(curr.x - points[i - 1].x, curr.y - points[i - 1].y).normalize();
-
-      // --- ② 法線（normal）を計算 ---
-      // 2Dの法線は (x, y) -> (-y, x)
-      tmpNormal.current.set(-tmpDir.current.y, tmpDir.current.x).multiplyScalar(radius);
-
-      // --- ③ 左側の頂点を追加 ---
-      // current + normal
-      vertices.push({
-        x: curr.x + tmpNormal.current.x,
-        y: curr.y + tmpNormal.current.y
-      });
-
-      // --- ④ 右側の頂点を追加 ---
-      // current - normal
-      vertices.push({
-        x: curr.x - tmpNormal.current.x,
-        y: curr.y - tmpNormal.current.y
-      });
+  useFrame(() => {
+    if (isDrawing && isPointsUpdateRef.current && drawingMeshRef.current) {
+      updateGeometry(drawingMeshRef.current.geometry, pointsRef.current);
+      isPointsUpdateRef.current = false;
     }
+  });
 
-    return vertices;
-  }
 
-  function toFloat32Arr(v: THREE.Vector2Like[] | THREE.Vector3Like[]): Float32Array {
-    const positions = new Float32Array(v.length * 3);
-    for (let i = 0; i < v.length; i++) {
-      const p = v[i];
-      const i3 = i * 3;
-      positions[i3 + 0] = p.x;
-      positions[i3 + 1] = p.y;
-      positions[i3 + 2] = ('z' in v ? (v.z ?? 0) : 0) as number;
+  useEffect(() => {
+    if (!editMeshRef.current || !concaveGroupRef.current) return;
+    const mesh = new THREE.Mesh(
+      editMeshRef.current.geometry.clone(),
+      new THREE.MeshStandardMaterial({ wireframe: true }) // 確認用にNormalMaterialを使用
+    );
+    // 初期位置合わせ
+    mesh.position.copy(editMeshRef.current.position);
+    mesh.position.y += 0.1; // 視認用オフセット
+    mesh.rotation.copy(editMeshRef.current.rotation);
+    mesh.updateMatrixWorld();
+
+    concaveGroupRef.current.add(mesh);
+  }, []);
+
+  /**
+     * 描画されたメッシュ(cutter)を使って、targetMeshをくり抜く
+     */
+  async function applySubtraction(targetMesh: THREE.Mesh, cutterMesh: THREE.Mesh): Promise<THREE.Mesh | null> {
+    targetMesh.updateMatrixWorld(true);
+    cutterMesh.updateMatrixWorld(true);
+
+    // 1. ワールド座標系で計算するためにBake（ここまではOK）
+    const targetGeo = BufferGeometryUtils.mergeVertices(targetMesh.geometry.clone());
+    targetGeo.applyMatrix4(targetMesh.matrixWorld);
+
+    const cutterGeo = BufferGeometryUtils.mergeVertices(cutterMesh.geometry.clone());
+    cutterGeo.applyMatrix4(cutterMesh.matrixWorld);
+
+    try {
+      const res = await postCsgWorker(targetGeo, cutterGeo, 'sub');
+
+      if (res.success && res.result) {
+        const newGeo = new THREE.BufferGeometry();
+        newGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(res.result.position), 3));
+        newGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(res.result.normal), 3));
+        if (res.result.index) {
+          newGeo.setIndex(new THREE.BufferAttribute(new Uint32Array(res.result.index), 1));
+        }
+
+        // ===============================================
+        // ★ここが修正ポイント
+        // ワールド座標になっているジオメトリを、親(concaveGroupRef)のローカル座標に戻す
+        // ===============================================
+        if (targetMesh.parent) {
+          const inverseParentMat = targetMesh.parent.matrixWorld.clone().invert();
+          newGeo.applyMatrix4(inverseParentMat);
+        }
+
+        // メッシュ自体のTransformはリセット（ジオメトリ自体が正しい位置にあるため）
+        const newMesh = new THREE.Mesh(newGeo, targetMesh.material);
+        newMesh.castShadow = true;
+        newMesh.receiveShadow = true;
+
+        return newMesh;
+      }
+    } catch (e) {
+      console.error("CSG Error:", e);
     }
-    return positions;
+    return null;
   }
 
+  // --- Event Handlers ---
   const pointerEventTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
-  function onPointerDown(e: ThreeEvent<PointerEvent>) {
+
+  const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     if (e.button !== 0) return;
-    if (!isDrawing) setIsDrawing(true);
+    setIsDrawing(true);
     pointerEventTmpVec3.current.copy(e.point);
     editMeshRef.current.worldToLocal(pointerEventTmpVec3.current);
-    pointsRef.current = [getVec2Like(pointerEventTmpVec3.current)];
-  }
+    pointsRef.current = [{ x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y }];
+    isPointsUpdateRef.current = true;
+  };
 
-  const pointerEventLastTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
-  function onPointerMove(e: ThreeEvent<PointerEvent>) {
+  const onPointerMove = (e: ThreeEvent<PointerEvent>) => {
     if (!isDrawing) return;
     e.stopPropagation();
     pointerEventTmpVec3.current.copy(e.point);
     editMeshRef.current.worldToLocal(pointerEventTmpVec3.current)
-    const localPoint = getVec3Like(pointerEventTmpVec3.current);
-    pointerEventLastTmpVec3.current.copy(getVec3Like(pointsRef.current[pointsRef.current.length - 1]));
-    if (pointerEventLastTmpVec3.current.distanceTo(localPoint) > 0.1) pointsRef.current.push(getVec2Like(localPoint));
-  }
 
-  function onPointerUp(e: ThreeEvent<PointerEvent>) {
-    if (isDrawing /* && pointsRef.current.length > 3 */) {
-      // console.log(pointsRef.current);
-      // setLinePoints(generateStrokePoints(pointsRef.current, 0.2));
-
-      const points = [...generateStrokePoints(pointsRef.current, 0.2).map(getVec3Like)];
-      const positions = toFloat32Arr(([
-        ...points,
-        ...points.map(p => { p.x, p.y, p.z + DENT })
-      ]) as THREE.Vector3Like[]);
-      const mat = new THREE.MeshStandardMaterial({ color: 'orange' });
+    const lastPoint = pointsRef.current[pointsRef.current.length - 1];
+    if (lastPoint) {
+      const dist = Math.sqrt(Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) + Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2));
+      if (dist < 0.05) return;
     }
-    setIsDrawing(false);
+
+    pointsRef.current.push({ x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y });
+    isPointsUpdateRef.current = true;
+  };
+
+  const handleFinDrawing = async () => {
+    if (!isDrawing) return;
+
+    if (pointsRef.current.length < 2) {
+      if (drawingMeshRef.current) drawingMeshRef.current.geometry.deleteAttribute('position');
+      return;
+    }
+
+    // --- 1. Cutter (描いた形状) メッシュの作成 ---
+    const geo = new THREE.BufferGeometry();
+    updateGeometry(geo, pointsRef.current);
+
+    const cutterMesh = new THREE.Mesh(geo);
+
+    // 位置合わせ
+    cutterMesh.position.copy(drawingMeshRef.current.position);
+    cutterMesh.rotation.copy(drawingMeshRef.current.rotation);
+
+    const concaveParent = concaveGroupRef.current;
+    const children = concaveParent.children.filter(o => o instanceof THREE.Mesh) as THREE.Mesh[];
+
+    const convexParent = convexGroupRef.current;
+
+    // 衝突しているターゲットを探す
+    const targetMesh = children.find(m => checkCollision(m, cutterMesh));
+
+    if (targetMesh) {
+      // 計算実行
+      const resultMesh = await applySubtraction(targetMesh, cutterMesh);
+
+      if (resultMesh) {
+        const isl = await postIslWorker(resultMesh);
+        console.log(isl);
+        // --- 3. メッシュの入れ替えとUndo/Redo登録 ---
+
+        // シーン更新
+        concaveParent.remove(targetMesh);
+        concaveParent.add(resultMesh);
+        convexParent.add(cutterMesh)
+
+        // コマンド作成
+        const command: Command = {
+          undo: () => {
+            convexParent.remove(cutterMesh)
+            concaveParent.remove(resultMesh);
+            concaveParent.add(targetMesh);
+          },
+          redo: () => {
+            convexParent.add(cutterMesh)
+            concaveParent.remove(targetMesh);
+            concaveParent.add(resultMesh);
+          }
+        };
+
+        pushCommand(command);
+      }
+    }
+
+    // リセット
     pointsRef.current = [];
-  }
+    drawingMeshRef.current.geometry.deleteAttribute('position');
+    drawingMeshRef.current.geometry.setIndex(null);
+    // メモリリーク防止のためジオメトリ破棄
+    geo.dispose();
+    setIsDrawing(false);
+
+  };
 
   return (
     <>
-      <PerspectiveCamera makeDefault ref={camera} position={[0, 20, 0]} fov={45} />
-      <OrbitControls enableRotate={false} enablePan={true} />
+      <PerspectiveCamera makeDefault position={[0, 20, 0]} fov={45} />
+      <OrbitControls makeDefault enableRotate={!isDrawing} />
+
       <ambientLight color={0xffffff} intensity={1} />
-      <directionalLight position={[0, 30, 0]} intensity={0.7} />
-      <group ref={groupRef} rotation={[Math.PI / 4, 0, 0]}>
+      <directionalLight position={[0, 5, 0]} intensity={0.4} />
+
+      <group ref={exportGroupRef}>
         <ManholeMesh
           ref={editMeshRef}
-          mat={material}
+          mat='metal'
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
+          onPointerUp={handleFinDrawing}
+          onPointerLeave={handleFinDrawing}
         />
-        {displayMeshes.map((mesh, i) => (
-          <primitive
-            key={`history-mesh-${mesh.uuid}-${i}`}
-            object={mesh}
-          />
-        ))}
-        <Line ref={lineRef} points={linePoints} color="white" />
+
+        <group ref={convexGroupRef}></group>
+        <group ref={concaveGroupRef}></group>
+
+        {/* 描画中のプレビュー用メッシュ */}
+        <mesh
+          ref={drawingMeshRef}
+          visible={isDrawing}
+          position={[0, THICKNESS / 2 - DENT, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <bufferGeometry />
+          <meshStandardMaterial color='orange' side={THREE.DoubleSide} />
+        </mesh>
       </group>
 
-      <GizmoHelper
-        alignment="bottom-right"
-        margin={[80, 80]}
-      >
-        <GizmoViewport axisColors={['red', 'green', 'blue']} labelColor="black" />
-        <GizmoViewcube />
+      <GizmoHelper alignment='bottom-right' margin={[80, 80]}>
+        <GizmoViewport />
       </GizmoHelper>
+
     </>
   );
 }
 
-export default function App() {
-  return (
-    <>
-      <CookiesProvider>
-        <header className="h-header-h w-screen bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
-          <ToolBar />
-          <ToolOption />
-        </header>
-        <Canvas
-          className="block"
-          style={{ background: "#d4d4d4", height: "calc(100vh - var(--header-h))" }}
-        >
-          <Scene />
-        </Canvas>
-      </CookiesProvider>
-    </>
+// ------------------------------
+// UI Component (Undo/Redo Button)
+// ------------------------------
+type HtmlUIProps = {
+  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+function HtmlUI({ setTrigger }: HtmlUIProps) {
+  const { undo, redo, canUndo, canRedo } = useStore(
+    useShallow((state) => ({
+      undo: state.undo,
+      redo: state.redo,
+      canUndo: state.undoStack.length > 0,
+      canRedo: state.redoStack.length > 0,
+    }))
   );
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+        if (e.shiftKey) redo();
+        else undo();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'y') {
+        redo();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [undo, redo]);
+
+  return (
+    <div className='flex gap-4 absolute top-4 right-4 z-10'>
+      <button
+        className="bg-white px-4 py-2 rounded shadow disabled:opacity-50"
+        onClick={undo}
+        disabled={!canUndo}
+      >
+        Undo
+      </button>
+      <button
+        className="bg-white px-4 py-2 rounded shadow disabled:opacity-50"
+        onClick={redo}
+        disabled={!canRedo}
+      >
+        Redo
+      </button>
+      <button onClick={() => setTrigger(true)}>export</button>
+    </div>
+  );
+}
+
+// ------------------------------
+// Main App
+// ------------------------------
+function App() {
+  const [trigger, setTrigger] = useState<boolean>(false);
+
+  return (
+    <CookiesProvider>
+      <div className='w-screen h-screen relative'>
+        <HtmlUI setTrigger={setTrigger} />
+        <Canvas
+          className='block'
+          style={{ background: '#d4d4d4', width: '100%', height: 'calc(100vh - var(--header-h))' }}
+        >
+          <Scene trigger={trigger} />
+        </Canvas>
+      </div>
+    </CookiesProvider>
+  );
+}
+
+export default function Page() {
+  return <App />;
 }
