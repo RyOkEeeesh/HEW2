@@ -48,7 +48,7 @@ export default function OpenStorePage({ publicID }: { publicID?: string }) {
       } else if (error instanceof Error) {
         setErrMessage(error.message);
       }
-      console.error(error);
+      // console.error(error);
     } finally {
       setIsActiveSentButton(true);
     }

@@ -104,9 +104,11 @@ export async function openStore(params: {
     const userName = await readDatabase.query.users.findFirst({
       where: (e, { eq }) => eq(e.id, getProduct.creatorID),
     });
-    // Set redirect path
+    // Set redirect path (encode to avoid invalid header characters)
     if (userName && getProduct) {
-      redirectPath = `item/${userName.nickName}/${params.name}`;
+      const encodedNick = encodeURIComponent(userName.nickName || "");
+      const encodedName = encodeURIComponent(params.name || "");
+      redirectPath = `/item/${encodedNick}/${encodedName}`;
     }
   } catch (e) {
     console.log(e);
