@@ -211,7 +211,7 @@ export async function getItem({
                     StrictTag
                       ? eq(categories.name, tagQuery)
                       : like(categories.name, `%${tagQuery}%`),
-                    isShare && isShare.userID != undefined
+                    isShare.isShare && isShare.userID
                       ? and(
                           eq(products.isShare, isShare.isShare),
                           eq(products.creatorID, isShare.userID),
@@ -225,7 +225,7 @@ export async function getItem({
           conditions.push(
             and(
               like(products.name, `%${term}%`),
-              isShare && isShare.userID != undefined
+              isShare.isShare && isShare.userID
                 ? and(
                     eq(products.isShare, isShare.isShare),
                     eq(products.creatorID, isShare.userID),
@@ -237,7 +237,18 @@ export async function getItem({
       }
     }
 
-    let query = readDatabase.select().from(products).$dynamic();
+    let query = readDatabase
+      .select()
+      .from(products)
+      .$dynamic()
+      .where(
+        isShare.isShare && isShare.userID
+          ? and(
+              eq(products.isShare, isShare.isShare),
+              eq(products.creatorID, isShare.userID),
+            )
+          : eq(products.isShare, true),
+      );
 
     if (conditions.length > 0) query = query.where(and(...conditions));
 

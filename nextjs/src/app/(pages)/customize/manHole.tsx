@@ -28,6 +28,7 @@ import {
   useState,
 } from "react";
 import { UploadFile } from "./action";
+import { redirect } from "next/navigation";
 
 // Constants & Types
 
@@ -328,65 +329,64 @@ export function Scene({ trigger, onSaveComplete }: SceneProps) {
       // 2. Image Capture Promise
       const imagePromise = new Promise<string>((resolve, reject) => {
         try {
-            const width = 512;
-            const height = 512;
-            const rt = new THREE.WebGLRenderTarget(width, height);
-            
-            const cam = camera as THREE.PerspectiveCamera;
-            
-            // Save current state
-            const originalAspect = cam.aspect;
-            const originalPos = cam.position.clone();
-            const originalQuat = cam.quaternion.clone();
-            
-            // Setup for screenshot
-            cam.aspect = width / height;
-            cam.position.copy(cameraPosRef.current);
-            cam.lookAt(0, 0, 0);
-            cam.updateProjectionMatrix();
-            
-            // Render to target
-            const originalRT = gl.getRenderTarget();
-            gl.setRenderTarget(rt);
-            gl.render(scene, cam);
-            
-            // Read pixels
-            const buffer = new Uint8Array(width * height * 4);
-            gl.readRenderTargetPixels(rt, 0, 0, width, height, buffer);
-            
-            // Restore state
-            gl.setRenderTarget(originalRT);
-            cam.aspect = originalAspect;
-            cam.position.copy(originalPos);
-            cam.quaternion.copy(originalQuat);
-            cam.updateProjectionMatrix();
-            
-            // Create canvas to convert to data URL (flipping Y needed for WebGL)
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            if (!ctx) throw new Error("2D context unavailable");
-            
-            const imageData = ctx.createImageData(width, height);
-            // Flip Y
-            for (let y = 0; y < height; y++) {
-                for (let x = 0; x < width; x++) {
-                    const src = (y * width + x) * 4;
-                    const dst = ((height - y - 1) * width + x) * 4;
-                    imageData.data[dst] = buffer[src];
-                    imageData.data[dst + 1] = buffer[src + 1];
-                    imageData.data[dst + 2] = buffer[src + 2];
-                    imageData.data[dst + 3] = buffer[src + 3];
-                }
+          const width = 512;
+          const height = 512;
+          const rt = new THREE.WebGLRenderTarget(width, height);
+
+          const cam = camera as THREE.PerspectiveCamera;
+
+          // Save current state
+          const originalAspect = cam.aspect;
+          const originalPos = cam.position.clone();
+          const originalQuat = cam.quaternion.clone();
+
+          // Setup for screenshot
+          cam.aspect = width / height;
+          cam.position.copy(cameraPosRef.current);
+          cam.lookAt(0, 0, 0);
+          cam.updateProjectionMatrix();
+
+          // Render to target
+          const originalRT = gl.getRenderTarget();
+          gl.setRenderTarget(rt);
+          gl.render(scene, cam);
+
+          // Read pixels
+          const buffer = new Uint8Array(width * height * 4);
+          gl.readRenderTargetPixels(rt, 0, 0, width, height, buffer);
+
+          // Restore state
+          gl.setRenderTarget(originalRT);
+          cam.aspect = originalAspect;
+          cam.position.copy(originalPos);
+          cam.quaternion.copy(originalQuat);
+          cam.updateProjectionMatrix();
+
+          // Create canvas to convert to data URL (flipping Y needed for WebGL)
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("2D context unavailable");
+
+          const imageData = ctx.createImageData(width, height);
+          // Flip Y
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              const src = (y * width + x) * 4;
+              const dst = ((height - y - 1) * width + x) * 4;
+              imageData.data[dst] = buffer[src];
+              imageData.data[dst + 1] = buffer[src + 1];
+              imageData.data[dst + 2] = buffer[src + 2];
+              imageData.data[dst + 3] = buffer[src + 3];
             }
-            ctx.putImageData(imageData, 0, 0);
-            
-            rt.dispose();
-            resolve(canvas.toDataURL("image/png"));
-            
+          }
+          ctx.putImageData(imageData, 0, 0);
+
+          rt.dispose();
+          resolve(canvas.toDataURL("image/png"));
         } catch (e) {
-            reject(e);
+          reject(e);
         }
       });
 
@@ -396,7 +396,10 @@ export function Scene({ trigger, onSaveComplete }: SceneProps) {
           image: image.slice(0, 50) + "...",
           glbSize: glb.size,
         });
-        await UploadFile({ image, glb });
+        const t = await UploadFile({ image, glb });
+        if (t) {
+          window.location.href = t;
+        }
       } catch (error) {
         console.error("Save process failed:", error);
       } finally {
