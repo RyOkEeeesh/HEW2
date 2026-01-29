@@ -8,9 +8,8 @@ import { descriptionZod, priceZod, tagType, tagZod, titleZod } from "./types";
 import { AlertCircle, Plus, TagIcon, X } from "lucide-react";
 import Image from "next/image";
 import z from "zod";
-import { redirect } from "next/navigation";
 
-export default function OpenStorePage() {
+export default function OpenStorePage({ publicID }: { publicID?: string }) {
   const [name, setName] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [category, setCategory] = useState<tagType[]>([]);
@@ -21,7 +20,7 @@ export default function OpenStorePage() {
   const [isSelect, setIsSelect] = useState<{
     isActiveWindow: boolean;
     selectItem: string | undefined;
-  }>({ isActiveWindow: false, selectItem: undefined });
+  }>({ isActiveWindow: false, selectItem: publicID });
 
   const submit = async () => {
     setIsActiveSentButton(false);

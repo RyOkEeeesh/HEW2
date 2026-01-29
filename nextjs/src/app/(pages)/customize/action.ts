@@ -4,6 +4,7 @@ import { getAuth } from "@/app/actions/user/utilities/authentication";
 import { products } from "@/app/lib/_sql/_schema";
 import { writeDatabase } from "@/app/lib/_sql/sqlConnect";
 import { save3dFile, saveImage } from "@/app/lib/files/contants";
+import { redirect } from "next/navigation";
 
 export async function UploadFile(params: { image: string; glb: Blob }) {
   const a = await getAuth();
@@ -31,6 +32,7 @@ export async function UploadFile(params: { image: string; glb: Blob }) {
     const glbBuffer = Buffer.from(await params.glb.arrayBuffer());
     await save3dFile(`user/${a.data}/${t[0].productID}/3d.glb`, glbBuffer);
     console.log("save3dFile");
+    return `/listing/${t[0].publicID}`;
   } catch (err) {
     console.error(err);
   }
