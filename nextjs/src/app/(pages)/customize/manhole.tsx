@@ -256,7 +256,6 @@ const ManholeMesh = forwardRef<THREE.Mesh, { mat: THREE.MeshStandardMaterial;[ke
   }
 );
 
-
 type SceneProps = {
   trigger: boolean;
   onSaveComplete?: () => void;
@@ -307,7 +306,7 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
   }, [camera, exportGroupRef.current]);
 
   useEffect(() => {
-if (!trigger) return;
+    if (!trigger) return;
 
     const saveProcess = async () => {
       exportGroupRef.current.updateWorldMatrix(true, true);
