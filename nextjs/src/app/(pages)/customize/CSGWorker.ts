@@ -1,8 +1,8 @@
-/// <reference lib="webworker" />
+/// <reference lib='webworker' />
 
-import * as THREE from "three";
-import * as CSG from "three-bvh-csg";
-import type { CSGMsg } from "./types";
+import * as THREE from 'three';
+import * as CSG from 'three-bvh-csg';
+import type { CSGMsg } from './types';
 
 const evaluator = new CSG.Evaluator();
 
@@ -21,8 +21,8 @@ self.onmessage = (e: MessageEvent<CSGMsg>) => {
       const normAttr =
         norm instanceof Float32Array ? norm : new Float32Array(norm);
 
-      geo.setAttribute("position", new THREE.BufferAttribute(posAttr, 3));
-      geo.setAttribute("normal", new THREE.BufferAttribute(normAttr, 3));
+      geo.setAttribute('position', new THREE.BufferAttribute(posAttr, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(normAttr, 3));
 
       if (index) {
         const indexAttr =
@@ -48,9 +48,9 @@ self.onmessage = (e: MessageEvent<CSGMsg>) => {
     brushB.updateMatrixWorld();
 
     const opType =
-      type === "union"
+      type === 'union'
         ? CSG.ADDITION
-        : type === "sub"
+        : type === 'sub'
           ? CSG.SUBTRACTION
           : CSG.INTERSECTION;
 
@@ -58,13 +58,13 @@ self.onmessage = (e: MessageEvent<CSGMsg>) => {
     const resultGeo = resultMesh.geometry;
 
     // position は必ず取得できると仮定しつつ、安全策としてチェック
-    const positionAttr = resultGeo.getAttribute("position");
+    const positionAttr = resultGeo.getAttribute('position');
     const position = positionAttr
       ? (positionAttr.array as Float32Array)
       : new Float32Array(0);
 
     // normal が存在しない場合（結果が空の場合など）に備える
-    const normalAttr = resultGeo.getAttribute("normal");
+    const normalAttr = resultGeo.getAttribute('normal');
     const normal = normalAttr
       ? (normalAttr.array as Float32Array)
       : new Float32Array(0);
@@ -91,10 +91,10 @@ self.onmessage = (e: MessageEvent<CSGMsg>) => {
     geoB.dispose();
     resultGeo.dispose();
   } catch (err: any) {
-    console.error("CSGworker error:", err);
+    console.error('CSGworker error:', err);
     self.postMessage({
       success: false,
-      error: err?.message ?? "Unknown error",
+      error: err?.message ?? 'Unknown error',
     });
   }
 };

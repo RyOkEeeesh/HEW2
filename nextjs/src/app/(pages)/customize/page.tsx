@@ -1,78 +1,158 @@
-"use client";
-import React, { useState, useEffect } from "react";
-import { Canvas } from "@react-three/fiber";
-import { useShallow } from "zustand/react/shallow";
-import MainNavgation from "@/app/lib/@MainNavgation/page";
-import { useStore } from "./types";
-import { Loader2, Redo2, Save, Undo } from "lucide-react";
-import { useSession } from "next-auth/react";
-import { Scene } from "./manHole";
+'use client';
+
+import React, {
+  useState,
+  useEffect,
+} from 'react';
+import { Canvas } from '@react-three/fiber';
+import { useShallow } from 'zustand/react/shallow';
+import { useStore, useTools } from './store';
+import { Scene } from './manhole';
+import { Hand, Loader2, PaintBucket, Pen, Redo2, Save, Undo2 } from 'lucide-react';
+import { CirclePicker } from 'react-color';
+import dynamic from 'next/dynamic';
+import { ToolType } from './types';
+import { clsx } from 'clsx';
+import { useSession } from 'next-auth/react';
+import MainNavgation from '@/app/lib/@MainNavgation/page';
+
+const ChromePicker = dynamic(
+  () => import('react-color').then((mod) => mod.ChromePicker),
+  { ssr: false }
+);
+
 type HtmlUIProps = {
   setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-};
+}
+
+function Colors() {
+  const { baseColor, color, colors, setColor, pushColors } = useTools(useShallow(s => ({ ...s })));
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      {baseColor && <CirclePicker
+        className='flex flex-row-reverse'
+        colors={[baseColor, ...colors]}
+        onChangeComplete={c => setColor(c.hex)}
+      />}
+      <div className='relative'>
+        <button
+          className='h-8 w-12 border-4 border-white rounded cursor-pointer'
+          style={{ backgroundColor: color }}
+          title='色を選択'
+          onClick={() => setIsOpen(o => !o)}
+        />
+        {isOpen && <ChromePicker
+          className='absolute z-10'
+          color={color}
+          disableAlpha={true}
+          onChangeComplete={c => {
+            setColor(c.hex);
+            pushColors(c.hex);
+          }}
+        />}
+      </div>
+    </>
+  )
+}
+
+function ToolOptions() {
+  const { tool } = useTools(useShallow(s => ({ ...s })));
+  return (
+    <div className='h-header-half w-full flex gap-4 items-center pl-20 pr-20'>
+      {tool !== 'rotate' && <Colors />}
+    </div>
+  )
+}
+
+function ToolBtn({ t, title, children }: { t: ToolType, title: string, children: React.JSX.Element }) {
+  const { tool, setTool } = useTools(useShallow(s => ({ ...s })));
+  return (
+    <button
+      className={clsx('block p-1', tool === t && 'border-b')}
+      onClick={() => setTool(t)}
+      disabled={tool === t}
+      title={title}
+    >
+      {children}
+    </button>
+  )
+}
 
 function HtmlUI({ setTrigger }: HtmlUIProps) {
   const { undo, redo, canUndo, canRedo } = useStore(
-    useShallow((state) => ({
-      undo: state.undo,
-      redo: state.redo,
-      canUndo: state.undoStack.length > 0,
-      canRedo: state.redoStack.length > 0,
-    })),
+    useShallow(s => ({
+      undo: s.undo,
+      redo: s.redo,
+      canUndo: s.undoStack.length > 0,
+      canRedo: s.redoStack.length > 0,
+    }))
   );
+
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "z") {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
         if (e.shiftKey) redo();
         else undo();
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === "y") {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'y') {
         redo();
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [undo, redo]);
 
   return (
-    <div className="absolute top-4 right-4 z-10 flex gap-2 rounded-2xl bg-white/50 p-2 shadow-lg backdrop-blur-md transition-all hover:bg-white/80">
-      <button
-        className={`group flex items-center justify-center rounded-xl p-3 transition-colors ${
-          !canUndo
-            ? "cursor-not-allowed opacity-30"
-            : "hover:bg-purple-100 hover:text-purple-600 active:scale-95"
-        }`}
-        onClick={undo}
-        disabled={!canUndo}
-        title="元に戻す (Ctrl+Z)"
-      >
-        <Undo size={20} strokeWidth={2.5} />
-      </button>
-      <div className="my-2 w-px bg-gray-300/50"></div>
-      <button
-        className={`group flex items-center justify-center rounded-xl p-3 transition-colors ${
-          !canRedo
-            ? "cursor-not-allowed opacity-30"
-            : "hover:bg-purple-100 hover:text-purple-600 active:scale-95"
-        }`}
-        onClick={redo}
-        disabled={!canRedo}
-        title="やり直す (Ctrl+Shift+Z)"
-      >
-        <Redo2 size={20} strokeWidth={2.5} />
-      </button>
-      <div className="my-2 w-px bg-gray-300/50"></div>
-      <button
-        className="group flex items-center justify-center rounded-xl p-3 transition-colors hover:bg-blue-100 hover:text-blue-600 active:scale-95"
-        onClick={() => setTrigger(true)}
-        title="保存・エクスポート"
-      >
-        <Save size={20} strokeWidth={2.5} />
-      </button>
-    </div>
+    <header className='h-header w-screen'>
+      <nav className='h-header-half w-full flex gap-2 pl-20 pr-20'>
+        <ToolBtn
+          t='rotate'
+          title='プレビュー'
+        >
+          <Hand size={24} strokeWidth={2.5} />
+        </ToolBtn>
+        <ToolBtn
+          t='pen'
+          title='ペン'
+        >
+          <Pen size={24} strokeWidth={2.5} />
+        </ToolBtn>
+        <ToolBtn
+          t='bucket'
+          title='色'
+        >
+          <PaintBucket size={24} strokeWidth={2.5} />
+        </ToolBtn>
+        <button
+          className={clsx(!canUndo && 'opacity-50')}
+          onClick={undo}
+          disabled={!canUndo}
+          title='元に戻す'
+        >
+          <Undo2 size={24} strokeWidth={2.5} />
+        </button>
+        <button
+          className={clsx(!canRedo && 'opacity-50')}
+          onClick={redo}
+          disabled={!canRedo}
+          title='やり直す'
+        >
+          <Redo2 size={24} strokeWidth={2.5} />
+        </button>
+        <button
+          onClick={() => setTrigger(true)}
+          title='保存'
+        >
+          <Save size={24} strokeWidth={2.5} />
+        </button>
+      </nav>
+      <ToolOptions />
+    </header>
   );
 }
+
 
 // Main App
 

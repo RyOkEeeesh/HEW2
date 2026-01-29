@@ -7,7 +7,8 @@
 }
 
 @theme {
-  --spacing-header-h: var(--header-h);
+  --spacing-header: var(--header-h);
+  --spacing-header-half: calc(var(--header-h) / 2);
 }
 
 @theme inline {
