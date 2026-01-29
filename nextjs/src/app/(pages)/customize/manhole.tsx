@@ -21,6 +21,7 @@ import { useStore, useTools, type Command } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import { GLTFExporter } from 'three-stdlib';
 import { UploadFile } from './action';
+import { redirect } from "next/navigation";
 
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
@@ -261,6 +262,7 @@ type SceneProps = {
   onSaveComplete?: () => void;
   material?: Material;
 };
+
 export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProps) {
   const baseMatRef = useRef<THREE.MeshStandardMaterial>(new THREE.MeshStandardMaterial({ ...materialOfColor[material] }));
   const cameraPosRef = useRef<THREE.Vector3>(new THREE.Vector3());
