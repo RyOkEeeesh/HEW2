@@ -1,0 +1,1 @@
+ALTER TABLE "T_products" ADD CONSTRAINT "T_products_C_product_name_unique" UNIQUE("C_product_name");

@@ -67,7 +67,7 @@ const getFavorite = async (productID: number) => {
     return Math.round(boostedRatio * 5 * 10) / 10;
   };
 
-  return calculateWeightedScore(i.length, all[0].value ?? 0);
+  return calculateWeightedScore(i.length, all[0]?.value ?? 0);
 };
 
 export async function itemInfo(params: {
