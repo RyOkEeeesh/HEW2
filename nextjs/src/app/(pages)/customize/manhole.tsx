@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   forwardRef,
@@ -6,21 +6,21 @@ import {
   useState,
   useEffect,
   useLayoutEffect,
-} from "react";
-import * as THREE from "three";
-import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+} from 'react';
+import * as THREE from 'three';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import {
   OrbitControls,
   PresentationControls,
   PerspectiveCamera,
-} from "@react-three/drei";
-import * as BufferGeometryUtils from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult } from "./types";
-import { fitObject } from "./camCtrl";
-import { useStore, useTools, type Command } from "./store";
-import { useShallow } from "zustand/react/shallow";
-import { GLTFExporter } from "three-stdlib";
-import { UploadFile } from "./action";
+} from '@react-three/drei';
+import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult } from './types';
+import { fitObject } from './camCtrl';
+import { useStore, useTools, type Command } from './store';
+import { useShallow } from 'zustand/react/shallow';
+import { GLTFExporter } from 'three-stdlib';
+import { UploadFile } from './action';
 
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
@@ -29,13 +29,12 @@ const DIFFERENCE = 0.4;
 
 const exporter = new GLTFExporter();
 
-type Material = "metal" | "plastic";
+type Material = 'metal' | 'plastic';
 
-const materialOfColor: Record<Material, THREE.MeshStandardMaterialParameters> =
-  {
-    metal: { color: "#666666", metalness: 0.6, roughness: 0.4 },
-    plastic: { color: "#eeeeee", metalness: 0.1, roughness: 0.8 },
-  };
+const materialOfColor: Record<Material, THREE.MeshStandardMaterialParameters> = {
+  metal: { color: '#666666', metalness: 0.6, roughness: 0.4 },
+  plastic: { color: '#eeeeee', metalness: 0.1, roughness: 0.8 },
+};
 
 const box1 = new THREE.Box3();
 const box2 = new THREE.Box3();
@@ -62,11 +61,11 @@ function useWebWorker() {
   const islWorkerRef = useRef<Worker | null>(null);
 
   useEffect(() => {
-    const csg = new Worker(new URL("./CSGWorker.ts", import.meta.url), {
-      type: "module",
+    const csg = new Worker(new URL('./CSGWorker.ts', import.meta.url), {
+      type: 'module',
     });
-    const isl = new Worker(new URL("./islWorker.ts", import.meta.url), {
-      type: "module",
+    const isl = new Worker(new URL('./islWorker.ts', import.meta.url), {
+      type: 'module',
     });
     csgWorkerRef.current = csg;
     islWorkerRef.current = isl;
@@ -83,23 +82,23 @@ function useWebWorker() {
   ): Promise<CSGResult> {
     return new Promise((resolve, reject) => {
       const CSGWorker = csgWorkerRef.current;
-      if (!CSGWorker) return reject(new Error("CSGWorker not initialized"));
+      if (!CSGWorker) return reject(new Error('CSGWorker not initialized'));
 
       const handleMessage = (e: MessageEvent<CSGResult>) => {
-        CSGWorker.removeEventListener("message", handleMessage);
-        CSGWorker.removeEventListener("error", handleError);
+        CSGWorker.removeEventListener('message', handleMessage);
+        CSGWorker.removeEventListener('error', handleError);
         if (e.data.success) resolve(e.data);
-        else reject(new Error(e.data.error || "CSG calculation failed"));
+        else reject(new Error(e.data.error || 'CSG calculation failed'));
       };
 
       const handleError = (err: ErrorEvent) => {
-        CSGWorker.removeEventListener("message", handleMessage);
-        CSGWorker.removeEventListener("error", handleError);
+        CSGWorker.removeEventListener('message', handleMessage);
+        CSGWorker.removeEventListener('error', handleError);
         reject(err);
       };
 
-      CSGWorker.addEventListener("message", handleMessage);
-      CSGWorker.addEventListener("error", handleError);
+      CSGWorker.addEventListener('message', handleMessage);
+      CSGWorker.addEventListener('error', handleError);
 
       const indexA = geoA.index ? geoA.index.array.slice() : undefined;
       const indexB = geoB.index ? geoB.index.array.slice() : undefined;
@@ -132,23 +131,23 @@ function useWebWorker() {
   function postIslWorker(mesh: THREE.Mesh): Promise<IslResult> {
     return new Promise((resolve, reject) => {
       const islWorker = islWorkerRef.current;
-      if (!islWorker) return reject(new Error("IslWorker not initialized"));
+      if (!islWorker) return reject(new Error('IslWorker not initialized'));
 
       const handleMessage = (e: MessageEvent<IslResult>) => {
-        islWorker.removeEventListener("message", handleMessage);
-        islWorker.removeEventListener("error", handleError);
+        islWorker.removeEventListener('message', handleMessage);
+        islWorker.removeEventListener('error', handleError);
         if (e.data.success) resolve(e.data);
-        else reject(new Error(e.data.error || "IslWorker calculation failed"));
+        else reject(new Error(e.data.error || 'IslWorker calculation failed'));
       };
 
       const handleError = (err: ErrorEvent) => {
-        islWorker.removeEventListener("message", handleMessage);
-        islWorker.removeEventListener("error", handleError);
+        islWorker.removeEventListener('message', handleMessage);
+        islWorker.removeEventListener('error', handleError);
         reject(err);
       };
 
-      islWorker.addEventListener("message", handleMessage);
-      islWorker.addEventListener("error", handleError);
+      islWorker.addEventListener('message', handleMessage);
+      islWorker.addEventListener('error', handleError);
 
       const geo = mesh.geometry.clone();
 
@@ -176,7 +175,7 @@ function updateGeometry(
   points: THREE.Vector2Like[],
 ) {
   if (points.length < 2) {
-    geo.deleteAttribute("position");
+    geo.deleteAttribute('position');
     geo.setIndex(null);
     return;
   }
@@ -233,7 +232,7 @@ function updateGeometry(
     }
   }
 
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
   geo.setIndex([...topIndices, ...otherIndices]);
   geo.clearGroups();
   geo.addGroup(0, topIndices.length, 0);
@@ -243,7 +242,7 @@ function updateGeometry(
 
 const ManholeMesh = forwardRef<
   THREE.Mesh,
-  { mat: THREE.MeshStandardMaterial; [key: string]: any }
+  { mat: THREE.MeshStandardMaterial;[key: string]: any }
 >(({ mat, ...props }, ref) => {
   const lathePoints = [
     new THREE.Vector2(0, 0),
@@ -281,7 +280,7 @@ type SceneProps = {
 export function Scene({
   trigger,
   onSaveComplete,
-  material = "metal",
+  material = 'metal',
 }: SceneProps) {
   const baseMatRef = useRef<THREE.MeshStandardMaterial>(
     new THREE.MeshStandardMaterial({ ...materialOfColor[material] }),
@@ -341,7 +340,7 @@ export function Scene({
           exportGroupRef.current,
           (result) => {
             const glb = new Blob([result as ArrayBuffer], {
-              type: "model/gltf-binary",
+              type: 'model/gltf-binary',
             });
             resolve(glb);
           },
@@ -389,11 +388,11 @@ export function Scene({
           cam.updateProjectionMatrix();
 
           // Create canvas to convert to data URL (flipping Y needed for WebGL)
-          const canvas = document.createElement("canvas");
+          const canvas = document.createElement('canvas');
           canvas.width = width;
           canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) throw new Error("2D context unavailable");
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('2D context unavailable');
 
           const imageData = ctx.createImageData(width, height);
           // Flip Y
@@ -410,7 +409,7 @@ export function Scene({
           ctx.putImageData(imageData, 0, 0);
 
           rt.dispose();
-          resolve(canvas.toDataURL("image/png"));
+          resolve(canvas.toDataURL('image/png'));
         } catch (e) {
           reject(e);
         }
@@ -418,8 +417,8 @@ export function Scene({
 
       try {
         const [glb, image] = await Promise.all([glbPromise, imagePromise]);
-        console.log("Generated:", {
-          image: image.slice(0, 50) + "...",
+        console.log('Generated:', {
+          image: image.slice(0, 50) + '...',
           glbSize: glb.size,
         });
         const t = await UploadFile({ image, glb });
@@ -427,7 +426,7 @@ export function Scene({
           window.location.href = t;
         }
       } catch (error) {
-        console.error("Save process failed:", error);
+        console.error('Save process failed:', error);
       } finally {
         if (onSaveComplete) onSaveComplete();
       }
@@ -454,16 +453,16 @@ export function Scene({
     cutterGeo.applyMatrix4(convexMesh.matrixWorld);
 
     try {
-      const res = await postCsgWorker(targetGeo, cutterGeo, "sub");
+      const res = await postCsgWorker(targetGeo, cutterGeo, 'sub');
 
       if (res.success && res.result) {
         const newGeo = new THREE.BufferGeometry();
         newGeo.setAttribute(
-          "position",
+          'position',
           new THREE.BufferAttribute(new Float32Array(res.result.position), 3),
         );
         newGeo.setAttribute(
-          "normal",
+          'normal',
           new THREE.BufferAttribute(new Float32Array(res.result.normal), 3),
         );
         if (res.result.index) {
@@ -486,7 +485,7 @@ export function Scene({
         return newMesh;
       }
     } catch (e) {
-      console.error("CSG Error:", e);
+      console.error('CSG Error:', e);
     }
     return null;
   };
@@ -498,8 +497,8 @@ export function Scene({
     const meshArr: THREE.Mesh[] = [];
     for (const { position, normal } of res.result) {
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.BufferAttribute(position, 3));
-      geo.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
+      geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
       const newMesh = new THREE.Mesh(
         geo,
         (mesh.material as THREE.MeshStandardMaterial).clone(),
@@ -541,7 +540,7 @@ export function Scene({
     if (lastPoint) {
       const dist = Math.sqrt(
         Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) +
-          Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
+        Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
       );
       if (dist < 0.05) return;
     }
@@ -557,7 +556,7 @@ export function Scene({
     if (!isDrawing) return;
     if (pointsRef.current.length < 2) {
       if (drawingMeshRef.current) {
-        drawingMeshRef.current.geometry.deleteAttribute("position");
+        drawingMeshRef.current.geometry.deleteAttribute('position');
         drawingMeshRef.current.geometry.setIndex(null);
       }
       return;
@@ -624,7 +623,7 @@ export function Scene({
     }
 
     pointsRef.current = [];
-    drawingMeshRef.current.geometry.deleteAttribute("position");
+    drawingMeshRef.current.geometry.deleteAttribute('position');
     drawingMeshRef.current.geometry.setIndex(null);
     setIsDrawing(false);
   };
@@ -679,8 +678,8 @@ export function Scene({
     }
   });
 
-  const isPen = tool === "pen";
-  const isBucket = tool === "bucket";
+  const isPen = tool === 'pen';
+  const isBucket = tool === 'bucket';
 
   return (
     <>
@@ -691,7 +690,7 @@ export function Scene({
       <directionalLight position={[0, 5, 0]} intensity={1} />
 
       <PresentationControls
-        enabled={tool === "rotate"}
+        enabled={tool === 'rotate'}
         global
         snap
         rotation={[0, 0, 0]}

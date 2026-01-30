@@ -79,7 +79,7 @@ export const useTools = create<ToolsState>((set, get) => ({
   tool: 'rotate',
   penWidth: 1,
   baseColor: null!,
-  color: '0x666666',
+  color: getRandomColor(),
   colors: Array.from({length: maxClrLen},() => getRandomColor()),
 
   setTool: tool => set({tool}),
@@ -88,6 +88,7 @@ export const useTools = create<ToolsState>((set, get) => ({
   setColor: color => set({color}),
   setColors: colors => set({colors}),
   pushColors: color => {
+    if (color === get().baseColor) return;
     const colors = [color, ...get().colors.filter(c => c !== color)].slice(0, maxClrLen);
     set({colors});
   }
