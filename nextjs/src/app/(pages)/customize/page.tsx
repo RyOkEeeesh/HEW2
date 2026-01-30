@@ -105,7 +105,7 @@ function HtmlUI({ setTrigger }: HtmlUIProps) {
   }, [undo, redo]);
 
   return (
-    <header className='h-header w-screen'>
+    <header className='h-header w-screen bg-black'>
       <nav className='h-header-half w-full flex gap-2 pl-20 pr-20'>
         <ToolBtn
           t='rotate'
@@ -161,38 +161,38 @@ export default function Customize() {
   const { data: session, status } = useSession();
 
   return (
-    <MainNavgation>
-      {status === "authenticated" ? (
-        <div className="nv relative w-screen overflow-hidden bg-zinc-100">
+    // <MainNavgation>
+      // {status === 'authenticated' ? (
+        <div className='nv relative w-screen overflow-hidden bg-zinc-100'>
           <HtmlUI setTrigger={setTrigger} />
           <Canvas
-            className="block"
+            className='block'
             shadows
             style={{
-              width: "100%",
-              height: "100%",
+              width: '100%',
+              height: '100%',
             }}
           >
-            <color attach="background" args={["#f0f0f0"]} />
+            <color attach='background' args={['#f0f0f0']} />
             {/* Background Gradient similar to Radial but using Fog for depth */}
-            <fog attach="fog" args={["#f0f0f0", 20, 50]} />
+            <fog attach='fog' args={['#f0f0f0', 20, 50]} />
             <Scene trigger={trigger} onSaveComplete={() => setTrigger(false)} />
           </Canvas>
           {trigger && (
-            <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
-              <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-4 shadow-2xl">
-                <Loader2 className="animate-spin text-blue-500" size={32} />
-                <p className="text-sm font-medium text-gray-600">Saving...</p>
+            <div className='pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm'>
+              <div className='flex flex-col items-center gap-2 rounded-xl bg-white p-4 shadow-2xl'>
+                <Loader2 className='animate-spin text-blue-500' size={32} />
+                <p className='text-sm font-medium text-gray-600'>Saving...</p>
               </div>
             </div>
           )}
         </div>
-      ) : status === "loading" ? (
-        <div className="nv flex w-full flex-col items-center justify-center bg-zinc-50 text-2xl text-gray-400">
-          <Loader2 className="mb-4 animate-spin opacity-50" size={48} />
-          <span className="text-sm font-light tracking-widest">LOADING</span>
-        </div>
-      ) : null}
-    </MainNavgation>
+      // ) : status === 'loading' ? (
+      //   <div className='nv flex w-full flex-col items-center justify-center bg-zinc-50 text-2xl text-gray-400'>
+      //     <Loader2 className='mb-4 animate-spin opacity-50' size={48} />
+      //     <span className='text-sm font-light tracking-widest'>LOADING</span>
+      //   </div>
+      // ) : null}
+    // </MainNavgation>
   );
 }
