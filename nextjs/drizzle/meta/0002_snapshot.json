@@ -1,6 +1,6 @@
 {
-  "id": "90042a23-f124-44ec-ba04-152365545e83",
-  "prevId": "236bb8a0-b817-4a2c-8891-729293bf1d67",
+  "id": "73a9c4d6-dbe0-496b-96ad-ea5e10ee10a0",
+  "prevId": "6e039ccc-de8c-4f3e-92be-b00c7bc5e294",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -122,6 +122,13 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "C_avator": {
+          "name": "C_avator",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'default/userIcon1.png'"
         }
       },
       "indexes": {},
@@ -336,7 +343,7 @@
           "name": "C_creator_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "C_listing_date": {
           "name": "C_listing_date",
@@ -349,6 +356,25 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "C_is_share": {
+          "name": "C_is_share",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_image_count": {
+          "name": "C_image_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_public_id": {
+          "name": "C_public_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_generate_v7()"
         }
       },
       "indexes": {},
@@ -680,8 +706,8 @@
             "cycle": false
           }
         },
-        "C_product_detail_id": {
-          "name": "C_product_detail_id",
+        "C_product_id": {
+          "name": "C_product_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -695,15 +721,15 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "T_favorites_C_product_detail_id_T_product_details_C_product_detail_id_fk": {
-          "name": "T_favorites_C_product_detail_id_T_product_details_C_product_detail_id_fk",
+        "T_favorites_C_product_id_T_products_C_product_id_fk": {
+          "name": "T_favorites_C_product_id_T_products_C_product_id_fk",
           "tableFrom": "T_favorites",
-          "tableTo": "T_product_details",
+          "tableTo": "T_products",
           "columnsFrom": [
-            "C_product_detail_id"
+            "C_product_id"
           ],
           "columnsTo": [
-            "C_product_detail_id"
+            "C_product_id"
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
@@ -872,7 +898,7 @@
           "name": "C_sales_date",
           "type": "date",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "C_cart": {
           "name": "C_cart",
@@ -993,7 +1019,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "uuid_generate_v7()"
+          "default": "gen_random_uuid()"
         },
         "C_sales_id": {
           "name": "C_sales_id",

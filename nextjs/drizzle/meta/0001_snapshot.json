@@ -1,21 +1,21 @@
 {
-  "id": "236bb8a0-b817-4a2c-8891-729293bf1d67",
-  "prevId": "561f7dc7-e972-4b43-aeef-2d40f3616c59",
+  "id": "6e039ccc-de8c-4f3e-92be-b00c7bc5e294",
+  "prevId": "2baebf8d-09a8-4784-83f1-9a0b719e174c",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.T_categories": {
-      "name": "T_categories",
+    "public.T_prefectures": {
+      "name": "T_prefectures",
       "schema": "",
       "columns": {
-        "C_categories_id": {
-          "name": "C_categories_id",
+        "C_prefecture_id": {
+          "name": "C_prefecture_id",
           "type": "integer",
           "primaryKey": true,
           "notNull": true,
           "identity": {
             "type": "always",
-            "name": "T_categories_C_categories_id_seq",
+            "name": "T_prefectures_C_prefecture_id_seq",
             "schema": "public",
             "increment": "1",
             "startWith": "1",
@@ -25,8 +25,8 @@
             "cycle": false
           }
         },
-        "C_categories_name": {
-          "name": "C_categories_name",
+        "C_prefecture_name": {
+          "name": "C_prefecture_name",
           "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
@@ -36,11 +36,11 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "T_categories_C_categories_name_unique": {
-          "name": "T_categories_C_categories_name_unique",
+        "T_prefectures_C_prefecture_name_unique": {
+          "name": "T_prefectures_C_prefecture_name_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "C_categories_name"
+            "C_prefecture_name"
           ]
         }
       },
@@ -48,253 +48,122 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.T_delivery": {
-      "name": "T_delivery",
+    "public.T_users": {
+      "name": "T_users",
       "schema": "",
       "columns": {
-        "C_delivery_id": {
-          "name": "C_delivery_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "uuid_generate_v7()"
-        },
-        "C_sales_id": {
-          "name": "C_sales_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_delivery_company_id": {
-          "name": "C_delivery_company_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_delivery_status_id": {
-          "name": "C_delivery_status_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_destination_address": {
-          "name": "C_destination_address",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_tracking_number": {
-          "name": "C_tracking_number",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "C_delivery_date": {
-          "name": "C_delivery_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "T_delivery_C_sales_id_T_sales_C_sales_id_fk": {
-          "name": "T_delivery_C_sales_id_T_sales_C_sales_id_fk",
-          "tableFrom": "T_delivery",
-          "tableTo": "T_sales",
-          "columnsFrom": [
-            "C_sales_id"
-          ],
-          "columnsTo": [
-            "C_sales_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "T_delivery_C_delivery_company_id_T_delivery_company_C_company_id_fk": {
-          "name": "T_delivery_C_delivery_company_id_T_delivery_company_C_company_id_fk",
-          "tableFrom": "T_delivery",
-          "tableTo": "T_delivery_company",
-          "columnsFrom": [
-            "C_delivery_company_id"
-          ],
-          "columnsTo": [
-            "C_company_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "T_delivery_C_delivery_status_id_T_delivery_status_C_status_id_fk": {
-          "name": "T_delivery_C_delivery_status_id_T_delivery_status_C_status_id_fk",
-          "tableFrom": "T_delivery",
-          "tableTo": "T_delivery_status",
-          "columnsFrom": [
-            "C_delivery_status_id"
-          ],
-          "columnsTo": [
-            "C_status_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.T_delivery_company": {
-      "name": "T_delivery_company",
-      "schema": "",
-      "columns": {
-        "C_company_id": {
-          "name": "C_company_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "T_delivery_company_C_company_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "C_company_name": {
-          "name": "C_company_name",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "C_value": {
-          "name": "C_value",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.T_delivery_status": {
-      "name": "T_delivery_status",
-      "schema": "",
-      "columns": {
-        "C_status_id": {
-          "name": "C_status_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "T_delivery_status_C_status_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "C_status": {
-          "name": "C_status",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "T_delivery_status_C_status_unique": {
-          "name": "T_delivery_status_C_status_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "C_status"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.T_favorites": {
-      "name": "T_favorites",
-      "schema": "",
-      "columns": {
-        "C_favorite_id": {
-          "name": "C_favorite_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "T_favorites_C_favorite_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "C_product_detail_id": {
-          "name": "C_product_detail_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
         "C_user_id": {
           "name": "C_user_id",
           "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "T_users_C_user_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "C_full_name": {
+          "name": "C_full_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_nickname": {
+          "name": "C_nickname",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
+        },
+        "C_email": {
+          "name": "C_email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_password": {
+          "name": "C_password",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_birth_date": {
+          "name": "C_birth_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_phone_number": {
+          "name": "C_phone_number",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_introduction": {
+          "name": "C_introduction",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_like_delivery_company": {
+          "name": "C_like_delivery_company",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_prefecture_id": {
+          "name": "C_prefecture_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_avator": {
+          "name": "C_avator",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'default/userIcon1.png'"
         }
       },
       "indexes": {},
       "foreignKeys": {
-        "T_favorites_C_product_detail_id_T_product_details_C_product_detail_id_fk": {
-          "name": "T_favorites_C_product_detail_id_T_product_details_C_product_detail_id_fk",
-          "tableFrom": "T_favorites",
-          "tableTo": "T_product_details",
+        "T_users_C_prefecture_id_T_prefectures_C_prefecture_id_fk": {
+          "name": "T_users_C_prefecture_id_T_prefectures_C_prefecture_id_fk",
+          "tableFrom": "T_users",
+          "tableTo": "T_prefectures",
           "columnsFrom": [
-            "C_product_detail_id"
+            "C_prefecture_id"
           ],
           "columnsTo": [
-            "C_product_detail_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "T_favorites_C_user_id_T_users_C_user_id_fk": {
-          "name": "T_favorites_C_user_id_T_users_C_user_id_fk",
-          "tableFrom": "T_favorites",
-          "tableTo": "T_users",
-          "columnsFrom": [
-            "C_user_id"
-          ],
-          "columnsTo": [
-            "C_user_id"
+            "C_prefecture_id"
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "T_users_C_nickname_unique": {
+          "name": "T_users_C_nickname_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "C_nickname"
+          ]
+        },
+        "T_users_C_email_unique": {
+          "name": "T_users_C_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "C_email"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -357,6 +226,274 @@
           ],
           "columnsTo": [
             "C_user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.T_product_details": {
+      "name": "T_product_details",
+      "schema": "",
+      "columns": {
+        "C_product_detail_id": {
+          "name": "C_product_detail_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "T_product_details_C_product_detail_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "C_product_id": {
+          "name": "C_product_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_object_id": {
+          "name": "C_object_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_product_details_C_product_id_T_products_C_product_id_fk": {
+          "name": "T_product_details_C_product_id_T_products_C_product_id_fk",
+          "tableFrom": "T_product_details",
+          "tableTo": "T_products",
+          "columnsFrom": [
+            "C_product_id"
+          ],
+          "columnsTo": [
+            "C_product_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_product_details_C_object_id_T_items_C_item_id_fk": {
+          "name": "T_product_details_C_object_id_T_items_C_item_id_fk",
+          "tableFrom": "T_product_details",
+          "tableTo": "T_items",
+          "columnsFrom": [
+            "C_object_id"
+          ],
+          "columnsTo": [
+            "C_item_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.T_products": {
+      "name": "T_products",
+      "schema": "",
+      "columns": {
+        "C_product_id": {
+          "name": "C_product_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "T_products_C_product_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "C_product_name": {
+          "name": "C_product_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_product_description": {
+          "name": "C_product_description",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_creator_id": {
+          "name": "C_creator_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_listing_date": {
+          "name": "C_listing_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_amount": {
+          "name": "C_amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_is_share": {
+          "name": "C_is_share",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_image_count": {
+          "name": "C_image_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_products_C_creator_id_T_users_C_user_id_fk": {
+          "name": "T_products_C_creator_id_T_users_C_user_id_fk",
+          "tableFrom": "T_products",
+          "tableTo": "T_users",
+          "columnsFrom": [
+            "C_creator_id"
+          ],
+          "columnsTo": [
+            "C_user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.T_categories": {
+      "name": "T_categories",
+      "schema": "",
+      "columns": {
+        "C_categories_id": {
+          "name": "C_categories_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "T_categories_C_categories_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "C_categories_name": {
+          "name": "C_categories_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "T_categories_C_categories_name_unique": {
+          "name": "T_categories_C_categories_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "C_categories_name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.T_tags": {
+      "name": "T_tags",
+      "schema": "",
+      "columns": {
+        "C_tag_id": {
+          "name": "C_tag_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "T_tags_C_tag_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "C_categorie_id": {
+          "name": "C_categorie_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_product_id": {
+          "name": "C_product_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_tags_C_categorie_id_T_categories_C_categories_id_fk": {
+          "name": "T_tags_C_categorie_id_T_categories_C_categories_id_fk",
+          "tableFrom": "T_tags",
+          "tableTo": "T_categories",
+          "columnsFrom": [
+            "C_categorie_id"
+          ],
+          "columnsTo": [
+            "C_categories_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_tags_C_product_id_T_products_C_product_id_fk": {
+          "name": "T_tags_C_product_id_T_products_C_product_id_fk",
+          "tableFrom": "T_tags",
+          "tableTo": "T_products",
+          "columnsFrom": [
+            "C_product_id"
+          ],
+          "columnsTo": [
+            "C_product_id"
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
@@ -493,6 +630,123 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.T_size": {
+      "name": "T_size",
+      "schema": "",
+      "columns": {
+        "C_size_id": {
+          "name": "C_size_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "T_size_C_size_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "C_width": {
+          "name": "C_width",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_height": {
+          "name": "C_height",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_depth": {
+          "name": "C_depth",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.T_favorites": {
+      "name": "T_favorites",
+      "schema": "",
+      "columns": {
+        "C_favorite_id": {
+          "name": "C_favorite_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "T_favorites_C_favorite_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "C_product_id": {
+          "name": "C_product_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_user_id": {
+          "name": "C_user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_favorites_C_product_id_T_products_C_product_id_fk": {
+          "name": "T_favorites_C_product_id_T_products_C_product_id_fk",
+          "tableFrom": "T_favorites",
+          "tableTo": "T_products",
+          "columnsFrom": [
+            "C_product_id"
+          ],
+          "columnsTo": [
+            "C_product_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_favorites_C_user_id_T_users_C_user_id_fk": {
+          "name": "T_favorites_C_user_id_T_users_C_user_id_fk",
+          "tableFrom": "T_favorites",
+          "tableTo": "T_users",
+          "columnsFrom": [
+            "C_user_id"
+          ],
+          "columnsTo": [
+            "C_user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.T_payments": {
       "name": "T_payments",
       "schema": "",
@@ -606,193 +860,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.T_prefectures": {
-      "name": "T_prefectures",
-      "schema": "",
-      "columns": {
-        "C_prefecture_id": {
-          "name": "C_prefecture_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "T_prefectures_C_prefecture_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "C_prefecture_name": {
-          "name": "C_prefecture_name",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "T_prefectures_C_prefecture_name_unique": {
-          "name": "T_prefectures_C_prefecture_name_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "C_prefecture_name"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.T_product_details": {
-      "name": "T_product_details",
-      "schema": "",
-      "columns": {
-        "C_product_detail_id": {
-          "name": "C_product_detail_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "T_product_details_C_product_detail_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "C_product_id": {
-          "name": "C_product_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_object_id": {
-          "name": "C_object_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "T_product_details_C_product_id_T_products_C_product_id_fk": {
-          "name": "T_product_details_C_product_id_T_products_C_product_id_fk",
-          "tableFrom": "T_product_details",
-          "tableTo": "T_products",
-          "columnsFrom": [
-            "C_product_id"
-          ],
-          "columnsTo": [
-            "C_product_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "T_product_details_C_object_id_T_items_C_item_id_fk": {
-          "name": "T_product_details_C_object_id_T_items_C_item_id_fk",
-          "tableFrom": "T_product_details",
-          "tableTo": "T_items",
-          "columnsFrom": [
-            "C_object_id"
-          ],
-          "columnsTo": [
-            "C_item_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.T_products": {
-      "name": "T_products",
-      "schema": "",
-      "columns": {
-        "C_product_id": {
-          "name": "C_product_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "T_products_C_product_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "C_product_name": {
-          "name": "C_product_name",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_product_description": {
-          "name": "C_product_description",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_creator_id": {
-          "name": "C_creator_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "C_listing_date": {
-          "name": "C_listing_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_amount": {
-          "name": "C_amount",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "T_products_C_creator_id_T_users_C_user_id_fk": {
-          "name": "T_products_C_creator_id_T_users_C_user_id_fk",
-          "tableFrom": "T_products",
-          "tableTo": "T_users",
-          "columnsFrom": [
-            "C_creator_id"
-          ],
-          "columnsTo": [
-            "C_user_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.T_sales": {
       "name": "T_sales",
       "schema": "",
@@ -824,7 +891,7 @@
           "name": "C_sales_date",
           "type": "date",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "C_cart": {
           "name": "C_cart",
@@ -936,18 +1003,122 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.T_size": {
-      "name": "T_size",
+    "public.T_delivery": {
+      "name": "T_delivery",
       "schema": "",
       "columns": {
-        "C_size_id": {
-          "name": "C_size_id",
+        "C_delivery_id": {
+          "name": "C_delivery_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "C_sales_id": {
+          "name": "C_sales_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_delivery_company_id": {
+          "name": "C_delivery_company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_delivery_status_id": {
+          "name": "C_delivery_status_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_destination_address": {
+          "name": "C_destination_address",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_tracking_number": {
+          "name": "C_tracking_number",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "C_delivery_date": {
+          "name": "C_delivery_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "T_delivery_C_sales_id_T_sales_C_sales_id_fk": {
+          "name": "T_delivery_C_sales_id_T_sales_C_sales_id_fk",
+          "tableFrom": "T_delivery",
+          "tableTo": "T_sales",
+          "columnsFrom": [
+            "C_sales_id"
+          ],
+          "columnsTo": [
+            "C_sales_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_delivery_C_delivery_company_id_T_delivery_company_C_company_id_fk": {
+          "name": "T_delivery_C_delivery_company_id_T_delivery_company_C_company_id_fk",
+          "tableFrom": "T_delivery",
+          "tableTo": "T_delivery_company",
+          "columnsFrom": [
+            "C_delivery_company_id"
+          ],
+          "columnsTo": [
+            "C_company_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "T_delivery_C_delivery_status_id_T_delivery_status_C_status_id_fk": {
+          "name": "T_delivery_C_delivery_status_id_T_delivery_status_C_status_id_fk",
+          "tableFrom": "T_delivery",
+          "tableTo": "T_delivery_status",
+          "columnsFrom": [
+            "C_delivery_status_id"
+          ],
+          "columnsTo": [
+            "C_status_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "T_delivery_C_sales_id_unique": {
+          "name": "T_delivery_C_sales_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "C_sales_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.T_delivery_company": {
+      "name": "T_delivery_company",
+      "schema": "",
+      "columns": {
+        "C_company_id": {
+          "name": "C_company_id",
           "type": "integer",
           "primaryKey": true,
           "notNull": true,
           "identity": {
             "type": "always",
-            "name": "T_size_C_size_id_seq",
+            "name": "T_delivery_company_C_company_id_seq",
             "schema": "public",
             "increment": "1",
             "startWith": "1",
@@ -957,23 +1128,17 @@
             "cycle": false
           }
         },
-        "C_width": {
-          "name": "C_width",
-          "type": "numeric(5, 2)",
+        "C_company_name": {
+          "name": "C_company_name",
+          "type": "varchar(255)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "C_height": {
-          "name": "C_height",
-          "type": "numeric(5, 2)",
+        "C_value": {
+          "name": "C_value",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": true
-        },
-        "C_depth": {
-          "name": "C_depth",
-          "type": "numeric(5, 2)",
-          "primaryKey": false,
-          "notNull": true
+          "notNull": false
         }
       },
       "indexes": {},
@@ -984,18 +1149,18 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.T_tags": {
-      "name": "T_tags",
+    "public.T_delivery_status": {
+      "name": "T_delivery_status",
       "schema": "",
       "columns": {
-        "C_tag_id": {
-          "name": "C_tag_id",
+        "C_status_id": {
+          "name": "C_status_id",
           "type": "integer",
           "primaryKey": true,
           "notNull": true,
           "identity": {
             "type": "always",
-            "name": "T_tags_C_tag_id_seq",
+            "name": "T_delivery_status_C_status_id_seq",
             "schema": "public",
             "increment": "1",
             "startWith": "1",
@@ -1005,154 +1170,22 @@
             "cycle": false
           }
         },
-        "C_categorie_id": {
-          "name": "C_categorie_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_product_id": {
-          "name": "C_product_id",
-          "type": "integer",
+        "C_status": {
+          "name": "C_status",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
         }
       },
       "indexes": {},
-      "foreignKeys": {
-        "T_tags_C_categorie_id_T_categories_C_categories_id_fk": {
-          "name": "T_tags_C_categorie_id_T_categories_C_categories_id_fk",
-          "tableFrom": "T_tags",
-          "tableTo": "T_categories",
-          "columnsFrom": [
-            "C_categorie_id"
-          ],
-          "columnsTo": [
-            "C_categories_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "T_tags_C_product_id_T_products_C_product_id_fk": {
-          "name": "T_tags_C_product_id_T_products_C_product_id_fk",
-          "tableFrom": "T_tags",
-          "tableTo": "T_products",
-          "columnsFrom": [
-            "C_product_id"
-          ],
-          "columnsTo": [
-            "C_product_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.T_users": {
-      "name": "T_users",
-      "schema": "",
-      "columns": {
-        "C_user_id": {
-          "name": "C_user_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "T_users_C_user_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "C_full_name": {
-          "name": "C_full_name",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "C_nickname": {
-          "name": "C_nickname",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_email": {
-          "name": "C_email",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_password": {
-          "name": "C_password",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "C_birth_date": {
-          "name": "C_birth_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "C_phone_number": {
-          "name": "C_phone_number",
-          "type": "varchar(20)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "C_introduction": {
-          "name": "C_introduction",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "C_prefecture_id": {
-          "name": "C_prefecture_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "T_users_C_prefecture_id_T_prefectures_C_prefecture_id_fk": {
-          "name": "T_users_C_prefecture_id_T_prefectures_C_prefecture_id_fk",
-          "tableFrom": "T_users",
-          "tableTo": "T_prefectures",
-          "columnsFrom": [
-            "C_prefecture_id"
-          ],
-          "columnsTo": [
-            "C_prefecture_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "T_users_C_nickname_unique": {
-          "name": "T_users_C_nickname_unique",
+        "T_delivery_status_C_status_unique": {
+          "name": "T_delivery_status_C_status_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "C_nickname"
-          ]
-        },
-        "T_users_C_email_unique": {
-          "name": "T_users_C_email_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "C_email"
+            "C_status"
           ]
         }
       },

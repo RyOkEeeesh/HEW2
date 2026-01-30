@@ -6,8 +6,8 @@ import LeftImage from "./ItemClient";
 import { itemInfo, itemInfoType } from "./action";
 import AddCart from "./addCartClient";
 import ItemsLists from "./listImtes";
-import { getAuth } from "@/app/api/user/utilities/authentication";
-import { isFavorite } from "@/app/api/itemActions/favorite";
+import { getAuth } from "@/app/actions/user/utilities/authentication";
+import { isFavorite } from "@/app/actions/itemActions/favorite";
 type Props = {
   params: Promise<{
     userName: string;
@@ -32,38 +32,32 @@ export default async function ItemPage({ params }: Props) {
 
   return (
     <MainNavgation>
-      <>
-        <div className="mt-5 flex w-full items-center justify-center gap-5">
-          {item ? (
-            <LeftImage
-              bottomImage={item.itemImage}
-              title={item.title}
-              user={{
-                userImage: item.user.userImage,
-                userName: item.user.userName,
-              }}
-              productId={item.productID}
-              userId={userId}
-              initialLiked={isLiked}
-            />
-          ) : (
-            <></>
-          )}
-          <RightInfo item={item} />
-        </div>
-        <ItemsLists />
-      </>
+      <div className="mt-5 flex w-full items-center justify-center gap-5">
+        {item ? (
+          <LeftImage
+            bottomImage={item.itemImage}
+            title={item.title}
+            user={{
+              userImage: item.user.userImage,
+              userName: item.user.userName,
+            }}
+            productId={item.productID}
+            userId={userId}
+            initialLiked={isLiked}
+          />
+        ) : null}
+        <RightInfo item={item} />
+      </div>
+      <ItemsLists />
     </MainNavgation>
   );
 }
 
 function RightInfo({ item }: { item: itemInfoType | null }) {
-  const rating = "3.5";
-
   return (
     <div className="w-full max-w-lg rounded-2xl bg-white text-wrap wrap-anywhere">
       <p className="mb-4 text-2xl font-bold text-gray-900">{item?.title}</p>
-      <Tag tag={item?.tag ?? []} rating={rating} />
+      <Tag tag={item?.tag ?? []} rating={item?.star ?? 0} />
       <div className="flex"></div>
       <AddCart item={item} />
 
@@ -99,10 +93,10 @@ function StarRating({ rating }: { rating: number }) {
     </div>
   );
 }
-const Tag = ({ tag, rating }: { tag: string[]; rating: string }) => {
+const Tag = ({ tag, rating }: { tag: string[]; rating: number }) => {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-4">
-      <StarRating rating={parseFloat(rating)} />
+      <StarRating rating={rating} />
       <span className="text-sm text-gray-600">({rating})</span>
       <div className="flex flex-wrap items-center gap-2">
         {tag.map((e, k) => (

@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { getSuggestions } from "@/app/api/itemActions/getSuggestions";
+import { getSuggestions } from "@/app/actions/itemActions/getSuggestions";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function SearchInput({
@@ -110,7 +110,7 @@ export default function SearchInput({
         <div className="relative flex h-full w-full items-center">
           {/* Highlight Overlay */}
           <div
-            className="pointer-events-none absolute inset-0 flex h-full w-full items-center overflow-hidden bg-transparent pl-[2px] whitespace-pre"
+            className="pointer-events-none absolute inset-0 flex h-full w-full items-center overflow-hidden bg-transparent pl-0.5 whitespace-pre"
             aria-hidden="true"
           >
             {renderHighlightedText()}

@@ -2,7 +2,7 @@
 -- PostgreSQL database cluster dump
 --
 
-\restrict XB08TBmLzbvX0IfPJfHps5nR5z8g4Z3hZCBeykE8FHcgAME6jZCVI2lKNnw0XeX
+\restrict hAnjOUqg56ZY2dR6Qi2rcT6gtddZzRRhl3w5VNekfVjmfAjfNinufAKW0Tewc6q
 
 SET default_transaction_read_only = off;
 
@@ -14,7 +14,7 @@ SET standard_conforming_strings = on;
 --
 
 CREATE ROLE postgres;
-ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION BYPASSRLS PASSWORD 'SCRAM-SHA-256$4096:X+vexuQNZkUrGZEKE0a7Fw==$LKSSTq9V8K5KpZFp9mWAVJ/DfaBS8x3CFVhPoDwQytw=:pPGF8J+MJv/q+Y9bIcsA+xiOFu4v8kP7Srnq7+zX0j0=';
+ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION BYPASSRLS PASSWORD 'SCRAM-SHA-256$4096:2lewg/jPq7W/GCnnn0X4Ug==$YkI+l56ykpTEM5ZReful6McdIO/mhEx+uxbUJGjlsU0=:MYFlOCwVsj3Lz6wI5ms+0H6cKUSzjoH8Odhc9xjwkVE=';
 
 --
 -- User Configurations
@@ -27,7 +27,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 
 
 
-\unrestrict XB08TBmLzbvX0IfPJfHps5nR5z8g4Z3hZCBeykE8FHcgAME6jZCVI2lKNnw0XeX
+\unrestrict hAnjOUqg56ZY2dR6Qi2rcT6gtddZzRRhl3w5VNekfVjmfAjfNinufAKW0Tewc6q
 
 --
 -- Databases
@@ -43,7 +43,7 @@ ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION
 -- PostgreSQL database dump
 --
 
-\restrict d7n5BaxC3GdctpvYFUNmEYPlvad2nQdl2dGKFGA7JfH67DwMFRRegCxSdbzRPCa
+\restrict 5kySZlj9JXrpsgizCM4cQoYWTlbMhEII4bXLp5sPs8vxJuFypYJ9zfBq6gJae2F
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -64,7 +64,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict d7n5BaxC3GdctpvYFUNmEYPlvad2nQdl2dGKFGA7JfH67DwMFRRegCxSdbzRPCa
+\unrestrict 5kySZlj9JXrpsgizCM4cQoYWTlbMhEII4bXLp5sPs8vxJuFypYJ9zfBq6gJae2F
 
 --
 -- Database "hew2_db" dump
@@ -74,7 +74,7 @@ SET row_security = off;
 -- PostgreSQL database dump
 --
 
-\restrict kdiIaoGQ1LW43CBh1D4gtweygWviWB3atJMAYqtRwOqYG8aKQzao8OaIeImciOR
+\restrict cUeW5TX57CaKX4AK1OWsnoaQIr6JAMseJ2eq8zPUgyQnUtBilv1sELd8uPXRFXw
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -100,9 +100,9 @@ CREATE DATABASE hew2_db WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVI
 
 ALTER DATABASE hew2_db OWNER TO postgres;
 
-\unrestrict kdiIaoGQ1LW43CBh1D4gtweygWviWB3atJMAYqtRwOqYG8aKQzao8OaIeImciOR
+\unrestrict cUeW5TX57CaKX4AK1OWsnoaQIr6JAMseJ2eq8zPUgyQnUtBilv1sELd8uPXRFXw
 \connect hew2_db
-\restrict kdiIaoGQ1LW43CBh1D4gtweygWviWB3atJMAYqtRwOqYG8aKQzao8OaIeImciOR
+\restrict cUeW5TX57CaKX4AK1OWsnoaQIr6JAMseJ2eq8zPUgyQnUtBilv1sELd8uPXRFXw
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -157,7 +157,10 @@ CREATE TABLE public."T_delivery" (
     "C_delivery_status_id" integer NOT NULL,
     "C_destination_address" character varying(255) NOT NULL,
     "C_tracking_number" character varying(255),
-    "C_delivery_date" date
+    "C_delivery_date" date,
+    "C_delivery_name" character varying(255) NOT NULL,
+    "C_delivery_post_number" character varying(6) NOT NULL,
+    "C_delivary_phone_number" character varying(11) NOT NULL
 );
 
 
@@ -441,7 +444,10 @@ CREATE TABLE public."T_products" (
     "C_product_description" character varying(255) NOT NULL,
     "C_creator_id" integer NOT NULL,
     "C_listing_date" date NOT NULL,
-    "C_amount" integer
+    "C_amount" integer,
+    "C_is_share" boolean NOT NULL,
+    "C_image_count" integer,
+    "C_public_id" uuid DEFAULT gen_random_uuid() NOT NULL
 );
 
 
@@ -587,7 +593,8 @@ CREATE TABLE public."T_users" (
     "C_phone_number" character varying(20),
     "C_introduction" character varying(255),
     "C_like_delivery_company" integer,
-    "C_prefecture_id" integer
+    "C_prefecture_id" integer,
+    "C_avator" character varying(255) DEFAULT 'default/userIcon1.png'::character varying
 );
 
 
@@ -621,6 +628,18 @@ COPY public."T_categories" ("C_categories_id", "C_categories_name") FROM stdin;
 7	TEST
 8	レトロ
 9	test
+10	asfrgh
+11	yjmk
+12	gredf
+13	das
+14	gfnftn
+15	stqewg
+16	hy35r
+17	ej5y76t
+18	r5j6tngs
+19	aw4erhg
+20	arghe
+21	aaa
 \.
 
 
@@ -628,18 +647,11 @@ COPY public."T_categories" ("C_categories_id", "C_categories_name") FROM stdin;
 -- Data for Name: T_delivery; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."T_delivery" ("C_delivery_id", "C_sales_id", "C_delivery_company_id", "C_delivery_status_id", "C_destination_address", "C_tracking_number", "C_delivery_date") FROM stdin;
-019af120-ed94-754e-b2b5-44508e7e8b86	4	1	1		\N	\N
-019af121-7705-7188-86fa-8bd5dbf75128	5	1	1		\N	\N
-019af17c-0c71-7ab8-8450-38d866523c79	6	3	1		\N	\N
-019af4d8-2c22-72ff-adbb-2a55cf68f8ea	8	3	1		\N	\N
-019af4d8-8805-7837-9a09-6039336bfc1a	9	3	1		\N	\N
-019af92a-92d1-7090-ae36-42b49d99e0f1	10	1	1		\N	\N
-019afbfc-2ec4-7a2b-b0dd-1ef5b405c207	11	1	1		\N	\N
-019afc56-4356-70f9-9bca-b6ec59579fb5	12	1	1		\N	\N
-019afcee-6e68-7533-bc77-6053538a6aab	13	3	1		\N	\N
-019afcf5-4a18-7c6a-8eb2-ba6d637960a7	14	2	1		\N	\N
-019afd22-c1f0-7b18-aa43-4d2cd13ba800	15	3	1		\N	\N
+COPY public."T_delivery" ("C_delivery_id", "C_sales_id", "C_delivery_company_id", "C_delivery_status_id", "C_destination_address", "C_tracking_number", "C_delivery_date", "C_delivery_name", "C_delivery_post_number", "C_delivary_phone_number") FROM stdin;
+377b6caf-5bd0-4dd3-b01b-c3c550b40bd5	16	3	1	aaa	\N	\N	aaa	aaa	aaa
+16fb1727-5e39-46de-b70e-2ba19d80ef24	17	3	1	111111	\N	\N	aaa	111	1111111
+1461e58f-a978-41dc-9af9-d0f208751f37	18	3	1	ttt	\N	\N	ttt	ttt	ttt
+7a6ead37-8e59-455c-ac60-809302cb76b4	19	3	1	ttttt	\N	\N	tttt	tttt	tttt
 \.
 
 
@@ -673,7 +685,7 @@ COPY public."T_delivery_status" ("C_status_id", "C_status") FROM stdin;
 --
 
 COPY public."T_favorites" ("C_favorite_id", "C_product_id", "C_user_id") FROM stdin;
-3	3	3
+10	26	3
 \.
 
 
@@ -738,15 +750,7 @@ COPY public."T_prefectures" ("C_prefecture_id", "C_prefecture_name") FROM stdin;
 --
 
 COPY public."T_product_details" ("C_product_detail_id", "C_product_id", "C_object_id") FROM stdin;
-15	1	3
-16	1	2
-17	1	1
-18	2	3
-19	2	2
-20	3	2
-21	4	2
-22	5	2
-23	6	2
+27	27	2
 \.
 
 
@@ -754,13 +758,13 @@ COPY public."T_product_details" ("C_product_detail_id", "C_product_id", "C_objec
 -- Data for Name: T_products; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."T_products" ("C_product_id", "C_product_name", "C_product_description", "C_creator_id", "C_listing_date", "C_amount") FROM stdin;
-1	大阪万博マンホール	2025年度大阪万博のマンホールです	1	2025-11-08	500
-2	Test Product	Test Description	3	2025-12-06	1000
-3	Julius Wittingaa	てすと	1	2025-12-06	0
-4	test	test	1	2025-12-06	2
-5	あああああ	あああ\r\n	3	2025-12-08	0
-6	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	3	2025-12-08	9999999
+COPY public."T_products" ("C_product_id", "C_product_name", "C_product_description", "C_creator_id", "C_listing_date", "C_amount", "C_is_share", "C_image_count", "C_public_id") FROM stdin;
+17	aaa	aaa	3	2026-01-29	100	t	\N	15dac8da-81e7-4215-a7d7-19a8228cfe44
+19	てすとう	aaa	3	2026-01-29	100	t	\N	d5f3a426-8e39-4377-8068-5456561de1df
+20			3	2026-01-29	\N	f	\N	7c07a73b-72c0-4a96-a8e6-c30c1f4149dc
+25	3c7e830d-e302-4a91-809c-270af60bdd43		3	2026-01-29	\N	f	\N	b8f63713-667b-4676-a3c8-733f47724aa9
+26	あああ	aaa	3	2026-01-29	100	t	\N	bd1e0b42-99b5-4ecd-a8ec-7829c00568df
+27	qqq	rer	3	2026-01-30	100	t	\N	25751a3d-78c9-4778-b42e-f7f29ece4a18
 \.
 
 
@@ -781,6 +785,10 @@ COPY public."T_sales" ("C_sales_id", "C_user_id", "C_sales_date", "C_cart") FROM
 13	3	2025-12-08	f
 14	3	2025-12-08	f
 15	3	2025-12-08	f
+16	3	2026-01-26	f
+17	3	2026-01-26	f
+18	3	2026-01-27	f
+19	3	2026-01-30	f
 \.
 
 
@@ -789,26 +797,7 @@ COPY public."T_sales" ("C_sales_id", "C_user_id", "C_sales_date", "C_cart") FROM
 --
 
 COPY public."T_sales_details" ("C_detail_id", "C_sales_id", "C_quantity", "C_price", "C_product_detail_id") FROM stdin;
-10	4	1	1500	15
-11	5	1	20500	17
-12	5	1	50500	16
-13	6	4	50500	16
-14	6	1	20500	17
-16	8	1	1500	15
-20	10	1	1000	19
-22	11	8	1000	19
-21	11	10	0	20
-23	11	3	500	16
-24	12	1	0	20
-25	12	1	2	21
-26	12	1	500	16
-27	13	3	2	21
-28	13	1	0	20
-29	14	1	0	22
-30	15	1	0	20
-31	15	1	0	22
-32	15	1	500	16
-33	15	1	9999999	23
+39	19	1	100	27
 \.
 
 
@@ -829,17 +818,9 @@ COPY public."T_size" ("C_size_id", "C_width", "C_height", "C_depth") FROM stdin;
 --
 
 COPY public."T_tags" ("C_tag_id", "C_categorie_id", "C_product_id") FROM stdin;
-1	1	1
-2	2	1
-3	3	1
-4	4	1
-5	5	2
-6	5	3
-7	6	3
-8	7	3
-9	2	4
-10	8	4
-11	9	6
+105	21	19
+107	21	26
+108	9	27
 \.
 
 
@@ -847,10 +828,10 @@ COPY public."T_tags" ("C_tag_id", "C_categorie_id", "C_product_id") FROM stdin;
 -- Data for Name: T_users; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."T_users" ("C_user_id", "C_full_name", "C_nickname", "C_email", "C_password", "C_birth_date", "C_phone_number", "C_introduction", "C_like_delivery_company", "C_prefecture_id") FROM stdin;
-2	\N	2n4e1x6n5228mipnhxwa	kaji@kaji.jp	$2b$10$llgbyke4UB/4c4RoJWk9FO9wPGri4NPkmWBLOE/UQJf1IBDD80KdC	\N	\N	\N	\N	\N
-1	\N	offical	test1@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	ああああああああああああああああああああああああ	3	\N
-3	\N	test	test@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	\N	3	\N
+COPY public."T_users" ("C_user_id", "C_full_name", "C_nickname", "C_email", "C_password", "C_birth_date", "C_phone_number", "C_introduction", "C_like_delivery_company", "C_prefecture_id", "C_avator") FROM stdin;
+2	\N	2n4e1x6n5228mipnhxwa	kaji@kaji.jp	$2b$10$llgbyke4UB/4c4RoJWk9FO9wPGri4NPkmWBLOE/UQJf1IBDD80KdC	\N	\N	\N	\N	\N	default/userIcon1.png
+1	\N	offical	test1@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	ああああああああああああああああああああああああ	3	\N	default/userIcon1.png
+3	\N	test	test@test.jp	$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK	\N	\N	\N	3	\N	default/userIcon1.png
 \.
 
 
@@ -858,7 +839,7 @@ COPY public."T_users" ("C_user_id", "C_full_name", "C_nickname", "C_email", "C_p
 -- Name: T_categories_C_categories_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_categories_C_categories_id_seq"', 9, true);
+SELECT pg_catalog.setval('public."T_categories_C_categories_id_seq"', 21, true);
 
 
 --
@@ -879,7 +860,7 @@ SELECT pg_catalog.setval('public."T_delivery_status_C_status_id_seq"', 6, true);
 -- Name: T_favorites_C_favorite_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_favorites_C_favorite_id_seq"', 3, true);
+SELECT pg_catalog.setval('public."T_favorites_C_favorite_id_seq"', 10, true);
 
 
 --
@@ -928,28 +909,28 @@ SELECT pg_catalog.setval('public."T_prefectures_C_prefecture_id_seq"', 1, false)
 -- Name: T_product_details_C_product_detail_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_product_details_C_product_detail_id_seq"', 23, true);
+SELECT pg_catalog.setval('public."T_product_details_C_product_detail_id_seq"', 27, true);
 
 
 --
 -- Name: T_products_C_product_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_products_C_product_id_seq"', 6, true);
+SELECT pg_catalog.setval('public."T_products_C_product_id_seq"', 27, true);
 
 
 --
 -- Name: T_sales_C_sales_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_sales_C_sales_id_seq"', 15, true);
+SELECT pg_catalog.setval('public."T_sales_C_sales_id_seq"', 19, true);
 
 
 --
 -- Name: T_sales_details_C_detail_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_sales_details_C_detail_id_seq"', 33, true);
+SELECT pg_catalog.setval('public."T_sales_details_C_detail_id_seq"', 39, true);
 
 
 --
@@ -963,7 +944,7 @@ SELECT pg_catalog.setval('public."T_size_C_size_id_seq"', 4, true);
 -- Name: T_tags_C_tag_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."T_tags_C_tag_id_seq"', 11, true);
+SELECT pg_catalog.setval('public."T_tags_C_tag_id_seq"', 108, true);
 
 
 --
@@ -1115,6 +1096,22 @@ ALTER TABLE ONLY public."T_prefectures"
 
 ALTER TABLE ONLY public."T_product_details"
     ADD CONSTRAINT "T_product_details_pkey" PRIMARY KEY ("C_product_detail_id");
+
+
+--
+-- Name: T_products T_products_C_product_name_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public."T_products"
+    ADD CONSTRAINT "T_products_C_product_name_unique" UNIQUE ("C_product_name");
+
+
+--
+-- Name: T_products T_products_C_public_id_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public."T_products"
+    ADD CONSTRAINT "T_products_C_public_id_unique" UNIQUE ("C_public_id");
 
 
 --
@@ -1345,7 +1342,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump complete
 --
 
-\unrestrict kdiIaoGQ1LW43CBh1D4gtweygWviWB3atJMAYqtRwOqYG8aKQzao8OaIeImciOR
+\unrestrict cUeW5TX57CaKX4AK1OWsnoaQIr6JAMseJ2eq8zPUgyQnUtBilv1sELd8uPXRFXw
 
 --
 -- Database "postgres" dump
@@ -1357,7 +1354,7 @@ ALTER TABLE ONLY public."T_users"
 -- PostgreSQL database dump
 --
 
-\restrict XkRrziJAyMGAHyTWvc06cTm9oqYN4O5VjaUgeM0ZvrcaQaLOTfySYZDaGdhMvTT
+\restrict AK4VzH2K6EJ3mpYH0qZGYHUNSPzEKUNH1JFFSckkE8V5Fiw7BkeFEWsH9iarxYl
 
 -- Dumped from database version 18.1 (Debian 18.1-1.pgdg13+2)
 -- Dumped by pg_dump version 18.1 (Debian 18.1-1.pgdg13+2)
@@ -1378,7 +1375,7 @@ SET row_security = off;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict XkRrziJAyMGAHyTWvc06cTm9oqYN4O5VjaUgeM0ZvrcaQaLOTfySYZDaGdhMvTT
+\unrestrict AK4VzH2K6EJ3mpYH0qZGYHUNSPzEKUNH1JFFSckkE8V5Fiw7BkeFEWsH9iarxYl
 
 --
 -- PostgreSQL database cluster dump complete

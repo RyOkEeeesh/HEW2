@@ -1,7 +1,8 @@
 "use client";
 
-import { OrderHistory, OrderHistoryItem } from "@/app/api/_sqlcall/order";
+import { OrderHistory, OrderHistoryItem } from "@/app/actions/_sqlcall/order";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
   return (
@@ -32,12 +33,19 @@ export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
             </div>
             <div className="text-right">
               <p className="text-sm font-medium text-gray-500">
-                注文番号 # {order.deliveryID}
+                注文番号 # {order.deliveryID.slice(0, 8)}...
               </p>
+              <Link
+                href={`/history/${order.deliveryID}`}
+                className="mt-1 inline-block text-xs font-medium text-indigo-600 hover:text-indigo-500"
+              >
+                詳細を見る &rarr;
+              </Link>
             </div>
           </div>
 
-          <div className="divide-y divide-gray-100">
+          <Link href={`/history/${order.deliveryID}`} className="block">
+            <div className="divide-y divide-gray-100 transition-colors hover:bg-gray-50">
             {order.items.map((item: OrderHistoryItem, index: number) => (
               <div key={index} className="flex gap-6 p-6">
                 <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-md border border-gray-200">
@@ -71,6 +79,7 @@ export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
               </div>
             ))}
           </div>
+          </Link>
         </div>
       ))}
     </>

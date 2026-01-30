@@ -1,1 +1,0 @@
-ALTER TABLE "T_delivery_company" ADD COLUMN "C_value" integer;

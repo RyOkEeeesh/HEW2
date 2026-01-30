@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { ItemViewPoint } from "@/app/lib/@ItemViewStyle/page";
+import ItemViewPoint from "@/app/lib/@ItemViewStyle/page";
 import MainNavgation from "@/app/lib/@MainNavgation/page";
 import { ItemView } from "@/app/types/item";
 import { Trash2 } from "lucide-react";
@@ -17,20 +17,18 @@ export default function CartClient({
   initialCartItems: ItemInfo[] | undefined;
   initialRecommendations: ItemView[] | undefined;
   initialDeliveryCompanies:
-  | {
-    companyID: number;
-    companyName: string | null;
-    value: number | null;
-  }[]
-  | undefined;
+    | {
+        companyID: number;
+        companyName: string | null;
+        value: number | null;
+      }[]
+    | undefined;
   initialLikeDelivery: { like: number | null }[] | undefined;
 }) {
   const [cartItems, setCartItems] = useState<ItemInfo[] | undefined>(
     initialCartItems,
   );
-  const [item] = useState<ItemView[] | undefined>(
-    initialRecommendations,
-  );
+  const [item] = useState<ItemView[] | undefined>(initialRecommendations);
 
   const updateC = () => {
     getCart().then((result) => {
@@ -39,7 +37,7 @@ export default function CartClient({
   };
 
   return (
-    <MainNavgation>
+    <MainNavgation isLoginWindow={true}>
       <div className="flex size-full flex-col items-center justify-center">
         <div className="flex w-full flex-col items-center justify-center gap-10 pt-10 lg:flex-row lg:items-start">
           <div className="flex h-full w-full flex-col gap-5 rounded-lg lg:w-auto">
@@ -63,7 +61,7 @@ export default function CartClient({
         <div className="mx-5 mt-8 w-[65%] rounded-xl border-0 bg-white p-4">
           <h2 className="mb-3 text-2xl font-semibold text-black">おすすめ</h2>
 
-          <div className="mb-5 h-[4px] w-full bg-amber-300"></div>
+          <div className="mb-5 h-1 w-full bg-amber-300"></div>
 
           <ItemViewPoint items={item} isValue={false} isExplanation={false} />
         </div>
@@ -85,7 +83,7 @@ function ItemList({
   };
   return (
     <div className="flex h-30 items-center justify-between rounded-xl bg-[#F5F6F2] p-5 md:w-full lg:w-full">
-      <div className="size-24 relative">
+      <div className="relative size-24">
         <Image
           src={item.image}
           alt={`${item.title}の画像`}
@@ -103,7 +101,7 @@ function ItemList({
             クリエイターを支援
           </div>
         ) : (
-          <p className="w-[9rem]" />
+          <p className="w-36" />
         )}
       </div>
 
