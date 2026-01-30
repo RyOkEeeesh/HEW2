@@ -5,6 +5,7 @@ import { products } from "@/app/lib/_sql/_schema";
 import { writeDatabase } from "@/app/lib/_sql/sqlConnect";
 import { save3dFile, saveImage } from "@/app/lib/files/contants";
 import { redirect } from "next/navigation";
+import { randomUUID } from "crypto";
 
 export async function UploadFile(params: { image: string; glb: Blob }) {
   const a = await getAuth();
@@ -14,7 +15,7 @@ export async function UploadFile(params: { image: string; glb: Blob }) {
     const t = await writeDatabase
       .insert(products)
       .values({
-        name: "",
+        name: randomUUID(),
         description: "",
         isShare: false,
         listingDate: new Date().toISOString(),

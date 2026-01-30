@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import {
   forwardRef,
@@ -6,22 +6,21 @@ import {
   useState,
   useEffect,
   useLayoutEffect,
-} from 'react';
-import * as THREE from 'three';
-import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+} from "react";
+import * as THREE from "three";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   OrbitControls,
   PresentationControls,
   PerspectiveCamera,
-} from '@react-three/drei';
-import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult } from './types';
-import { fitObject } from './camCtrl';
-import { useStore, useTools, type Command } from './store';
-import { useShallow } from 'zustand/react/shallow';
-import { GLTFExporter } from 'three-stdlib';
-import { UploadFile } from './action';
-import { redirect } from "next/navigation";
+} from "@react-three/drei";
+import * as BufferGeometryUtils from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult } from "./types";
+import { fitObject } from "./camCtrl";
+import { useStore, useTools, type Command } from "./store";
+import { useShallow } from "zustand/react/shallow";
+import { GLTFExporter } from "three-stdlib";
+import { UploadFile } from "./action";
 
 const EXTERNAL_SHAPE = 6.5;
 const THICKNESS = 0.5;
@@ -30,22 +29,23 @@ const DIFFERENCE = 0.4;
 
 const exporter = new GLTFExporter();
 
-type Material = 'metal' | 'plastic';
+type Material = "metal" | "plastic";
 
-const materialOfColor: Record<Material, THREE.MeshStandardMaterialParameters> = {
-  metal: { color: '#666666', metalness: 0.6, roughness: 0.4 },
-  plastic: { color: '#eeeeee', metalness: 0.1, roughness: 0.8 },
-};
+const materialOfColor: Record<Material, THREE.MeshStandardMaterialParameters> =
+  {
+    metal: { color: "#666666", metalness: 0.6, roughness: 0.4 },
+    plastic: { color: "#eeeeee", metalness: 0.1, roughness: 0.8 },
+  };
 
 const box1 = new THREE.Box3();
 const box2 = new THREE.Box3();
 function checkCollision(mesh1: THREE.Mesh, mesh2: THREE.Mesh): boolean {
-  if (!mesh1 || !mesh2) return false
+  if (!mesh1 || !mesh2) return false;
   mesh1.updateMatrixWorld();
   mesh2.updateMatrixWorld();
-  box1.setFromObject(mesh1)
-  box2.setFromObject(mesh2)
-  return box1.intersectsBox(box2)
+  box1.setFromObject(mesh1);
+  box2.setFromObject(mesh2);
+  return box1.intersectsBox(box2);
 }
 
 function getMats(mesh: THREE.Mesh): THREE.Material[] {
@@ -54,7 +54,7 @@ function getMats(mesh: THREE.Mesh): THREE.Material[] {
 
 function meshAttrDispose(mesh: THREE.Mesh): void {
   mesh.geometry.dispose();
-  getMats(mesh).forEach(m => m.dispose());
+  getMats(mesh).forEach((m) => m.dispose());
 }
 
 function useWebWorker() {
@@ -62,8 +62,12 @@ function useWebWorker() {
   const islWorkerRef = useRef<Worker | null>(null);
 
   useEffect(() => {
-    const csg = new Worker(new URL('./CSGWorker.ts', import.meta.url), { type: 'module' });
-    const isl = new Worker(new URL('./islWorker.ts', import.meta.url), { type: 'module' });
+    const csg = new Worker(new URL("./CSGWorker.ts", import.meta.url), {
+      type: "module",
+    });
+    const isl = new Worker(new URL("./islWorker.ts", import.meta.url), {
+      type: "module",
+    });
     csgWorkerRef.current = csg;
     islWorkerRef.current = isl;
     return () => {
@@ -72,26 +76,30 @@ function useWebWorker() {
     };
   }, []);
 
-  function postCsgWorker(geoA: THREE.BufferGeometry, geoB: THREE.BufferGeometry, type: CSGType): Promise<CSGResult> {
+  function postCsgWorker(
+    geoA: THREE.BufferGeometry,
+    geoB: THREE.BufferGeometry,
+    type: CSGType,
+  ): Promise<CSGResult> {
     return new Promise((resolve, reject) => {
       const CSGWorker = csgWorkerRef.current;
-      if (!CSGWorker) return reject(new Error('CSGWorker not initialized'));
+      if (!CSGWorker) return reject(new Error("CSGWorker not initialized"));
 
       const handleMessage = (e: MessageEvent<CSGResult>) => {
-        CSGWorker.removeEventListener('message', handleMessage);
-        CSGWorker.removeEventListener('error', handleError);
+        CSGWorker.removeEventListener("message", handleMessage);
+        CSGWorker.removeEventListener("error", handleError);
         if (e.data.success) resolve(e.data);
-        else reject(new Error(e.data.error || 'CSG calculation failed'));
+        else reject(new Error(e.data.error || "CSG calculation failed"));
       };
 
       const handleError = (err: ErrorEvent) => {
-        CSGWorker.removeEventListener('message', handleMessage);
-        CSGWorker.removeEventListener('error', handleError);
+        CSGWorker.removeEventListener("message", handleMessage);
+        CSGWorker.removeEventListener("error", handleError);
         reject(err);
       };
 
-      CSGWorker.addEventListener('message', handleMessage);
-      CSGWorker.addEventListener('error', handleError);
+      CSGWorker.addEventListener("message", handleMessage);
+      CSGWorker.addEventListener("error", handleError);
 
       const indexA = geoA.index ? geoA.index.array.slice() : undefined;
       const indexB = geoB.index ? geoB.index.array.slice() : undefined;
@@ -105,7 +113,7 @@ function useWebWorker() {
           positionB: geoB.attributes.position.array.slice(),
           normalB: geoB.attributes.normal.array.slice(),
           indexB: indexB,
-        }
+        },
       };
 
       const transfer: ArrayBufferLike[] = [
@@ -119,28 +127,28 @@ function useWebWorker() {
 
       CSGWorker.postMessage(msg, transfer);
     });
-  };
+  }
 
   function postIslWorker(mesh: THREE.Mesh): Promise<IslResult> {
     return new Promise((resolve, reject) => {
       const islWorker = islWorkerRef.current;
-      if (!islWorker) return reject(new Error('IslWorker not initialized'));
+      if (!islWorker) return reject(new Error("IslWorker not initialized"));
 
       const handleMessage = (e: MessageEvent<IslResult>) => {
-        islWorker.removeEventListener('message', handleMessage);
-        islWorker.removeEventListener('error', handleError);
+        islWorker.removeEventListener("message", handleMessage);
+        islWorker.removeEventListener("error", handleError);
         if (e.data.success) resolve(e.data);
-        else reject(new Error(e.data.error || 'IslWorker calculation failed'));
+        else reject(new Error(e.data.error || "IslWorker calculation failed"));
       };
 
       const handleError = (err: ErrorEvent) => {
-        islWorker.removeEventListener('message', handleMessage);
-        islWorker.removeEventListener('error', handleError);
+        islWorker.removeEventListener("message", handleMessage);
+        islWorker.removeEventListener("error", handleError);
         reject(err);
       };
 
-      islWorker.addEventListener('message', handleMessage);
-      islWorker.addEventListener('error', handleError);
+      islWorker.addEventListener("message", handleMessage);
+      islWorker.addEventListener("error", handleError);
 
       const geo = mesh.geometry.clone();
 
@@ -154,7 +162,7 @@ function useWebWorker() {
       ];
 
       islWorker?.postMessage(msg, transfer);
-    })
+    });
   }
 
   return { postCsgWorker, postIslWorker };
@@ -163,9 +171,12 @@ function useWebWorker() {
 const tmpDir = new THREE.Vector2();
 const tmpNormal = new THREE.Vector2();
 
-function updateGeometry(geo: THREE.BufferGeometry, points: THREE.Vector2Like[]) {
+function updateGeometry(
+  geo: THREE.BufferGeometry,
+  points: THREE.Vector2Like[],
+) {
   if (points.length < 2) {
-    geo.deleteAttribute('position');
+    geo.deleteAttribute("position");
     geo.setIndex(null);
     return;
   }
@@ -180,9 +191,13 @@ function updateGeometry(geo: THREE.BufferGeometry, points: THREE.Vector2Like[]) 
   for (let i = 0; i < points.length; i++) {
     const curr = points[i];
     if (i < points.length - 1) {
-      tmpDir.set(points[i + 1].x - curr.x, points[i + 1].y - curr.y).normalize();
+      tmpDir
+        .set(points[i + 1].x - curr.x, points[i + 1].y - curr.y)
+        .normalize();
     } else if (i > 0) {
-      tmpDir.set(curr.x - points[i - 1].x, curr.y - points[i - 1].y).normalize();
+      tmpDir
+        .set(curr.x - points[i - 1].x, curr.y - points[i - 1].y)
+        .normalize();
     }
     tmpNormal.set(-tmpDir.y, tmpDir.x).multiplyScalar(radius);
 
@@ -218,7 +233,7 @@ function updateGeometry(geo: THREE.BufferGeometry, points: THREE.Vector2Like[]) 
     }
   }
 
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
   geo.setIndex([...topIndices, ...otherIndices]);
   geo.clearGroups();
   geo.addGroup(0, topIndices.length, 0);
@@ -226,35 +241,36 @@ function updateGeometry(geo: THREE.BufferGeometry, points: THREE.Vector2Like[]) 
   geo.computeVertexNormals();
 }
 
-const ManholeMesh = forwardRef<THREE.Mesh, { mat: THREE.MeshStandardMaterial;[key: string]: any }>(
-  ({ mat, ...props }, ref) => {
-    const lathePoints = [
-      new THREE.Vector2(0, 0),
-      new THREE.Vector2(EXTERNAL_SHAPE, 0),
-      new THREE.Vector2(EXTERNAL_SHAPE, THICKNESS),
-      new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS),
-      new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS - DENT - 0.1),
-      new THREE.Vector2(0, THICKNESS - DENT - 0.1),
-    ];
+const ManholeMesh = forwardRef<
+  THREE.Mesh,
+  { mat: THREE.MeshStandardMaterial; [key: string]: any }
+>(({ mat, ...props }, ref) => {
+  const lathePoints = [
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(EXTERNAL_SHAPE, 0),
+    new THREE.Vector2(EXTERNAL_SHAPE, THICKNESS),
+    new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS),
+    new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS - DENT - 0.1),
+    new THREE.Vector2(0, THICKNESS - DENT - 0.1),
+  ];
 
-    return (
-      <>
-        <mesh position={[0, -THICKNESS / 2, 0]} material={mat}>
-          <latheGeometry args={[lathePoints, 128]} />
-        </mesh>
-        <mesh
-          ref={ref}
-          position={[0, THICKNESS / 2 - DENT, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          {...props}
-        >
-          <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
-          <meshStandardMaterial transparent opacity={0} />
-        </mesh>
-      </>
-    );
-  }
-);
+  return (
+    <>
+      <mesh position={[0, -THICKNESS / 2, 0]} material={mat}>
+        <latheGeometry args={[lathePoints, 128]} />
+      </mesh>
+      <mesh
+        ref={ref}
+        position={[0, THICKNESS / 2 - DENT, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        {...props}
+      >
+        <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
+        <meshStandardMaterial transparent opacity={0} />
+      </mesh>
+    </>
+  );
+});
 
 type SceneProps = {
   trigger: boolean;
@@ -262,8 +278,14 @@ type SceneProps = {
   material?: Material;
 };
 
-export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProps) {
-  const baseMatRef = useRef<THREE.MeshStandardMaterial>(new THREE.MeshStandardMaterial({ ...materialOfColor[material] }));
+export function Scene({
+  trigger,
+  onSaveComplete,
+  material = "metal",
+}: SceneProps) {
+  const baseMatRef = useRef<THREE.MeshStandardMaterial>(
+    new THREE.MeshStandardMaterial({ ...materialOfColor[material] }),
+  );
   const cameraPosRef = useRef<THREE.Vector3>(new THREE.Vector3());
   const exportGroupRef = useRef<THREE.Group>(null!);
   const convexGroupRef = useRef<THREE.Group>(null!);
@@ -275,9 +297,11 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
   const pointsRef = useRef<THREE.Vector2Like[]>([]);
   const isPointsUpdateRef = useRef(false);
 
-  const { gl, camera, size, scene } = useThree()
-  const { tool, color, setColor, setBaseColor } = useTools(useShallow(s => ({ ...s })));
-  const pushCommand = useStore(s => s.pushCommand);
+  const { gl, camera, size, scene } = useThree();
+  const { tool, color, setColor, setBaseColor } = useTools(
+    useShallow((s) => ({ ...s })),
+  );
+  const pushCommand = useStore((s) => s.pushCommand);
   const { postCsgWorker, postIslWorker } = useWebWorker();
 
   useEffect(() => {
@@ -287,7 +311,7 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
     if (!editMeshRef.current || !concaveGroupRef.current) return;
     const mesh = new THREE.Mesh(
       editMeshRef.current.geometry.clone(),
-      baseMatRef.current.clone()
+      baseMatRef.current.clone(),
     );
     mesh.position.copy(editMeshRef.current.position);
     mesh.position.y += 0.1;
@@ -317,7 +341,7 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
           exportGroupRef.current,
           (result) => {
             const glb = new Blob([result as ArrayBuffer], {
-              type: 'model/gltf-binary',
+              type: "model/gltf-binary",
             });
             resolve(glb);
           },
@@ -331,7 +355,9 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
         try {
           const width = 512;
           const height = 512;
-          const rt = new THREE.WebGLRenderTarget(width, height);
+          const rt = new THREE.WebGLRenderTarget(width, height, {
+            colorSpace: THREE.SRGBColorSpace,
+          });
 
           const cam = camera as THREE.PerspectiveCamera;
 
@@ -363,11 +389,11 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
           cam.updateProjectionMatrix();
 
           // Create canvas to convert to data URL (flipping Y needed for WebGL)
-          const canvas = document.createElement('canvas');
+          const canvas = document.createElement("canvas");
           canvas.width = width;
           canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) throw new Error('2D context unavailable');
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("2D context unavailable");
 
           const imageData = ctx.createImageData(width, height);
           // Flip Y
@@ -384,7 +410,7 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
           ctx.putImageData(imageData, 0, 0);
 
           rt.dispose();
-          resolve(canvas.toDataURL('image/png'));
+          resolve(canvas.toDataURL("image/png"));
         } catch (e) {
           reject(e);
         }
@@ -392,8 +418,8 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
 
       try {
         const [glb, image] = await Promise.all([glbPromise, imagePromise]);
-        console.log('Generated:', {
-          image: image.slice(0, 50) + '...',
+        console.log("Generated:", {
+          image: image.slice(0, 50) + "...",
           glbSize: glb.size,
         });
         const t = await UploadFile({ image, glb });
@@ -401,7 +427,7 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
           window.location.href = t;
         }
       } catch (error) {
-        console.error('Save process failed:', error);
+        console.error("Save process failed:", error);
       } finally {
         if (onSaveComplete) onSaveComplete();
       }
@@ -410,29 +436,46 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
     saveProcess();
   }, [trigger]);
 
-  const applySubtraction = async (targetMesh: THREE.Mesh, convexMesh: THREE.Mesh) => {
+  const applySubtraction = async (
+    targetMesh: THREE.Mesh,
+    convexMesh: THREE.Mesh,
+  ) => {
     targetMesh.updateMatrixWorld(true);
     convexMesh.updateMatrixWorld(true);
 
-    const targetGeo = BufferGeometryUtils.mergeVertices(targetMesh.geometry.clone());
+    const targetGeo = BufferGeometryUtils.mergeVertices(
+      targetMesh.geometry.clone(),
+    );
     targetGeo.applyMatrix4(targetMesh.matrixWorld);
 
-    const cutterGeo = BufferGeometryUtils.mergeVertices(convexMesh.geometry.clone());
+    const cutterGeo = BufferGeometryUtils.mergeVertices(
+      convexMesh.geometry.clone(),
+    );
     cutterGeo.applyMatrix4(convexMesh.matrixWorld);
 
     try {
-      const res = await postCsgWorker(targetGeo, cutterGeo, 'sub');
+      const res = await postCsgWorker(targetGeo, cutterGeo, "sub");
 
       if (res.success && res.result) {
         const newGeo = new THREE.BufferGeometry();
-        newGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(res.result.position), 3));
-        newGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(res.result.normal), 3));
+        newGeo.setAttribute(
+          "position",
+          new THREE.BufferAttribute(new Float32Array(res.result.position), 3),
+        );
+        newGeo.setAttribute(
+          "normal",
+          new THREE.BufferAttribute(new Float32Array(res.result.normal), 3),
+        );
         if (res.result.index) {
-          newGeo.setIndex(new THREE.BufferAttribute(new Uint32Array(res.result.index), 1));
+          newGeo.setIndex(
+            new THREE.BufferAttribute(new Uint32Array(res.result.index), 1),
+          );
         }
 
         if (targetMesh.parent) {
-          const inverseParentMat = targetMesh.parent.matrixWorld.clone().invert();
+          const inverseParentMat = targetMesh.parent.matrixWorld
+            .clone()
+            .invert();
           newGeo.applyMatrix4(inverseParentMat);
         }
 
@@ -443,10 +486,10 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
         return newMesh;
       }
     } catch (e) {
-      console.error('CSG Error:', e);
+      console.error("CSG Error:", e);
     }
     return null;
-  }
+  };
 
   const getSeparateMeshes = async (mesh: THREE.Mesh) => {
     const res = await postIslWorker(mesh);
@@ -455,15 +498,18 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
     const meshArr: THREE.Mesh[] = [];
     for (const { position, normal } of res.result) {
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
-      geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-      const newMesh = new THREE.Mesh(geo, (mesh.material as THREE.MeshStandardMaterial).clone());
+      geo.setAttribute("position", new THREE.BufferAttribute(position, 3));
+      geo.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
+      const newMesh = new THREE.Mesh(
+        geo,
+        (mesh.material as THREE.MeshStandardMaterial).clone(),
+      );
       newMesh.castShadow = true;
       newMesh.receiveShadow = true;
       meshArr.push(newMesh);
     }
     return meshArr;
-  }
+  };
 
   const pointerEventTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
 
@@ -471,7 +517,7 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
     const mats = [baseMatRef.current.clone(), baseMatRef.current];
     mats[0].color.set(color);
     return mats;
-  }
+  };
 
   const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
@@ -479,7 +525,9 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
     setIsDrawing(true);
     pointerEventTmpVec3.current.copy(e.point);
     editMeshRef.current.worldToLocal(pointerEventTmpVec3.current);
-    pointsRef.current = [{ x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y }];
+    pointsRef.current = [
+      { x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y },
+    ];
     isPointsUpdateRef.current = true;
   };
 
@@ -487,15 +535,21 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
     if (!isDrawing) return;
     e.stopPropagation();
     pointerEventTmpVec3.current.copy(e.point);
-    editMeshRef.current.worldToLocal(pointerEventTmpVec3.current)
+    editMeshRef.current.worldToLocal(pointerEventTmpVec3.current);
 
     const lastPoint = pointsRef.current[pointsRef.current.length - 1];
     if (lastPoint) {
-      const dist = Math.sqrt(Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) + Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2));
+      const dist = Math.sqrt(
+        Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) +
+          Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
+      );
       if (dist < 0.05) return;
     }
 
-    pointsRef.current.push({ x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y });
+    pointsRef.current.push({
+      x: pointerEventTmpVec3.current.x,
+      y: pointerEventTmpVec3.current.y,
+    });
     isPointsUpdateRef.current = true;
   };
 
@@ -503,7 +557,7 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
     if (!isDrawing) return;
     if (pointsRef.current.length < 2) {
       if (drawingMeshRef.current) {
-        drawingMeshRef.current.geometry.deleteAttribute('position');
+        drawingMeshRef.current.geometry.deleteAttribute("position");
         drawingMeshRef.current.geometry.setIndex(null);
       }
       return;
@@ -518,7 +572,9 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
 
     const concaveParent = concaveGroupRef.current;
 
-    const currentMeshes = concaveParent.children.filter(o => o instanceof THREE.Mesh) as THREE.Mesh[];
+    const currentMeshes = concaveParent.children.filter(
+      (o) => o instanceof THREE.Mesh,
+    ) as THREE.Mesh[];
     const originalState = [...currentMeshes];
 
     let anyChanged = false;
@@ -558,9 +614,9 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
           concaveParent.add(...nextMeshes);
         },
         dispose: () => {
-          nextMeshes.forEach(m => meshAttrDispose(m));
+          nextMeshes.forEach((m) => meshAttrDispose(m));
           convexMesh.geometry.dispose();
-        }
+        },
       };
       pushCommand(command);
     } else {
@@ -568,18 +624,22 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
     }
 
     pointsRef.current = [];
-    drawingMeshRef.current.geometry.deleteAttribute('position');
+    drawingMeshRef.current.geometry.deleteAttribute("position");
     drawingMeshRef.current.geometry.setIndex(null);
     setIsDrawing(false);
   };
 
-  const getMatForPaint = (m: THREE.Mesh) => (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial;
+  const getMatForPaint = (m: THREE.Mesh) =>
+    (Array.isArray(m.material)
+      ? m.material[0]
+      : m.material) as THREE.MeshStandardMaterial;
   const beforeMatClrMapRef = useRef<Map<string, THREE.Color>>(new Map());
 
   const handlePaintPreview = ({ object }: ThreeEvent<PointerEvent>) => {
     const mesh = object as THREE.Mesh;
     const mat = getMatForPaint(mesh);
-    if (!beforeMatClrMapRef.current.has(mesh.uuid)) beforeMatClrMapRef.current.set(mesh.uuid, mat.color.clone());
+    if (!beforeMatClrMapRef.current.has(mesh.uuid))
+      beforeMatClrMapRef.current.set(mesh.uuid, mat.color.clone());
     mat.color.set(color);
   };
 
@@ -595,7 +655,8 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
   const handlePaint = ({ object }: ThreeEvent<PointerEvent>) => {
     const mesh = object as THREE.Mesh;
     const mat = getMatForPaint(mesh);
-    const oldColor = beforeMatClrMapRef.current.get(mesh.uuid)?.clone() || mat.color.clone();
+    const oldColor =
+      beforeMatClrMapRef.current.get(mesh.uuid)?.clone() || mat.color.clone();
     const newColor = new THREE.Color(color);
     if (oldColor.equals(newColor)) return;
 
@@ -618,8 +679,8 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
     }
   });
 
-  const isPen = tool === 'pen';
-  const isBucket = tool === 'bucket';
+  const isPen = tool === "pen";
+  const isBucket = tool === "bucket";
 
   return (
     <>
@@ -627,10 +688,10 @@ export function Scene({ trigger, onSaveComplete, material = 'metal' }: SceneProp
       <OrbitControls makeDefault enableRotate={false} />
 
       <ambientLight color={0xffffff} intensity={1} />
-      <directionalLight position={[0, 5, 0]} intensity={0.4} />
+      <directionalLight position={[0, 5, 0]} intensity={1} />
 
       <PresentationControls
-        enabled={tool === 'rotate'}
+        enabled={tool === "rotate"}
         global
         snap
         rotation={[0, 0, 0]}

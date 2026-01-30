@@ -1,6 +1,8 @@
 import {
   GetObjectCommand,
   PutObjectCommand,
+  DeleteObjectCommand,
+  ListObjectsV2Command,
   S3Client,
 } from "@aws-sdk/client-s3";
 import "server-only";
@@ -80,5 +82,58 @@ export async function save3dFile(
       error,
     );
     throw error;
+  }
+}
+
+export async function deleteFile(
+  key: string,
+  bucketName: string = "image",
+) {
+  console.log(`[deleteFile] Bucket: ${bucketName}, Key: ${key}`);
+  try {
+    const res = await s3.send(
+      new DeleteObjectCommand({
+        Bucket: bucketName,
+        Key: key,
+      }),
+    );
+  } catch (error) {
+    console.error(
+      `[deleteFile] Error deleting ${key} from ${bucketName}:`,
+      error,
+    );
+    throw error;
+  }
+}
+
+export async function deleteFolder(
+  prefix: string,
+  bucketName: string = "image",
+) {
+  console.log(`[deleteFolder] Bucket: ${bucketName}, Prefix: ${prefix}`);
+  try {
+    const listParams = {
+      Bucket: bucketName,
+      Prefix: prefix,
+    };
+    const listedObjects = await s3.send(new ListObjectsV2Command(listParams));
+
+    if (!listedObjects.Contents || listedObjects.Contents.length === 0) return;
+
+    const deletePromises = listedObjects.Contents.map(({ Key }) =>
+      deleteFile(Key!, bucketName),
+    );
+
+    await Promise.all(deletePromises);
+
+    if (listedObjects.IsTruncated) {
+      await deleteFolder(prefix, bucketName);
+    }
+  } catch (error) {
+    console.error(
+        `[deleteFolder] Error deleting folder ${prefix} from ${bucketName}:`,
+        error,
+      );
+      throw error;
   }
 }

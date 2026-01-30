@@ -12,7 +12,7 @@ import { and, eq, like, inArray } from "drizzle-orm";
 
 export async function getItemsByUserId(params: {
   id: number;
-  isShare?: { isShare: boolean; userid: number };
+  isShare?: { isShare: boolean; userid: number } | null;
 }) {
   try {
     const result = await readDatabase
@@ -21,12 +21,14 @@ export async function getItemsByUserId(params: {
       .where(
         and(
           eq(products.creatorID, params.id),
-          params.isShare
-            ? and(
-                eq(products.isShare, params.isShare.isShare),
-                eq(products.creatorID, params.isShare.userid),
-              )
-            : eq(products.isShare, false),
+          params.isShare === null
+            ? undefined
+            : params.isShare
+              ? and(
+                  eq(products.isShare, params.isShare.isShare),
+                  eq(products.creatorID, params.isShare.userid),
+                )
+              : eq(products.isShare, false),
         ),
       );
     return { data: result, error: null };
