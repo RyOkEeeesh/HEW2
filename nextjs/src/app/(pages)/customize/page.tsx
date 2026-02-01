@@ -8,7 +8,7 @@ import { Canvas } from '@react-three/fiber';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore, useTools } from './store';
 import { Scene } from './manhole';
-import { Hand, Loader2, PaintBucket, Pen, Redo2, Save, Undo2 } from 'lucide-react';
+import { Hand, Loader2, LucideProps, PaintBucket, Pen, Redo2, Save, Undo2 } from 'lucide-react';
 import { CirclePicker } from 'react-color';
 import dynamic from 'next/dynamic';
 import { ToolType } from './types';
@@ -104,6 +104,11 @@ function HtmlUI({ setTrigger }: HtmlUIProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [undo, redo]);
 
+  const iconProps: LucideProps = {
+    size: 24,
+    strokeWidth: 2.5
+  }
+
   return (
     <header className='h-header w-screen bg-black'>
       <nav className='h-header-half w-full flex gap-2 pl-20 pr-20'>
@@ -111,19 +116,19 @@ function HtmlUI({ setTrigger }: HtmlUIProps) {
           t='rotate'
           title='プレビュー'
         >
-          <Hand size={24} strokeWidth={2.5} />
+          <Hand {...iconProps} />
         </ToolBtn>
         <ToolBtn
           t='pen'
           title='ペン'
         >
-          <Pen size={24} strokeWidth={2.5} />
+          <Pen {...iconProps} />
         </ToolBtn>
         <ToolBtn
           t='bucket'
           title='色'
         >
-          <PaintBucket size={24} strokeWidth={2.5} />
+          <PaintBucket {...iconProps} />
         </ToolBtn>
         <button
           className={clsx(!canUndo && 'opacity-50')}
@@ -131,7 +136,7 @@ function HtmlUI({ setTrigger }: HtmlUIProps) {
           disabled={!canUndo}
           title='元に戻す'
         >
-          <Undo2 size={24} strokeWidth={2.5} />
+          <Undo2 {...iconProps} />
         </button>
         <button
           className={clsx(!canRedo && 'opacity-50')}
@@ -139,13 +144,13 @@ function HtmlUI({ setTrigger }: HtmlUIProps) {
           disabled={!canRedo}
           title='やり直す'
         >
-          <Redo2 size={24} strokeWidth={2.5} />
+          <Redo2 {...iconProps} />
         </button>
         <button
           onClick={() => setTrigger(true)}
           title='保存'
         >
-          <Save size={24} strokeWidth={2.5} />
+          <Save {...iconProps} />
         </button>
       </nav>
       <ToolOptions />
@@ -161,8 +166,8 @@ export default function Customize() {
   const { data: session, status } = useSession();
 
   return (
-    // <MainNavgation>
-      // {status === 'authenticated' ? (
+    <MainNavgation>
+      {/* // {status === 'authenticated' ? ( */}
         <div className='nv relative w-screen overflow-hidden bg-zinc-100'>
           <HtmlUI setTrigger={setTrigger} />
           <Canvas
@@ -187,12 +192,12 @@ export default function Customize() {
             </div>
           )}
         </div>
-      // ) : status === 'loading' ? (
+      {/* // ) : status === 'loading' ? (
       //   <div className='nv flex w-full flex-col items-center justify-center bg-zinc-50 text-2xl text-gray-400'>
       //     <Loader2 className='mb-4 animate-spin opacity-50' size={48} />
       //     <span className='text-sm font-light tracking-widest'>LOADING</span>
       //   </div>
-      // ) : null}
-    // </MainNavgation>
+      // ) : null} */}
+    </MainNavgation>
   );
 }
