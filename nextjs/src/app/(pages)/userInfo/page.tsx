@@ -1,16 +1,17 @@
-"use client";
+'use client';
 
 import {
   chengeProfile,
   getBuyHistory,
   info,
-} from "@/app/actions/user/userInfo/action";
-import MainNavgation from "@/app/lib/@MainNavgation/page";
-import { JapaneseYen } from "lucide-react";
-import { Session } from "next-auth";
-import { useSession } from "next-auth/react";
-import Image from "next/image";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+} from '@/app/actions/user/userInfo/action';
+import MainNavgation from '@/app/lib/@MainNavgation/page';
+import { JapaneseYen } from 'lucide-react';
+import { Session } from 'next-auth';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 type chNMI = {
   NMI: boolean;
   pref: null;
@@ -34,7 +35,7 @@ export default function Info() {
 
   return (
     <MainNavgation isLoginWindow={true}>
-      {status === "authenticated" ? (
+      {status === 'authenticated' ? (
         <div className="min-h-screen w-full bg-gray-100 px-4 py-8">
           <div className="mx-auto max-w-2xl rounded-lg bg-white shadow-sm">
             <Prof
@@ -75,16 +76,16 @@ function Prof({
   const [emal, setEmal] = useState<string | null | undefined>();
 
   useEffect(() => {
-    if (status === "authenticated") {
-      setUser(session.user?.name ?? "??");
-      setEmal(session.user?.email ?? "??");
+    if (status === 'authenticated') {
+      setUser(session.user?.name ?? '??');
+      setEmal(session.user?.email ?? '??');
 
       info().then((result) => {
         if (!result) return;
         if (result.avatar) setImage(result.avatar);
         if (result.nickName) setUser(result.nickName);
         if (result.email) setEmal(result.email);
-        const introText = result.introduction || "";
+        const introText = result.introduction || '';
         setIntr({ p: introText, d: introText });
       });
     }
@@ -101,7 +102,7 @@ function Prof({
     if (Object.keys(updates).length > 0) {
       const result = await chengeProfile(updates);
       if (result && result.success === false) {
-        alert("更新に失敗しました: " + result.error);
+        alert('更新に失敗しました: ' + result.error);
         window.location.reload();
       } else {
         window.location.reload();
@@ -130,7 +131,7 @@ function Prof({
           {chAMI?.NMI ? (
             <input
               type="text"
-              value={user || ""}
+              value={user || ''}
               onChange={(e) => setUser(e.target.value)}
               className="w-full rounded border p-2"
             />
@@ -143,7 +144,7 @@ function Prof({
           {chAMI?.NMI ? (
             <input
               type="email"
-              value={emal || ""}
+              value={emal || ''}
               onChange={(e) => setEmal(e.target.value)}
               className="w-full rounded border p-2"
             />
@@ -155,7 +156,7 @@ function Prof({
           <div className="mb-1 text-sm text-gray-600">自己紹介</div>
           {chAMI?.NMI ? (
             <textarea
-              value={intr?.d || ""}
+              value={intr?.d || ''}
               onChange={(e) =>
                 setIntr((prev) => {
                   if (!prev) return { p: undefined, d: e.target.value };
@@ -166,7 +167,7 @@ function Prof({
             />
           ) : (
             <div className="text-gray-800">
-              {intr?.d || "自己紹介文がここに表示されます"}
+              {intr?.d || '自己紹介文がここに表示されます'}
             </div>
           )}
         </div>
@@ -190,7 +191,7 @@ function Prof({
           }))
         }
       >
-        {chAMI?.NMI == true ? "キャンセル" : "変更"}
+        {chAMI?.NMI == true ? 'キャンセル' : '変更'}
       </button>
     </div>
   );
@@ -224,18 +225,18 @@ function Paym() {
 function Hist({ status }: { session: Session; status: string }) {
   const [his, setHis] = useState<
     | {
-      img: string;
-      salesID: number;
-      saleDate: string | null;
-      status: string;
-      deliveryID: string;
-      deliveryCompany: string | null;
-      totalAmount: number;
-    }[]
+        img: string;
+        salesID: number;
+        saleDate: string | null;
+        status: string;
+        deliveryID: string;
+        deliveryCompany: string | null;
+        totalAmount: number;
+      }[]
     | null
   >();
   useEffect(() => {
-    if (status === "authenticated")
+    if (status === 'authenticated')
       getBuyHistory(0, 5).then((result) => {
         setHis(result);
       });
@@ -243,17 +244,13 @@ function Hist({ status }: { session: Session; status: string }) {
 
   return (
     <div className="p-6">
-      <h2 className="mb-4 text-lg font-bold">
-        注文履歴
-        <span className="text-sm font-normal text-gray-600">
-          （もっと見るをクリックで別の履歴ページへ遷移）
-        </span>
-      </h2>
+      <h2 className="mb-4 text-lg font-bold">注文履歴</h2>
 
       <div className="space-y-4">
         {his?.map((order, key) => (
-          <div
+          <Link
             key={key}
+            href={`/history/${order.deliveryID}`}
             className="flex cursor-pointer gap-4 rounded border border-gray-200 p-4 transition-colors hover:bg-gray-50"
           >
             {/* 商品画像プレースホルダー */}
@@ -280,7 +277,7 @@ function Hist({ status }: { session: Session; status: string }) {
                 {order.totalAmount}
               </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

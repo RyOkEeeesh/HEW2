@@ -1,0 +1,2 @@
+ALTER TABLE "T_delivery" ALTER COLUMN "C_delivery_post_number" SET DATA TYPE varchar(8);--> statement-breakpoint
+ALTER TABLE "T_delivery" ALTER COLUMN "C_delivary_phone_number" SET DATA TYPE varchar(15);
