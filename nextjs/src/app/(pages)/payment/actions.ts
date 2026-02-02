@@ -4,6 +4,7 @@ import "server-only";
 import { confirmOrder } from "@/app/actions/_sqlcall/cart";
 import { getAuth } from "@/app/actions/user/utilities/authentication";
 import { signOut } from "@/auth";
+import { paymentSchema } from "./schema";
 
 export async function SetCheckoutCart(params: {
   postName: string;
@@ -13,16 +14,15 @@ export async function SetCheckoutCart(params: {
 }) {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
-  if (au.error != null) return undefined;
-  if (
-    params.postNumber.length > 6 ||
-    params.postName.length >= 255 ||
-    params.phoneNumber.length > 11 ||
-    params.address.length >= 255
-  )
-    return undefined;
+  if (au.error != null) return { success: false, error: "Authentication failed" };
 
-  const t = await confirmOrder({ ...params, userID: au.data });
+  const parsed = paymentSchema.safeParse(params);
+  if (!parsed.success) {
+    // Return first error message or a general error
+    return { success: false, error: parsed.error.issues[0].message };
+  }
+
+  const t = await confirmOrder({ ...parsed.data, userID: au.data });
   console.log(t);
   return t;
 }

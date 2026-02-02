@@ -8,6 +8,13 @@
       "when": 1770018305283,
       "tag": "0000_panoramic_cardiac",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1770021797219,
+      "tag": "0001_purple_vargas",
+      "breakpoints": true
     }
   ]
 }
