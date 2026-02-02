@@ -39,3 +39,17 @@ export type IslResult = {
 };
 
 export type ToolType = 'rotate' | 'pen' | 'bucket';
+export type OptionType = 'width' | 'color';
+
+export type BarPos = 't' | 'r' | 'b' | 'l';
+
+export const EXTERNAL_SHAPE = 6.5;
+export const THICKNESS = 0.5;
+export const DENT = 0.2;
+export const DIFFERENCE = 0.4;
+
+export const TOOL_OPTION: Record<ToolType, OptionType[]> = {
+  rotate: [],
+  pen: ['width', 'color'],
+  bucket: ['color']
+} as const;

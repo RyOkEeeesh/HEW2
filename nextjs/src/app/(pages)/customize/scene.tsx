@@ -15,17 +15,13 @@ import {
   PerspectiveCamera,
 } from '@react-three/drei';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult } from './types';
+import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult } from './constants';
+import { DENT, DIFFERENCE, EXTERNAL_SHAPE, THICKNESS } from './constants';
 import { fitObject } from './camCtrl';
 import { useStore, useTools, type Command } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import { GLTFExporter } from 'three-stdlib';
 import { UploadFile } from './action';
-
-const EXTERNAL_SHAPE = 6.5;
-const THICKNESS = 0.5;
-const DENT = 0.2;
-const DIFFERENCE = 0.4;
 
 const exporter = new GLTFExporter();
 
@@ -334,7 +330,6 @@ export function Scene({
     const saveProcess = async () => {
       exportGroupRef.current.updateWorldMatrix(true, true);
 
-      // 1. GLTF Export Promise
       const glbPromise = new Promise<Blob>((resolve, reject) => {
         exporter.parse(
           exportGroupRef.current,
@@ -349,7 +344,6 @@ export function Scene({
         );
       });
 
-      // 2. Image Capture Promise
       const imagePromise = new Promise<string>((resolve, reject) => {
         try {
           const width = 512;
@@ -360,12 +354,10 @@ export function Scene({
 
           const cam = camera as THREE.PerspectiveCamera;
 
-          // Save current state
           const originalAspect = cam.aspect;
           const originalPos = cam.position.clone();
           const originalQuat = cam.quaternion.clone();
 
-          // Setup for screenshot
           cam.aspect = width / height;
           cam.position.copy(cameraPosRef.current);
           cam.lookAt(0, 0, 0);
@@ -387,7 +379,6 @@ export function Scene({
           cam.quaternion.copy(originalQuat);
           cam.updateProjectionMatrix();
 
-          // Create canvas to convert to data URL (flipping Y needed for WebGL)
           const canvas = document.createElement('canvas');
           canvas.width = width;
           canvas.height = height;
@@ -395,7 +386,6 @@ export function Scene({
           if (!ctx) throw new Error('2D context unavailable');
 
           const imageData = ctx.createImageData(width, height);
-          // Flip Y
           for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
               const src = (y * width + x) * 4;
@@ -422,9 +412,7 @@ export function Scene({
           glbSize: glb.size,
         });
         const t = await UploadFile({ image, glb });
-        if (t) {
-          window.location.href = t;
-        }
+        if (t) window.location.href = t;
       } catch (error) {
         console.error('Save process failed:', error);
       } finally {

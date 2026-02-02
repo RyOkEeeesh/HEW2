@@ -1,6 +1,6 @@
 /// <reference lib='webworker' />
 
-import type { IslMsg } from './types';
+import type { IslMsg } from './constants';
 
 function separateIslands({ positions, normals }: IslMsg) {
   const numFaces = positions.length / 9;
@@ -8,7 +8,7 @@ function separateIslands({ positions, normals }: IslMsg) {
   const islands: { position: Float32Array; normal: Float32Array }[] = [];
 
   const vertexToFaces = new Map<string, number[]>();
-  const precision = 10000; 
+  const precision = 10000;
 
   for (let i = 0; i < numFaces; i++) {
     for (let v = 0; v < 3; v++) {

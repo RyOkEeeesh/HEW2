@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ToolType } from './types';
+import { BarPos, ToolType } from './constants';
 
 export interface Command {
   undo: () => void;
@@ -51,45 +51,53 @@ export const useStore = create<StoreState>((set, get) => ({
 
 type ToolsState = {
   tool: ToolType;
+  toolBarPos: BarPos;
+  optionBarPos: BarPos;
+
   penWidth: number;
   baseColor: string;
   color: string;
   colors: string[];
 
   setTool: (tool: ToolType) => void;
-  setPenWidth: (penWidth: number) => void;
-  setBaseColor: (baseColor: string) => void;
-  setColor: (color: string) => void;
-  setColors: (colors: string[]) => void
+  setToolBarPos: (p: BarPos) => void;
+  setOptionBarPos: (p: BarPos) => void;
+  setPenWidth: (w: number) => void;
+  setBaseColor: (c: string) => void;
+  setColor: (c: string) => void;
+  setColors: (c: string[]) => void
   pushColors: (c: string) => void;
 };
 
 const maxClrLen = 5;
 
 const getRandomColor = () => {
-    const letters = '0123456789ABCDEF';
-    let color = '#';
-    for (let i = 0; i < 6; i++) {
-      color += letters[Math.floor(Math.random() * 16)];
-    }
-    return color;
-  };
+  const letters = '0123456789ABCDEF';
+  let color = '#';
+  for (let i = 0; i < 6; i++)
+    color += letters[Math.floor(Math.random() * 16)];
+  return color;
+};
 
 export const useTools = create<ToolsState>((set, get) => ({
   tool: 'rotate',
+  toolBarPos: 't',
+  optionBarPos: 't',
   penWidth: 1,
   baseColor: null!,
   color: getRandomColor(),
-  colors: Array.from({length: maxClrLen},() => getRandomColor()),
+  colors: Array.from({ length: maxClrLen }, getRandomColor),
 
-  setTool: tool => set({tool}),
-  setPenWidth: penWidth => set({penWidth}),
-  setBaseColor: baseColor => set({baseColor}),
-  setColor: color => set({color}),
-  setColors: colors => set({colors}),
+  setTool: tool => set({ tool }),
+  setToolBarPos: toolBarPos => set({ toolBarPos }),
+  setOptionBarPos: optionBarPos => set({ optionBarPos }),
+  setPenWidth: penWidth => set({ penWidth }),
+  setBaseColor: baseColor => set({ baseColor }),
+  setColor: color => set({ color }),
+  setColors: colors => set({ colors }),
   pushColors: color => {
     if (color === get().baseColor) return;
     const colors = [color, ...get().colors.filter(c => c !== color)].slice(0, maxClrLen);
-    set({colors});
+    set({ colors });
   }
 }));

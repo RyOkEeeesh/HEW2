@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import * as CSG from 'three-bvh-csg';
-import type { CSGMsg } from './types';
+import type { CSGMsg } from './constants';
 
 const evaluator = new CSG.Evaluator();
 
@@ -31,8 +31,8 @@ self.onmessage = (e: MessageEvent<CSGMsg>) => {
       }
 
       const uvCount = pos.length / 3;
-        const uvs = new Float32Array(uvCount * 2);
-        geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      const uvs = new Float32Array(uvCount * 2);
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 
       return geo;
     };
