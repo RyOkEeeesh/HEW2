@@ -1,23 +1,25 @@
-"use client";
-import Link from "next/link";
+'use client';
+import Link from 'next/link';
 
-import { Suspense, useState, useEffect, useRef } from "react";
-import { ShoppingCart } from "lucide-react";
-import SignInWindow from "../@logInWindow/page";
-import { useSession } from "next-auth/react";
-import HoverMenu from "./hoverMenu";
-import { getAvatarAndAuth } from "@/app/actions/user/utilities/getavator";
-import SearchInput from "./SearchInput";
-import Image from "next/image";
+import { Suspense, useState, useEffect, useRef } from 'react';
+import { ShoppingCart } from 'lucide-react';
+import SignInWindow from '../@logInWindow/page';
+import { useSession } from 'next-auth/react';
+import HoverMenu from './hoverMenu';
+import { getAvatarAndAuth } from '@/app/actions/user/utilities/getavator';
+import SearchInput from './SearchInput';
+import Image from 'next/image';
 
 export default function MainNavgation({
   children,
   isLoginWindow = false,
   onSearch,
+  IsSearch = true,
 }: {
   children: React.ReactNode;
   isLoginWindow?: boolean;
   onSearch?: (query: string) => void;
+  IsSearch?: boolean;
 }) {
   const [isHover, setIsHover] = useState(false);
   const [loginBtn, setloginBtn] = useState(isLoginWindow);
@@ -42,10 +44,10 @@ export default function MainNavgation({
     }, 500); // 0.5秒後に閉じる
   };
   useEffect(() => {
-    if (status === "unauthenticated" && isLoginWindow) {
+    if (status === 'unauthenticated' && isLoginWindow) {
       setloginBtn(true);
     }
-    if (status === "authenticated") {
+    if (status === 'authenticated') {
       setloginBtn(false);
       getAvatarAndAuth().then(async (result) => {
         if (result) {
@@ -75,7 +77,7 @@ export default function MainNavgation({
             <div className="h-[50%] w-[50%] animate-pulse rounded-2xl bg-white/20" />
           }
         >
-          <SearchInput onSearch={onSearch} />
+          {IsSearch ? <SearchInput onSearch={onSearch} /> : null}
         </Suspense>
         <div className="flex items-center justify-center gap-5">
           <Link href="/cart">
@@ -85,7 +87,7 @@ export default function MainNavgation({
               color="white"
             ></ShoppingCart>
           </Link>
-          {status === "authenticated" ? (
+          {status === 'authenticated' ? (
             <div
               className="relative"
               onMouseLeave={handleMouseLeave}
