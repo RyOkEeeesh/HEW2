@@ -15,6 +15,7 @@ CREATE TABLE "T_users" (
 	"C_introduction" varchar(255),
 	"C_like_delivery_company" integer,
 	"C_prefecture_id" integer,
+	"C_avator" varchar(255) DEFAULT 'default/userIcon1.png',
 	CONSTRAINT "T_users_C_nickname_unique" UNIQUE("C_nickname"),
 	CONSTRAINT "T_users_C_email_unique" UNIQUE("C_email")
 );
@@ -38,8 +39,11 @@ CREATE TABLE "T_products" (
 	"C_creator_id" integer NOT NULL,
 	"C_listing_date" date NOT NULL,
 	"C_amount" integer,
-	"C_is_share" boolean,
-	"C_image_count" integer
+	"C_is_share" boolean NOT NULL,
+	"C_image_count" integer,
+	"C_public_id" uuid DEFAULT gen_random_uuid() NOT NULL,
+	CONSTRAINT "T_products_C_product_name_unique" UNIQUE("C_product_name"),
+	CONSTRAINT "T_products_C_public_id_unique" UNIQUE("C_public_id")
 );
 --> statement-breakpoint
 CREATE TABLE "T_categories" (
@@ -114,6 +118,9 @@ CREATE TABLE "T_delivery" (
 	"C_delivery_company_id" integer NOT NULL,
 	"C_delivery_status_id" integer NOT NULL,
 	"C_destination_address" varchar(255) NOT NULL,
+	"C_delivery_name" varchar(255) NOT NULL,
+	"C_delivery_post_number" varchar(6) NOT NULL,
+	"C_delivary_phone_number" varchar(11) NOT NULL,
 	"C_tracking_number" varchar(255),
 	"C_delivery_date" date,
 	CONSTRAINT "T_delivery_C_sales_id_unique" UNIQUE("C_sales_id")

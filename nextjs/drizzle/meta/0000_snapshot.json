@@ -1,5 +1,5 @@
 {
-  "id": "2baebf8d-09a8-4784-83f1-9a0b719e174c",
+  "id": "af1b0074-4f23-43fd-8453-d6117c6de3be",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -122,6 +122,13 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "C_avator": {
+          "name": "C_avator",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'default/userIcon1.png'"
         }
       },
       "indexes": {},
@@ -354,13 +361,20 @@
           "name": "C_is_share",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "C_image_count": {
           "name": "C_image_count",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "C_public_id": {
+          "name": "C_public_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
         }
       },
       "indexes": {},
@@ -380,7 +394,22 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "T_products_C_product_name_unique": {
+          "name": "T_products_C_product_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "C_product_name"
+          ]
+        },
+        "T_products_C_public_id_unique": {
+          "name": "T_products_C_public_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "C_public_id"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -1028,6 +1057,24 @@
         "C_destination_address": {
           "name": "C_destination_address",
           "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_delivery_name": {
+          "name": "C_delivery_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_delivery_post_number": {
+          "name": "C_delivery_post_number",
+          "type": "varchar(6)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_delivary_phone_number": {
+          "name": "C_delivary_phone_number",
+          "type": "varchar(11)",
           "primaryKey": false,
           "notNull": true
         },
