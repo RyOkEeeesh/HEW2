@@ -87,7 +87,7 @@ function OtherTools() {
   return (
     <>
       <button
-        className={clsx(!canUndo && 'opacity-50')}
+        className={clsx('w-10 h-10 flex items-center justify-center bg-zinc-700 rounded-full transform transition-all duration-100', canUndo ? 'cursor-pointer active:scale-90' : 'opacity-50')}
         onClick={undo}
         disabled={!canUndo}
         title='元に戻す'
@@ -95,7 +95,7 @@ function OtherTools() {
         <Undo2 {...ICON_STYLE} />
       </button>
       <button
-        className={clsx(!canRedo && 'opacity-50')}
+        className={clsx('w-10 h-10 flex items-center justify-center bg-zinc-700 rounded-full transform transition-all duration-100', canRedo ? 'cursor-pointer active:scale-90' : 'opacity-50')}
         onClick={redo}
         disabled={!canRedo}
         title='やり直す'
@@ -129,13 +129,14 @@ interface ToolBtnProps extends SortableRenderProps {
 function ToolBtn({ t, listeners, attributes }: ToolBtnProps) {
   const { tool, setTool } = useTools(useShallow(s => ({ ...s })));
   const { title, Icon } = TOOL_MAP[t];
+  const isTool = tool === t;
   return (
     <button
+      className={clsx('w-10 h-10 flex items-center justify-center bg-zinc-700 rounded-full transform transition-transform duration-150 cursor-pointer', isTool ? 'scale-120' : 'hover:scale-110')}
       {...listeners}
       {...attributes}
-      className={clsx('block p-1', tool === t && 'border-b')}
       onClick={() => setTool(t)}
-      disabled={tool === t}
+      disabled={isTool}
       title={title}
     >
       <Icon {...ICON_STYLE} />
@@ -182,8 +183,9 @@ function Toolbar() {
   const isBeside = toolBarPos === 't' || toolBarPos === 'b';
 
   return (
-    <div className={clsx('flex bg-black', !isBeside && 'flex-col')}>
+    <div className={clsx('absolute t-0 l-0 flex items-center justify-center gap-4 z-30', isBeside ? 'w-full h-13' : 'h-full w-13 flex-col')}>
       <DndContext
+        id='toolbar'
         sensors={sensors}
         collisionDetection={closestCenter}
         modifiers={[isBeside ? restrictToHorizontalAxis : restrictToVerticalAxis]}
