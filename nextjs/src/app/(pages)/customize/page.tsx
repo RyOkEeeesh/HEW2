@@ -27,9 +27,6 @@ export default function Customize() {
             height: '100%',
           }}
         >
-          <color attach='background' args={['#f0f0f0']} />
-          {/* Background Gradient similar to Radial but using Fog for depth */}
-          <fog attach='fog' args={['#f0f0f0', 20, 50]} />
           <Scene />
         </Canvas>
         {trigger && (

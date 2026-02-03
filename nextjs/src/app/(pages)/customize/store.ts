@@ -88,7 +88,7 @@ const getRandomColor = () => {
 
 export const useTools = create<ToolsState>((set, get) => ({
   tool: 'preview',
-  toolBarPos: 't',
+  toolBarPos: 'r',
   tools: Object.keys(TOOL_MAP) as ToolType[],
 
   optionBarPos: 't',

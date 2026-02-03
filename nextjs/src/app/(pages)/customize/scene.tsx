@@ -670,7 +670,8 @@ export function Scene({
 
       <ambientLight color={0xffffff} intensity={1} />
       <directionalLight position={[0, 5, 0]} intensity={1} />
-
+      <color attach='background' args={['#f0f0f0']} />
+      <fog attach='fog' args={['#f0f0f0', 20, 50]} />
       <PresentationControls
         enabled={tool === 'preview'}
         global
