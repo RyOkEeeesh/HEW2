@@ -60,7 +60,7 @@ function ToolOptions() {
 }
 
 function OtherTools() {
-  const { setTrigger } = useTools.getState();
+  const { trigger, setTrigger } = useTools.getState();
   const { undo, redo, canUndo, canRedo } = useStore(
     useShallow(s => ({
       undo: s.undo,
@@ -103,7 +103,9 @@ function OtherTools() {
         <Redo2 {...ICON_STYLE} />
       </button>
       <button
+        className={clsx('w-10 h-10 flex items-center justify-center bg-zinc-700 rounded-full transform transition-all duration-100', trigger ? 'opacity-50 pointer-events-none' : 'cursor-pointer active:scale-90')}
         onClick={() => setTrigger(true)}
+        disabled={trigger}
         title='保存'
       >
         <Save {...ICON_STYLE} />
