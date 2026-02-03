@@ -115,29 +115,22 @@ function OtherTools() {
 }
 
 
-type SortableRenderProps = {
-  listeners: SyntheticListenerMap | undefined;
-  attributes: DraggableAttributes;
-};
-
 type SortableItemProps = {
   id: string;
-  children: (props: SortableRenderProps) => React.ReactNode;
-};
+  children: React.JSX.Element;
+}
 
-interface ToolBtnProps extends SortableRenderProps {
+type ToolBtnProps = {
   t: ToolType;
 }
 
-function ToolBtn({ t, listeners, attributes }: ToolBtnProps) {
+function ToolBtn({ t }: ToolBtnProps) {
   const { tool, setTool } = useTools(useShallow(s => ({ ...s })));
   const { title, Icon } = TOOL_MAP[t];
   const isTool = tool === t;
   return (
     <button
       className={clsx('w-10 h-10 flex items-center justify-center bg-zinc-700 rounded-full transform transition-transform duration-150 pointer-events-auto', isTool ? 'scale-120' : 'hover:scale-110 cursor-pointer')}
-      {...listeners}
-      {...attributes}
       onClick={() => setTool(t)}
       disabled={isTool}
       title={title}
@@ -162,8 +155,8 @@ export function SortableItem({ id, children }: SortableItemProps) {
   };
 
   return (
-    <div ref={setNodeRef} style={style}>
-      {children({ listeners, attributes })}
+    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
+      {children}
     </div>
   );
 }
@@ -204,15 +197,11 @@ function Toolbar() {
           items={tools}
           strategy={isBeside ? horizontalListSortingStrategy : verticalListSortingStrategy}
         >
-          {tools.map(t => (<SortableItem key={t} id={t} >
-            {({ listeners, attributes }) => (
-              <ToolBtn
-                t={t}
-                listeners={listeners}
-                attributes={attributes}
-              />
-            )}
-          </SortableItem>))}
+          {tools.map(t => (
+            <SortableItem key={t} id={t} >
+              <ToolBtn t={t} />
+            </SortableItem>
+          ))}
         </SortableContext>
       </DndContext>
       <OtherTools />

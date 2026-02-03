@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { BarPos, TOOL_MAP, ToolType } from './constants';
+import { BarPos, OptionType, TOOL_MAP, ToolType } from './constants';
 
 export interface Command {
   undo: () => void;
@@ -13,15 +13,15 @@ type StoreState = {
   pushCommand: (cmd: Command) => void;
   undo: () => void;
   redo: () => void;
-}
+};
 
 export const useStore = create<StoreState>((set, get) => ({
   undoStack: [],
   redoStack: [],
-  pushCommand: (cmd) => {
+  pushCommand: cmd => {
     const { redoStack } = get();
     redoStack.forEach(c => c.dispose?.());
-    set((state) => ({
+    set(state => ({
       undoStack: [...state.undoStack, cmd],
       redoStack: [],
     }));
@@ -48,13 +48,13 @@ export const useStore = create<StoreState>((set, get) => ({
   },
 }));
 
-
 type ToolsState = {
   tool: ToolType;
   toolBarPos: BarPos;
   tools: ToolType[];
 
   optionBarPos: BarPos;
+  options: Record<ToolType, OptionType[]>;
 
   penWidth: number;
   baseColor: string;
@@ -67,13 +67,14 @@ type ToolsState = {
   setToolBarPos: (p: BarPos) => void;
   setTools: (t: ToolType[]) => void;
   setOptionBarPos: (p: BarPos) => void;
+  setOptions: (t: ToolType, o: OptionType[]) => void;
   setPenWidth: (w: number) => void;
   setBaseColor: (c: string) => void;
   setColor: (c: string) => void;
-  setColors: (c: string[]) => void
+  setColors: (c: string[]) => void;
   pushColors: (c: string) => void;
 
-  setTrigger: (t: boolean) => void
+  setTrigger: (t: boolean) => void;
 };
 
 const maxClrLen = 5;
@@ -81,17 +82,24 @@ const maxClrLen = 5;
 const getRandomColor = () => {
   const letters = '0123456789ABCDEF';
   let color = '#';
-  for (let i = 0; i < 6; i++)
-    color += letters[Math.floor(Math.random() * 16)];
+  for (let i = 0; i < 6; i++) color += letters[Math.floor(Math.random() * 16)];
   return color;
 };
 
 export const useTools = create<ToolsState>((set, get) => ({
   tool: 'preview',
-  toolBarPos: 'r',
+  toolBarPos: 'l',
   tools: Object.keys(TOOL_MAP) as ToolType[],
 
   optionBarPos: 't',
+  options: Object.entries(TOOL_MAP).reduce(
+    (acc, [key, value]) => {
+      acc[key as ToolType] = value.option;
+      return acc;
+    },
+    {} as Record<ToolType, OptionType[]>,
+  ),
+
   penWidth: 1,
   baseColor: null!,
   color: getRandomColor(),
@@ -104,13 +112,24 @@ export const useTools = create<ToolsState>((set, get) => ({
   setTools: tools => set({ tools }),
 
   setOptionBarPos: optionBarPos => set({ optionBarPos }),
+  setOptions: (tool, options) =>
+    set({
+      options: {
+        ...get().options,
+        [tool]: options,
+      },
+    }),
+
   setPenWidth: penWidth => set({ penWidth }),
   setBaseColor: baseColor => set({ baseColor }),
   setColor: color => set({ color }),
   setColors: colors => set({ colors }),
   pushColors: color => {
     if (color === get().baseColor) return;
-    const colors = [color, ...get().colors.filter(c => c !== color)].slice(0, maxClrLen);
+    const colors = [color, ...get().colors.filter(c => c !== color)].slice(
+      0,
+      maxClrLen,
+    );
     set({ colors });
   },
 
