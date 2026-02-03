@@ -1,3 +1,4 @@
+import { Hand, LucideIcon, LucideProps, PaintBucket, Pen } from 'lucide-react';
 import * as THREE from 'three';
 
 export type CSGType = 'union' | 'sub' | 'intersect';
@@ -38,7 +39,7 @@ export type IslResult = {
   error?: string;
 };
 
-export type ToolType = 'rotate' | 'pen' | 'bucket';
+export type ToolType = 'preview' | 'pen' | 'bucket';
 export type OptionType = 'width' | 'color';
 
 export type BarPos = 't' | 'r' | 'b' | 'l';
@@ -48,8 +49,31 @@ export const THICKNESS = 0.5;
 export const DENT = 0.2;
 export const DIFFERENCE = 0.4;
 
-export const TOOL_OPTION: Record<ToolType, OptionType[]> = {
-  rotate: [],
-  pen: ['width', 'color'],
-  bucket: ['color']
+export const ICON_STYLE: LucideProps = {
+  size: 24,
+  strokeWidth: 2.5
+}
+
+export type ToolMapType = {
+  option: OptionType[];
+  title: string;
+  Icon: LucideIcon;
+}
+
+export const TOOL_MAP: Record<ToolType, ToolMapType> = {
+  preview: {
+    option: [],
+    title: 'プレビュー',
+    Icon: Hand,
+  },
+  pen: {
+    option: ['width', 'color'],
+    title: 'ペン',
+    Icon: Pen,
+  },
+  bucket: {
+    option: ['color'],
+    title: '色',
+    Icon: PaintBucket
+  }
 } as const;

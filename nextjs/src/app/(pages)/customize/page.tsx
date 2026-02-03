@@ -7,16 +7,18 @@ import { Loader2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { HtmlUI } from './html';
+import { useTools } from './store';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function Customize() {
-  const [trigger, setTrigger] = useState<boolean>(false);
+  const { trigger } = useTools(useShallow(s => ({ ...s })));
   // const { data: session, status } = useSession();
 
   return (
     <MainNavgation IsSearch={false}>
       {/* // {status === 'authenticated' ? ( */}
       <div className='nv relative w-screen overflow-hidden bg-zinc-100'>
-        <HtmlUI setTrigger={setTrigger} />
+        <HtmlUI />
         <Canvas
           className='block'
           shadows
@@ -28,7 +30,7 @@ export default function Customize() {
           <color attach='background' args={['#f0f0f0']} />
           {/* Background Gradient similar to Radial but using Fog for depth */}
           <fog attach='fog' args={['#f0f0f0', 20, 50]} />
-          <Scene trigger={trigger} onSaveComplete={() => setTrigger(false)} />
+          <Scene />
         </Canvas>
         {trigger && (
           <div className='pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm'>

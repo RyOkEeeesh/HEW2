@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { BarPos, ToolType } from './constants';
+import { BarPos, TOOL_MAP, ToolType } from './constants';
 
 export interface Command {
   undo: () => void;
@@ -52,6 +52,8 @@ export const useStore = create<StoreState>((set, get) => ({
 type ToolsState = {
   tool: ToolType;
   toolBarPos: BarPos;
+  tools: ToolType[];
+
   optionBarPos: BarPos;
 
   penWidth: number;
@@ -59,14 +61,19 @@ type ToolsState = {
   color: string;
   colors: string[];
 
-  setTool: (tool: ToolType) => void;
+  trigger: boolean;
+
+  setTool: (t: ToolType) => void;
   setToolBarPos: (p: BarPos) => void;
+  setTools: (t: ToolType[]) => void;
   setOptionBarPos: (p: BarPos) => void;
   setPenWidth: (w: number) => void;
   setBaseColor: (c: string) => void;
   setColor: (c: string) => void;
   setColors: (c: string[]) => void
   pushColors: (c: string) => void;
+
+  setTrigger: (t: boolean) => void
 };
 
 const maxClrLen = 5;
@@ -80,16 +87,22 @@ const getRandomColor = () => {
 };
 
 export const useTools = create<ToolsState>((set, get) => ({
-  tool: 'rotate',
+  tool: 'preview',
   toolBarPos: 't',
+  tools: Object.keys(TOOL_MAP) as ToolType[],
+
   optionBarPos: 't',
   penWidth: 1,
   baseColor: null!,
   color: getRandomColor(),
   colors: Array.from({ length: maxClrLen }, getRandomColor),
 
+  trigger: false,
+
   setTool: tool => set({ tool }),
   setToolBarPos: toolBarPos => set({ toolBarPos }),
+  setTools: tools => set({ tools }),
+
   setOptionBarPos: optionBarPos => set({ optionBarPos }),
   setPenWidth: penWidth => set({ penWidth }),
   setBaseColor: baseColor => set({ baseColor }),
@@ -99,5 +112,7 @@ export const useTools = create<ToolsState>((set, get) => ({
     if (color === get().baseColor) return;
     const colors = [color, ...get().colors.filter(c => c !== color)].slice(0, maxClrLen);
     set({ colors });
-  }
+  },
+
+  setTrigger: trigger => set({ trigger }),
 }));

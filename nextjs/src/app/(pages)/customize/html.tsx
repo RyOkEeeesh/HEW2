@@ -3,23 +3,21 @@
 import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore, useTools } from './store';
-import { Hand, LucideProps, PaintBucket, Pen, Redo2, Save, SignpostBigIcon, Undo2 } from 'lucide-react';
 import { CirclePicker } from 'react-color';
 import dynamic from 'next/dynamic';
-import { TOOL_OPTION, ToolType } from './constants';
+import { ICON_STYLE, TOOL_MAP, ToolType } from './constants';
 import { clsx } from 'clsx';
-import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core';
-import { arrayMove, horizontalListSortingStrategy, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import { DndContext, closestCenter, DragEndEvent, DraggableAttributes, useSensors, useSensor, PointerSensor, KeyboardSensor } from '@dnd-kit/core';
+import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { restrictToHorizontalAxis, restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import { CSS } from '@dnd-kit/utilities';
+import { Redo2, Save, Undo2 } from 'lucide-react';
+import { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
 
 const ChromePicker = dynamic(
   () => import('react-color').then((mod) => mod.ChromePicker),
   { ssr: false }
 );
-
-type HtmlUIProps = {
-  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-}
 
 function Colors() {
   const { baseColor, color, colors, setColor, pushColors } = useTools(useShallow(s => ({ ...s })));
@@ -56,57 +54,13 @@ function ToolOptions() {
   const { tool } = useTools(useShallow(s => ({ ...s })));
   return (
     <div className='h-header-half w-full flex gap-4 items-center pl-20 pr-20'>
-      {tool !== 'rotate' && <Colors />}
+      {tool !== 'preview' && <Colors />}
     </div>
   )
 }
 
-function ToolBtn({ t, title, children }: { t: ToolType, title: string, children: React.JSX.Element }) {
-  const { tool, setTool } = useTools(useShallow(s => ({ ...s })));
-  return (
-    <button
-      className={clsx('block p-1', tool === t && 'border-b')}
-      onClick={() => setTool(t)}
-      disabled={tool === t}
-      title={title}
-    >
-      {children}
-    </button>
-  )
-}
-
-function Toolbar() {
-  // const [tools, setTools] = useState<ToolType[]>(Object.keys(TOOL_OPTION) as ToolType[]);
-  const [tools, setTools] = useState<{id: ToolType, name: ToolType}[]>((Object.keys(TOOL_OPTION) as ToolType[]).map(t => ({id: t, name:t})));
-  const { toolBarPos } = useTools(useShallow(s => ({ ...s })));
-  return (
-    <div className="">
-      <DndContext
-        collisionDetection={closestCenter}
-        // modifiers={[restrictToVerticalAxis]}
-        onDragEnd={(e: DragEndEvent) => {
-          const { active, over } = e;
-          if (over == null || active.id === over.id) {
-            return;
-          }
-          const oldIndex = tools.findIndex(t => t.id === active.id);
-          const newIndex = tools.findIndex(t => t.id === over.id);
-          const newItems = arrayMove(tools, oldIndex, newIndex);
-          setTools(newItems);
-        }}
-      >
-        <SortableContext
-        items={tools}
-          strategy={toolBarPos === 't' || toolBarPos === 'b' ? horizontalListSortingStrategy : verticalListSortingStrategy}
-        >
-          {tools.map(t => (<button key={t}>{t}</button>))}
-        </SortableContext>
-      </DndContext>
-    </div>
-  );
-}
-
-export function HtmlUI({ setTrigger }: HtmlUIProps) {
+function OtherTools() {
+  const { setTrigger } = useTools.getState();
   const { undo, redo, canUndo, canRedo } = useStore(
     useShallow(s => ({
       undo: s.undo,
@@ -130,57 +84,141 @@ export function HtmlUI({ setTrigger }: HtmlUIProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [undo, redo]);
 
-  const iconProps: LucideProps = {
-    size: 24,
-    strokeWidth: 2.5
-  }
+  return (
+    <>
+      <button
+        className={clsx(!canUndo && 'opacity-50')}
+        onClick={undo}
+        disabled={!canUndo}
+        title='元に戻す'
+      >
+        <Undo2 {...ICON_STYLE} />
+      </button>
+      <button
+        className={clsx(!canRedo && 'opacity-50')}
+        onClick={redo}
+        disabled={!canRedo}
+        title='やり直す'
+      >
+        <Redo2 {...ICON_STYLE} />
+      </button>
+      <button
+        onClick={() => setTrigger(true)}
+        title='保存'
+      >
+        <Save {...ICON_STYLE} />
+      </button></>
+  )
+}
+
+
+type SortableRenderProps = {
+  listeners: SyntheticListenerMap | undefined;
+  attributes: DraggableAttributes;
+};
+
+type SortableItemProps = {
+  id: string;
+  children: (props: SortableRenderProps) => React.ReactNode;
+};
+
+interface ToolBtnProps extends SortableRenderProps {
+  t: ToolType;
+}
+
+function ToolBtn({ t, listeners, attributes }: ToolBtnProps) {
+  const { tool, setTool } = useTools(useShallow(s => ({ ...s })));
+  const { title, Icon } = TOOL_MAP[t];
+  return (
+    <button
+      {...listeners}
+      {...attributes}
+      className={clsx('block p-1', tool === t && 'border-b')}
+      onClick={() => setTool(t)}
+      disabled={tool === t}
+      title={title}
+    >
+      <Icon {...ICON_STYLE} />
+    </button>
+  )
+}
+
+export function SortableItem({ id, children }: SortableItemProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
 
   return (
-    <header className='h-header w-screen bg-black'>
-      <nav className='h-header-half w-full flex gap-2 pl-20 pr-20'>
-        <ToolBtn
-          t='rotate'
-          title='プレビュー'
+    <div ref={setNodeRef} style={style}>
+      {children({ listeners, attributes })}
+    </div>
+  );
+}
+
+function Toolbar() {
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 1,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const { tools, setTools } = useTools(useShallow(s => ({ ...s })));
+  const { toolBarPos } = useTools(useShallow(s => ({ ...s })));
+
+  const isBeside = toolBarPos === 't' || toolBarPos === 'b';
+
+  return (
+    <div className={clsx('flex bg-black', !isBeside && 'flex-col')}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={[isBeside ? restrictToHorizontalAxis : restrictToVerticalAxis]}
+        onDragEnd={({ active, over }: DragEndEvent) => {
+          if (over == null || active.id === over.id) return;
+          const oldIndex = tools.findIndex(t => t === active.id);
+          const newIndex = tools.findIndex(t => t === over.id);
+          const newItems = arrayMove(tools, oldIndex, newIndex);
+          setTools(newItems);
+        }}
+      >
+        <SortableContext
+          items={tools}
+          strategy={isBeside ? horizontalListSortingStrategy : verticalListSortingStrategy}
         >
-          <Hand {...iconProps} />
-        </ToolBtn>
-        <ToolBtn
-          t='pen'
-          title='ペン'
-        >
-          <Pen {...iconProps} />
-        </ToolBtn>
-        <ToolBtn
-          t='bucket'
-          title='色'
-        >
-          <PaintBucket {...iconProps} />
-        </ToolBtn>
-        <button
-          className={clsx(!canUndo && 'opacity-50')}
-          onClick={undo}
-          disabled={!canUndo}
-          title='元に戻す'
-        >
-          <Undo2 {...iconProps} />
-        </button>
-        <button
-          className={clsx(!canRedo && 'opacity-50')}
-          onClick={redo}
-          disabled={!canRedo}
-          title='やり直す'
-        >
-          <Redo2 {...iconProps} />
-        </button>
-        <button
-          onClick={() => setTrigger(true)}
-          title='保存'
-        >
-          <Save {...iconProps} />
-        </button>
-      </nav>
-      {/* <ToolOptions /> */}
+          {tools.map(t => (<SortableItem key={t} id={t} >
+            {({ listeners, attributes }) => (
+              <ToolBtn
+                t={t}
+                listeners={listeners}
+                attributes={attributes}
+              />
+            )}
+          </SortableItem>))}
+        </SortableContext>
+      </DndContext>
+      <OtherTools />
+    </div>
+  );
+}
+
+export function HtmlUI() {
+  return (
+    <>
       <Toolbar />
-    </header>
+    </>
   );
 }

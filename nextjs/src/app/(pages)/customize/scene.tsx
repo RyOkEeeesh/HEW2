@@ -268,18 +268,14 @@ const ManholeMesh = forwardRef<
 });
 
 type SceneProps = {
-  trigger: boolean;
-  onSaveComplete?: () => void;
   material?: Material;
 };
 
 export function Scene({
-  trigger,
-  onSaveComplete,
-  material = 'metal',
+  material = 'metal'
 }: SceneProps) {
   const baseMatRef = useRef<THREE.MeshStandardMaterial>(
-    new THREE.MeshStandardMaterial({ ...materialOfColor[material] }),
+    new THREE.MeshStandardMaterial({ ...materialOfColor[material] })
   );
   const cameraPosRef = useRef<THREE.Vector3>(new THREE.Vector3());
   const exportGroupRef = useRef<THREE.Group>(null!);
@@ -292,11 +288,9 @@ export function Scene({
   const pointsRef = useRef<THREE.Vector2Like[]>([]);
   const isPointsUpdateRef = useRef(false);
 
-  const { gl, camera, size, scene } = useThree();
-  const { tool, color, setColor, setBaseColor } = useTools(
-    useShallow((s) => ({ ...s })),
-  );
-  const pushCommand = useStore((s) => s.pushCommand);
+  const { gl, camera, scene } = useThree();
+  const { tool, color, trigger, setColor, setBaseColor, setTrigger } = useTools(useShallow(s => ({ ...s })));
+  const { pushCommand } = useStore.getState();
   const { postCsgWorker, postIslWorker } = useWebWorker();
 
   useEffect(() => {
@@ -416,7 +410,7 @@ export function Scene({
       } catch (error) {
         console.error('Save process failed:', error);
       } finally {
-        if (onSaveComplete) onSaveComplete();
+        setTrigger(false);
       }
     };
 
@@ -678,7 +672,7 @@ export function Scene({
       <directionalLight position={[0, 5, 0]} intensity={1} />
 
       <PresentationControls
-        enabled={tool === 'rotate'}
+        enabled={tool === 'preview'}
         global
         snap
         rotation={[0, 0, 0]}
