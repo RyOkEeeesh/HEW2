@@ -30,7 +30,7 @@ export default function Customize() {
           <Scene />
         </Canvas>
         {trigger && (
-          <div className='pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm'>
+          <div className='pointer-events-none absolute inset-0 z-50 center bg-black/20 backdrop-blur-sm'>
             <div className='flex flex-col items-center gap-2 rounded-xl bg-white p-4 shadow-2xl'>
               <Loader2 className='animate-spin text-blue-500' size={32} />
               <p className='text-sm font-medium text-gray-600'>Saving...</p>
@@ -39,7 +39,7 @@ export default function Customize() {
         )}
       </div>
       {/* // ) : status === 'loading' ? (
-      //   <div className='nv flex w-full flex-col items-center justify-center bg-zinc-50 text-2xl text-gray-400'>
+      //   <div className='nv w-full center flex-col bg-zinc-50 text-2xl text-gray-400'>
       //     <Loader2 className='mb-4 animate-spin opacity-50' size={48} />
       //     <span className='text-sm font-light tracking-widest'>LOADING</span>
       //   </div>

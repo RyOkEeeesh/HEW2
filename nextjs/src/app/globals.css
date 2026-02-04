@@ -46,6 +46,9 @@
   .customize__canvas {
     display: block;
   }
+  .center {
+    @apply flex items-center justify-center;
+  }
 }
 @media (prefers-color-scheme: dark) {
   :root {
