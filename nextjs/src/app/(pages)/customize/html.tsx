@@ -1,10 +1,10 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore, useTools } from './store';
 import { CirclePicker } from 'react-color';
-import dynamic from 'next/dynamic';
 import { ICON_STYLE, TOOL_MAP, ToolType } from './constants';
 import { clsx } from 'clsx';
 import { DndContext, closestCenter, DragEndEvent, DraggableAttributes, useSensors, useSensor, PointerSensor, KeyboardSensor } from '@dnd-kit/core';
@@ -12,14 +12,13 @@ import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyb
 import { restrictToHorizontalAxis, restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { CSS } from '@dnd-kit/utilities';
 import { Redo2, Save, Undo2 } from 'lucide-react';
-import { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
 
 const ChromePicker = dynamic(
-  () => import('react-color').then((mod) => mod.ChromePicker),
+  () => import('react-color').then(mod => mod.ChromePicker),
   { ssr: false }
 );
 
-function Colors() {
+function Color() {
   const { baseColor, color, colors, setColor, pushColors } = useTools(useShallow(s => ({ ...s })));
   const [isOpen, setIsOpen] = useState<boolean>(false);
   return (
@@ -47,15 +46,6 @@ function Colors() {
         />}
       </div>
     </>
-  )
-}
-
-function ToolOptions() {
-  const { tool } = useTools(useShallow(s => ({ ...s })));
-  return (
-    <div className='h-header-half w-full flex gap-4 items-center pl-20 pr-20'>
-      {tool !== 'preview' && <Colors />}
-    </div>
   )
 }
 
@@ -114,10 +104,76 @@ function OtherTools() {
   )
 }
 
-
 type SortableItemProps = {
   id: string;
   children: React.JSX.Element;
+}
+
+export function SortableItem({ id, children }: SortableItemProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 100 : 'auto',
+  };
+
+  return (
+    <div className='pointer-events-auto' ref={setNodeRef} style={style} {...listeners} {...attributes}>
+      {children}
+    </div>
+  );
+}
+
+type DndProps = {
+  id: string;
+  isBeside: boolean;
+  setArray?: (a: any[]) => void;
+  items: string[];
+  children: React.JSX.Element[];
+}
+
+function Dnd({ id, isBeside, setArray, items, children }: DndProps) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 1,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  return (
+    <DndContext
+      sensors={sensors}
+      id={id}
+      collisionDetection={closestCenter}
+      modifiers={[isBeside ? restrictToHorizontalAxis : restrictToVerticalAxis]}
+      onDragEnd={({ active, over }: DragEndEvent) => {
+        if (over == null || active.id === over.id) return;
+        const oldIndex = items.findIndex(t => t === active.id);
+        const newIndex = items.findIndex(t => t === over.id);
+        const newItems = arrayMove(items, oldIndex, newIndex);
+        if (setArray) setArray(newItems);
+      }}
+    >
+      <SortableContext
+        items={items}
+        strategy={isBeside ? horizontalListSortingStrategy : verticalListSortingStrategy}
+      >
+        {children}
+      </SortableContext>
+    </DndContext>
+  );
 }
 
 type ToolBtnProps = {
@@ -130,7 +186,7 @@ function ToolBtn({ t }: ToolBtnProps) {
   const isTool = tool === t;
   return (
     <button
-      className={clsx('w-10 h-10 flex items-center justify-center bg-zinc-700 rounded-full transform transition-transform duration-150 pointer-events-auto', isTool ? 'scale-120' : 'hover:scale-110 cursor-pointer')}
+      className={clsx('w-10 h-10 flex items-center justify-center bg-zinc-700 rounded-full transform transition-transform duration-150', isTool ? 'scale-120' : 'hover:scale-110 cursor-pointer')}
       onClick={() => setTool(t)}
       disabled={isTool}
       title={title}
@@ -140,71 +196,48 @@ function ToolBtn({ t }: ToolBtnProps) {
   )
 }
 
-export function SortableItem({ id, children }: SortableItemProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-  } = useSortable({ id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
+function Toolbar() {
+  const { toolBarPos, toolsOrder, setToolsOrder } = useTools(useShallow(s => ({ ...s })));
+  const isBeside = toolBarPos === 't' || toolBarPos === 'b';
 
   return (
-    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
-      {children}
+    <div className={clsx(isBeside ? 'w-full h-13' : 'h-full w-13', 'flex items-center justify-center gap-4', !isBeside && 'flex-col')}>
+      <Dnd
+        id='toolbar'
+        isBeside={isBeside}
+        setArray={setToolsOrder}
+        items={toolsOrder}
+      >
+        {toolsOrder.map(t => (
+          <SortableItem key={t} id={t} >
+            <ToolBtn t={t} />
+          </SortableItem>
+        ))}
+      </Dnd>
+      <OtherTools />
     </div>
   );
 }
 
-function Toolbar() {
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 1,
-      },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
-
-  const { tools, setTools } = useTools(useShallow(s => ({ ...s })));
-  const { toolBarPos } = useTools(useShallow(s => ({ ...s })));
-
-  const isBeside = toolBarPos === 't' || toolBarPos === 'b';
-
+function OptionBar() {
+  const { tool, optionBarPos, optionsOrder, setToolOptionsOrder } = useTools(useShallow(s => ({ ...s })));
+  const items = optionsOrder[tool];
+  if (items.length === 0) return null;
+  const isBeside = optionBarPos === 't' || optionBarPos === 'b';
   return (
-    <div className={clsx('flex items-center justify-center gap-4', isBeside ? 'w-full h-13' : 'h-full w-13 flex-col')}>
-      <DndContext
-        id='toolbar'
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        modifiers={[isBeside ? restrictToHorizontalAxis : restrictToVerticalAxis]}
-        onDragEnd={({ active, over }: DragEndEvent) => {
-          if (over == null || active.id === over.id) return;
-          const oldIndex = tools.findIndex(t => t === active.id);
-          const newIndex = tools.findIndex(t => t === over.id);
-          const newItems = arrayMove(tools, oldIndex, newIndex);
-          setTools(newItems);
-        }}
+    <div className={clsx(isBeside ? 'h-fit w-full' : 'h-full w-fit', 'absolute flex items-baseline justify-center gap-4', !isBeside && 'flex-col', optionBarPos === 't' || optionBarPos === 'l' ? 'top-0 left-0' : 'bottom-0 right-0')}>
+      <Dnd
+        id='optionbar'
+        isBeside={isBeside}
+        setArray={setToolOptionsOrder}
+        items={items}
       >
-        <SortableContext
-          items={tools}
-          strategy={isBeside ? horizontalListSortingStrategy : verticalListSortingStrategy}
-        >
-          {tools.map(t => (
-            <SortableItem key={t} id={t} >
-              <ToolBtn t={t} />
-            </SortableItem>
-          ))}
-        </SortableContext>
-      </DndContext>
-      <OtherTools />
+        {items.map(o => (
+          <SortableItem key={`${tool}-${o}`} id={o}>
+            <div className='text-black'>{o}</div>
+          </SortableItem>
+        ))}
+      </Dnd>
     </div>
   );
 }
@@ -216,10 +249,8 @@ export function HtmlUI() {
       className={clsx('absolute h-full w-full pointer-events-none z-50 flex', toolBarPos === 'r' && 'flex-row-reverse', toolBarPos === 't' && 'flex-col', toolBarPos === 'b' && 'flex-col-reverse')}
     >
       <Toolbar />
-      <div
-        className='relative h-full w-full pointer-events-none'
-      >
-
+      <div className='relative h-full w-full pointer-events-none' >
+        <OptionBar />
       </div>
     </div>
   );

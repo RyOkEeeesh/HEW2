@@ -236,20 +236,19 @@ function updateGeometry(
   geo.computeVertexNormals();
 }
 
+const lathePoints = [
+  new THREE.Vector2(0, 0),
+  new THREE.Vector2(EXTERNAL_SHAPE, 0),
+  new THREE.Vector2(EXTERNAL_SHAPE, THICKNESS),
+  new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS),
+  new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS - DENT - 0.1),
+  new THREE.Vector2(0, THICKNESS - DENT - 0.1),
+];
+
 const ManholeMesh = forwardRef<
   THREE.Mesh,
   { mat: THREE.MeshStandardMaterial;[key: string]: any }
->(({ mat, ...props }, ref) => {
-  const lathePoints = [
-    new THREE.Vector2(0, 0),
-    new THREE.Vector2(EXTERNAL_SHAPE, 0),
-    new THREE.Vector2(EXTERNAL_SHAPE, THICKNESS),
-    new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS),
-    new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS - DENT - 0.1),
-    new THREE.Vector2(0, THICKNESS - DENT - 0.1),
-  ];
-
-  return (
+>(({ mat, ...props }, ref) => (
     <>
       <mesh position={[0, -THICKNESS / 2, 0]} material={mat}>
         <latheGeometry args={[lathePoints, 128]} />
@@ -264,8 +263,8 @@ const ManholeMesh = forwardRef<
         <meshStandardMaterial transparent opacity={0} />
       </mesh>
     </>
-  );
-});
+  )
+);
 
 type SceneProps = {
   material?: Material;
@@ -325,15 +324,20 @@ export function Scene({
       exportGroupRef.current.updateWorldMatrix(true, true);
 
       const glbPromise = new Promise<Blob>((resolve, reject) => {
+        editMeshRef.current.visible = false;
         exporter.parse(
           exportGroupRef.current,
           (result) => {
             const glb = new Blob([result as ArrayBuffer], {
               type: 'model/gltf-binary',
             });
+            editMeshRef.current.visible = true;
             resolve(glb);
           },
-          (error) => reject(error),
+          (error) => {
+            editMeshRef.current.visible = true;
+            reject(error);
+          },
           { binary: true },
         );
       });
@@ -642,12 +646,8 @@ export function Scene({
     if (oldColor.equals(newColor)) return;
 
     const command: Command = {
-      undo: () => {
-        getMatForPaint(mesh).color.copy(oldColor);
-      },
-      redo: () => {
-        getMatForPaint(mesh).color.copy(newColor);
-      },
+      undo: () => getMatForPaint(mesh).color.copy(oldColor),
+      redo: () => getMatForPaint(mesh).color.copy(newColor),
     };
     pushCommand(command);
     beforeMatClrMapRef.current.delete(mesh.uuid);
