@@ -23,32 +23,67 @@ const ChromePicker = dynamic(
 
 function Color() {
   const { baseColor, color, colors, setColor, pushColors } = useTools(useShallow(s => ({ ...s })));
-  const [isOpen, setIsOpen] = useState<boolean>(false);
   return (
-    <>
+    <div className='center flex-col gap-2'>
       {baseColor && <CirclePicker
-        className='flex flex-row-reverse'
+        className='center flex-row-reverse gap-2'
         colors={[baseColor, ...colors]}
         onChangeComplete={c => setColor(c.hex)}
+        width='auto'
+        circleSpacing={0}
+        circleSize={24}
       />}
-      <div className='relative'>
-        <button
-          className='h-8 w-12 border-4 border-white rounded cursor-pointer'
-          style={{ backgroundColor: color }}
-          title='色を選択'
-          onClick={() => setIsOpen(o => !o)}
-        />
-        {isOpen && <ChromePicker
-          className='absolute z-10'
-          color={color}
-          disableAlpha={true}
-          onChangeComplete={c => {
-            setColor(c.hex);
-            pushColors(c.hex);
-          }}
-        />}
-      </div>
-    </>
+      <ChromePicker
+        color={color}
+        disableAlpha={true}
+        onChangeComplete={c => {
+          setColor(c.hex);
+          pushColors(c.hex);
+        }}
+        styles={{
+          default: {
+            picker: {
+              width: 200,
+              background: 'transparent',
+              boxShadow: 'none',
+              fontFamily: 'inherit',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+            },
+            body: {
+              width: 200,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              padding: 0
+            },
+            controls: {
+              gap: 8,
+              padding: 0
+            },
+            saturation: {
+              width: 200,
+              height: 100,
+              borderRadius: 12,
+            },
+            hue: {
+              width: 150,
+              height: 10,
+            },
+            swatch: {
+              borderRadius: '50%',
+              width: 16,
+              height: 16
+            }
+          },
+        }}
+      />
+    </div>
   )
 }
 
@@ -111,10 +146,42 @@ function OtherTools() {
   )
 }
 
+function useElementSize<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    if (!ref.current) return;
+
+    const el = ref.current;
+
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      setSize({
+        width: rect.width,
+        height: rect.height,
+      });
+    };
+
+    update();
+
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, size };
+}
+
+type SortableRenderProps = {
+  isDragging: boolean;
+};
+
 type SortableItemProps = {
   id: string;
   animation?: boolean;
-  children: React.JSX.Element;
+  children: (props: SortableRenderProps) => React.JSX.Element;
 }
 
 function SortableItem({ id, animation = false, children }: SortableItemProps) {
@@ -145,18 +212,18 @@ function SortableItem({ id, animation = false, children }: SortableItemProps) {
         <motion.div
           initial={{ opacity: 0, width: 0, height: 0, transition: { duration: 0.2 } }}
           animate={{ opacity: 1, width: 'auto', height: 'auto' }}
-          exit={{ 
+          exit={{
             opacity: 0,
             width: 0,
             height: 0,
-            transition: { duration: 0.2 } 
+            transition: { duration: 0.2 }
           }}
-          className="center"
+          className='center'
         >
-          {children}
+          {children({ isDragging })}
         </motion.div>
       ) : (
-        children
+        children({ isDragging })
       )}
     </div>
   );
@@ -207,15 +274,16 @@ function Dnd({ id, isBeside, setArray, items, children }: DndProps) {
 
 type ToolBtnProps = {
   t: ToolType;
+  isDragging: boolean;
 }
 
-function ToolBtn({ t }: ToolBtnProps) {
+function ToolBtn({ t, isDragging }: ToolBtnProps) {
   const { tool, setTool } = useTools(useShallow(s => ({ ...s })));
   const { title, Icon } = TOOL_MAP[t];
   const isTool = tool === t;
   return (
     <button
-      className={clsx(BTN, 'transform transition-transform duration-150', isTool ? 'scale-120' : 'hover:scale-110 cursor-pointer')}
+      className={clsx(BTN, 'transform transition-transform duration-150', isTool ? 'scale-120' : !isDragging && 'hover:scale-110 cursor-pointer', isDragging && 'cursor-grabbing')}
       onClick={() => setTool(t)}
       disabled={isTool}
       title={title}
@@ -238,9 +306,10 @@ function Toolbar() {
         items={toolsOrder}
       >
         {toolsOrder.map(t => (
-          <SortableItem key={t} id={t} >
-            <ToolBtn t={t} />
-          </SortableItem>
+          <SortableItem key={t} id={t} >{
+            ({ isDragging }) =>
+              <ToolBtn t={t} isDragging={isDragging} />
+          }</SortableItem>
         ))}
       </Dnd>
       <OtherTools />
@@ -249,13 +318,29 @@ function Toolbar() {
 }
 
 function OptionBtn() {
+  const { ref, size } = useElementSize<HTMLDivElement>();
+  const [hover, setHover] = useState(true);
+
   return (
     <button
-      className={clsx(BTN, 'px-0 hover:w-40 hover:h-40 hover:px-4 transition-all duration-300 overflow-hidden')}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      className={clsx(
+        'group',
+        BTN,
+        'px-0 transition-all duration-300 overflow-hidden'
+      )}
+      style={{
+        width: hover ? size.width : undefined,
+        height: hover ? size.height : undefined,
+      }}
     >
-      <span className='opacity-0 group-hover:opacity-100 transition'>
-        Label
-      </span>
+      <div
+        ref={ref}
+        className='opacity-100 group-hover:opacity-100 transition p-3'
+      >
+        <Color />
+      </div>
     </button>
   );
 }
@@ -275,9 +360,9 @@ function OptionBar() {
         >
           <AnimatePresence>
             {items.map(o => (
-              <SortableItem key={o} id={o} animation>
-                <OptionBtn />
-              </SortableItem>
+              <SortableItem key={o} id={o} animation>{
+                ({ isDragging }) => <OptionBtn />
+              }</SortableItem>
             ))}
           </AnimatePresence>
         </Dnd>
