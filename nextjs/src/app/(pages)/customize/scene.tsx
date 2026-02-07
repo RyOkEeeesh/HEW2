@@ -166,74 +166,133 @@ function useWebWorker() {
 const tmpDir = new THREE.Vector2();
 const tmpNormal = new THREE.Vector2();
 
+// function updateGeometry(
+//   geo: THREE.BufferGeometry,
+//   points: THREE.Vector2Like[],
+// ) {
+//   if (points.length < 2) {
+//     geo.deleteAttribute('position');
+//     geo.setIndex(null);
+//     return;
+//   }
+
+//   const radius = 0.1;
+//   const depth = DENT;
+//   const vertices: number[] = [];
+
+//   const topIndices: number[] = [];
+//   const otherIndices: number[] = [];
+
+//   for (let i = 0; i < points.length; i++) {
+//     const curr = points[i];
+//     if (i < points.length - 1) {
+//       tmpDir
+//         .set(points[i + 1].x - curr.x, points[i + 1].y - curr.y)
+//         .normalize();
+//     } else if (i > 0) {
+//       tmpDir
+//         .set(curr.x - points[i - 1].x, curr.y - points[i - 1].y)
+//         .normalize();
+//     }
+//     tmpNormal.set(-tmpDir.y, tmpDir.x).multiplyScalar(radius);
+
+//     vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, depth);
+//     vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, depth);
+//     vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, 0);
+//     vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, 0);
+
+//     const currIdx = 4 * i;
+
+//     if (i === 0) {
+//       otherIndices.push(currIdx + 0, currIdx + 2, currIdx + 1);
+//       otherIndices.push(currIdx + 1, currIdx + 2, currIdx + 3);
+//     }
+
+//     if (i > 0) {
+//       const prev = 4 * (i - 1);
+//       // 天面
+//       topIndices.push(prev + 0, prev + 1, currIdx + 0);
+//       topIndices.push(prev + 1, currIdx + 1, currIdx + 0);
+//       // 底面と側面
+//       otherIndices.push(prev + 2, currIdx + 2, prev + 3);
+//       otherIndices.push(prev + 3, currIdx + 2, currIdx + 3);
+//       otherIndices.push(prev + 0, currIdx + 0, prev + 2);
+//       otherIndices.push(prev + 2, currIdx + 0, currIdx + 2);
+//       otherIndices.push(prev + 1, prev + 3, currIdx + 1);
+//       otherIndices.push(prev + 3, currIdx + 3, currIdx + 1);
+//     }
+
+//     if (i === points.length - 1 && i > 0) {
+//       otherIndices.push(currIdx + 0, currIdx + 1, currIdx + 2);
+//       otherIndices.push(currIdx + 1, currIdx + 3, currIdx + 2);
+//     }
+//   }
+
+//   geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+//   geo.setIndex([...topIndices, ...otherIndices]);
+//   geo.clearGroups();
+//   geo.addGroup(0, topIndices.length, 0);
+//   geo.addGroup(topIndices.length, otherIndices.length, 1);
+//   geo.computeVertexNormals();
+// }
+
 function updateGeometry(
   geo: THREE.BufferGeometry,
   points: THREE.Vector2Like[],
+  radius: number = 0.1
 ) {
-  if (points.length < 2) {
+if (points.length < 2) {
     geo.deleteAttribute('position');
     geo.setIndex(null);
     return;
   }
 
-  const radius = 0.1;
-  const depth = DENT;
-  const vertices: number[] = [];
-
-  const topIndices: number[] = [];
-  const otherIndices: number[] = [];
+  const leftPoints: THREE.Vector2[] = [];
+  const rightPoints: THREE.Vector2[] = [];
 
   for (let i = 0; i < points.length; i++) {
-    const curr = points[i];
+    const curr = new THREE.Vector2(points[i].x, points[i].y);
+    const dir = new THREE.Vector2();
+
     if (i < points.length - 1) {
-      tmpDir
-        .set(points[i + 1].x - curr.x, points[i + 1].y - curr.y)
-        .normalize();
-    } else if (i > 0) {
-      tmpDir
-        .set(curr.x - points[i - 1].x, curr.y - points[i - 1].y)
-        .normalize();
-    }
-    tmpNormal.set(-tmpDir.y, tmpDir.x).multiplyScalar(radius);
-
-    vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, depth);
-    vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, depth);
-    vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, 0);
-    vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, 0);
-
-    const currIdx = 4 * i;
-
-    if (i === 0) {
-      otherIndices.push(currIdx + 0, currIdx + 2, currIdx + 1);
-      otherIndices.push(currIdx + 1, currIdx + 2, currIdx + 3);
+      dir.subVectors(new THREE.Vector2(points[i + 1].x, points[i + 1].y), curr).normalize();
+    } else {
+      dir.subVectors(curr, new THREE.Vector2(points[i - 1].x, points[i - 1].y)).normalize();
     }
 
-    if (i > 0) {
-      const prev = 4 * (i - 1);
-      // 天面
-      topIndices.push(prev + 0, prev + 1, currIdx + 0);
-      topIndices.push(prev + 1, currIdx + 1, currIdx + 0);
-      // 底面と側面
-      otherIndices.push(prev + 2, currIdx + 2, prev + 3);
-      otherIndices.push(prev + 3, currIdx + 2, currIdx + 3);
-      otherIndices.push(prev + 0, currIdx + 0, prev + 2);
-      otherIndices.push(prev + 2, currIdx + 0, currIdx + 2);
-      otherIndices.push(prev + 1, prev + 3, currIdx + 1);
-      otherIndices.push(prev + 3, currIdx + 3, currIdx + 1);
-    }
+    const normal = new THREE.Vector2(-dir.y, dir.x).multiplyScalar(radius);
 
-    if (i === points.length - 1 && i > 0) {
-      otherIndices.push(currIdx + 0, currIdx + 1, currIdx + 2);
-      otherIndices.push(currIdx + 1, currIdx + 3, currIdx + 2);
-    }
+    leftPoints.push(new THREE.Vector2().addVectors(curr, normal));
+    rightPoints.push(new THREE.Vector2().subVectors(curr, normal));
   }
 
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  geo.setIndex([...topIndices, ...otherIndices]);
-  geo.clearGroups();
-  geo.addGroup(0, topIndices.length, 0);
-  geo.addGroup(topIndices.length, otherIndices.length, 1);
-  geo.computeVertexNormals();
+  const shape = new THREE.Shape();
+  shape.moveTo(leftPoints[0].x, leftPoints[0].y);
+
+  for (let i = 1; i < leftPoints.length; i++) {
+    shape.lineTo(leftPoints[i].x, leftPoints[i].y);
+  }
+
+  for (let i = rightPoints.length - 1; i >= 0; i--) {
+    shape.lineTo(rightPoints[i].x, rightPoints[i].y);
+  }
+
+  shape.closePath();
+
+  const extrudeSettings = {
+    depth: DENT,
+    bevelEnabled: false,
+    bevelThickness: 0.02,
+    bevelSize: 0.02,
+    bevelSegments: 3,
+  };
+
+  const newGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+  
+  newGeo.translate(0, 0, 0); 
+
+  geo.copy(newGeo);
+  newGeo.dispose();
 }
 
 const lathePoints = [
@@ -545,6 +604,7 @@ export function Scene({
         drawingMeshRef.current.geometry.deleteAttribute('position');
         drawingMeshRef.current.geometry.setIndex(null);
       }
+      setIsDrawing(false);
       return;
     }
 

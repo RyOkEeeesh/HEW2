@@ -49,6 +49,9 @@
   .center {
     @apply flex items-center justify-center;
   }
+  .flexbox-fix {
+    padding: 0px !important;
+  }
 }
 @media (prefers-color-scheme: dark) {
   :root {

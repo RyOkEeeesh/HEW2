@@ -13,6 +13,7 @@ import { restrictToHorizontalAxis, restrictToVerticalAxis } from '@dnd-kit/modif
 import { CSS } from '@dnd-kit/utilities';
 import { Redo2, Save, Undo2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import CustomPicker from './colorPicker';
 
 
 
@@ -339,7 +340,7 @@ function OptionBtn() {
         ref={ref}
         className='opacity-100 group-hover:opacity-100 transition p-3'
       >
-        <Color />
+        <CustomPicker />
       </div>
     </button>
   );
