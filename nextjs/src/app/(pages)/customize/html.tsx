@@ -325,7 +325,7 @@ function OptionBtn() {
   return (
     <button
       onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
+      // onMouseLeave={() => setHover(false)}
       className={clsx(
         'group',
         BTN,
