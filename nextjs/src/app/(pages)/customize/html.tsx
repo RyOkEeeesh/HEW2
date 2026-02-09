@@ -1,92 +1,20 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore, useTools } from './store';
-import { CirclePicker } from 'react-color';
-import { ICON_STYLE, TOOL_MAP, ToolType } from './constants';
+import { OptionType, TOOL_MAP, ToolType } from './constants';
 import { clsx } from 'clsx';
-import { DndContext, closestCenter, DragEndEvent, DraggableAttributes, useSensors, useSensor, PointerSensor, KeyboardSensor } from '@dnd-kit/core';
+import { DndContext, closestCenter, DragEndEvent, useSensors, useSensor, PointerSensor, KeyboardSensor, type DraggableAttributes } from '@dnd-kit/core';
 import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { restrictToHorizontalAxis, restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { CSS } from '@dnd-kit/utilities';
-import { Redo2, Save, Undo2 } from 'lucide-react';
+import { IconContext } from 'react-icons';
+import { LuRedo2, LuUndo2, LuSave } from "react-icons/lu";
 import { motion, AnimatePresence } from 'framer-motion';
-import CustomPicker from './colorPicker';
+import OPTIONS_MAP from './options';
+import { type SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
 
-
-
-const ChromePicker = dynamic(
-  () => import('react-color').then(mod => mod.ChromePicker),
-  { ssr: false }
-);
-
-function Color() {
-  const { baseColor, color, colors, setColor, pushColors } = useTools(useShallow(s => ({ ...s })));
-  return (
-    <div className='center flex-col gap-2'>
-      {baseColor && <CirclePicker
-        className='center flex-row-reverse gap-2'
-        colors={[baseColor, ...colors]}
-        onChangeComplete={c => setColor(c.hex)}
-        width='auto'
-        circleSpacing={0}
-        circleSize={24}
-      />}
-      <ChromePicker
-        color={color}
-        disableAlpha={true}
-        onChangeComplete={c => {
-          setColor(c.hex);
-          pushColors(c.hex);
-        }}
-        styles={{
-          default: {
-            picker: {
-              width: 200,
-              background: 'transparent',
-              boxShadow: 'none',
-              fontFamily: 'inherit',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            },
-            body: {
-              width: 200,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              padding: 0
-            },
-            controls: {
-              gap: 8,
-              padding: 0
-            },
-            saturation: {
-              width: 200,
-              height: 100,
-              borderRadius: 12,
-            },
-            hue: {
-              width: 150,
-              height: 10,
-            },
-            swatch: {
-              borderRadius: '50%',
-              width: 16,
-              height: 16
-            }
-          },
-        }}
-      />
-    </div>
-  )
-}
 
 const BTN = 'w-10 h-10 2xl:w-12 2xl:h-12 center bg-zinc-700 rounded-3xl';
 const OTHER_BTN = clsx(BTN, 'transform transition-all duration-100');
@@ -125,7 +53,7 @@ function OtherTools() {
         disabled={!canUndo}
         title='元に戻す'
       >
-        <Undo2 {...ICON_STYLE} />
+        <LuUndo2 />
       </button>
       <button
         className={clsx(OTHER_BTN, canRedo ? OTHER_BTN_ABLE : 'opacity-50')}
@@ -133,7 +61,7 @@ function OtherTools() {
         disabled={!canRedo}
         title='やり直す'
       >
-        <Redo2 {...ICON_STYLE} />
+        <LuRedo2 />
       </button>
       <button
         className={clsx(OTHER_BTN, trigger ? 'opacity-50' : OTHER_BTN_ABLE)}
@@ -141,7 +69,7 @@ function OtherTools() {
         disabled={trigger}
         title='保存'
       >
-        <Save {...ICON_STYLE} />
+        <LuSave />
       </button>
     </>
   )
@@ -177,6 +105,8 @@ function useElementSize<T extends HTMLElement>() {
 
 type SortableRenderProps = {
   isDragging: boolean;
+  listeners: SyntheticListenerMap | undefined;
+  attributes: DraggableAttributes;
 };
 
 type SortableItemProps = {
@@ -206,8 +136,7 @@ function SortableItem({ id, animation = false, children }: SortableItemProps) {
       ref={setNodeRef}
       style={style}
       className='pointer-events-auto'
-      {...listeners}
-      {...attributes}
+
     >
       {animation ? (
         <motion.div
@@ -221,10 +150,10 @@ function SortableItem({ id, animation = false, children }: SortableItemProps) {
           }}
           className='center'
         >
-          {children({ isDragging })}
+          {children({ isDragging, attributes, listeners })}
         </motion.div>
       ) : (
-        children({ isDragging })
+        children({ isDragging, attributes, listeners })
       )}
     </div>
   );
@@ -273,23 +202,24 @@ function Dnd({ id, isBeside, setArray, items, children }: DndProps) {
   );
 }
 
-type ToolBtnProps = {
+interface ToolBtnProps extends SortableRenderProps {
   t: ToolType;
-  isDragging: boolean;
 }
 
-function ToolBtn({ t, isDragging }: ToolBtnProps) {
+function ToolBtn({ t, isDragging, attributes, listeners }: ToolBtnProps) {
   const { tool, setTool } = useTools(useShallow(s => ({ ...s })));
   const { title, Icon } = TOOL_MAP[t];
   const isTool = tool === t;
   return (
     <button
+      {...attributes}
+      {...listeners}
       className={clsx(BTN, 'transform transition-transform duration-150', isTool ? 'scale-120' : !isDragging && 'hover:scale-110 cursor-pointer', isDragging && 'cursor-grabbing')}
       onClick={() => setTool(t)}
       disabled={isTool}
       title={title}
     >
-      <Icon {...ICON_STYLE} />
+      <Icon />
     </button>
   )
 }
@@ -308,8 +238,7 @@ function Toolbar() {
       >
         {toolsOrder.map(t => (
           <SortableItem key={t} id={t} >{
-            ({ isDragging }) =>
-              <ToolBtn t={t} isDragging={isDragging} />
+            props => <ToolBtn t={t} {...props} />
           }</SortableItem>
         ))}
       </Dnd>
@@ -318,29 +247,62 @@ function Toolbar() {
   );
 }
 
-function OptionBtn() {
+interface OptionBtnProps extends SortableRenderProps {
+  op: OptionType;
+}
+
+type OptionFadeProps = {
+  children: React.JSX.Element;
+}
+
+function OptionFade({ children }: OptionFadeProps) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, transition: { duration: 0.05 } }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.05 } }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+function OptionBtn({ op, isDragging, attributes, listeners }: OptionBtnProps) {
   const { ref, size } = useElementSize<HTMLDivElement>();
-  const [hover, setHover] = useState(true);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isOperation, setIsOperation] = useState<boolean>(false);
+  const { Icon, Children } = OPTIONS_MAP[op];
 
   return (
     <button
-      onMouseEnter={() => setHover(true)}
-      // onMouseLeave={() => setHover(false)}
+      {...attributes}
+      {...listeners}
+      onPointerEnter={() => setIsOpen(true)}
+      onPointerLeave={() => setIsOpen(false)}
       className={clsx(
-        'group',
         BTN,
         'px-0 transition-all duration-300 overflow-hidden'
       )}
       style={{
-        width: hover ? size.width : undefined,
-        height: hover ? size.height : undefined,
+        width: isOpen ? size.width : undefined,
+        height: isOpen ? size.height : undefined,
       }}
     >
       <div
         ref={ref}
-        className='opacity-100 group-hover:opacity-100 transition p-3'
+        className='p-3'
       >
-        <CustomPicker />
+        <AnimatePresence mode='wait'>
+          {isOpen ? (
+            <OptionFade key="children">
+              <Children setIsOperation={setIsOperation} />
+            </OptionFade>
+          ) : (
+            <OptionFade key="icon">
+              <Icon />
+            </OptionFade>
+          )}
+        </AnimatePresence>
       </div>
     </button>
   );
@@ -362,7 +324,7 @@ function OptionBar() {
           <AnimatePresence>
             {items.map(o => (
               <SortableItem key={o} id={o} animation>{
-                ({ isDragging }) => <OptionBtn />
+                props => <OptionBtn op={o} {...props} />
               }</SortableItem>
             ))}
           </AnimatePresence>
@@ -375,13 +337,15 @@ function OptionBar() {
 export function HtmlUI() {
   const { toolBarPos } = useTools(useShallow(s => ({ ...s })));
   return (
-    <div
-      className={clsx('absolute h-full w-full pointer-events-none z-50 flex', toolBarPos === 'r' && 'flex-row-reverse', toolBarPos === 't' && 'flex-col', toolBarPos === 'b' && 'flex-col-reverse')}
-    >
-      <Toolbar />
-      <div className='relative h-full w-full pointer-events-none' >
-        <OptionBar />
+    <IconContext.Provider value={{ color: '#fff', size: '24px' }}>
+      <div
+        className={clsx('absolute h-full w-full pointer-events-none z-50 flex', toolBarPos === 'r' && 'flex-row-reverse', toolBarPos === 't' && 'flex-col', toolBarPos === 'b' && 'flex-col-reverse')}
+      >
+        <Toolbar />
+        <div className='relative h-full w-full pointer-events-none' >
+          <OptionBar />
+        </div>
       </div>
-    </div>
+    </IconContext.Provider>
   );
 }

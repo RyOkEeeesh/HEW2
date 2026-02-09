@@ -94,7 +94,7 @@ export const useTools = create<ToolsState>((set, get) => ({
   toolBarPos: 'l',
   toolsOrder: Object.keys(TOOL_MAP) as ToolType[],
 
-  optionBarPos: 'b',
+  optionBarPos: 'l',
   optionsOrder: Object.entries(TOOL_MAP).reduce(
     (acc, [key, value]) => {
       acc[key as ToolType] = value.option;

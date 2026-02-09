@@ -1,9 +1,41 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, type Dispatch, type SetStateAction } from 'react';
 import { colord } from 'colord';
 import { useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
+import { RiExpandWidthFill } from 'react-icons/ri';
+import { OptionType } from './constants';
 
-export default function ColorPicker() {
+type ChildrenProps = {
+  setIsOperation: Dispatch<SetStateAction<boolean>>
+}
+
+type OptionMapType = Record<OptionType, {
+  Icon: () => React.JSX.Element;
+  Children: (props: ChildrenProps) => React.JSX.Element;
+}>
+
+const OPTIONS_MAP: OptionMapType = {
+  color: {
+    Icon: ColorIcon,
+    Children: props =>  <ColorPicker {...props} />
+  },
+  width: {
+    Icon: WidthIcon,
+    Children: props => <></>
+  }
+}
+
+function ColorIcon() {
+  const { color } = useTools(useShallow((s => ({ ...s }))));
+  return <div
+    className='w-8 h-8 2xl:w-10 2xl:h-10 rounded-full'
+    style={{
+      backgroundColor: color,
+    }}
+  />;
+}
+
+function ColorPicker({setIsOperation}: ChildrenProps) {
   const { color, setColor } = useTools(useShallow((s => ({ ...s }))));
   const [hsva, setHsva] = useState(colord(color).toHsv());
   const satRef = useRef<HTMLDivElement>(null);
@@ -104,3 +136,10 @@ export default function ColorPicker() {
     </div>
   );
 }
+
+function WidthIcon() {
+  return <RiExpandWidthFill />;
+}
+
+
+export default OPTIONS_MAP;

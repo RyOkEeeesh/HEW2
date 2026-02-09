@@ -1,5 +1,7 @@
-import { Hand, LucideIcon, LucideProps, PaintBucket, Pen } from 'lucide-react';
 import * as THREE from 'three';
+import { type IconType } from 'react-icons';
+import { FaRegHand } from "react-icons/fa6";
+import { LuPen, LuPaintBucket } from "react-icons/lu";
 
 export type CSGType = 'union' | 'sub' | 'intersect';
 
@@ -49,31 +51,26 @@ export const THICKNESS = 0.5;
 export const DENT = 0.2;
 export const DIFFERENCE = 0.4;
 
-export const ICON_STYLE: LucideProps = {
-  size: 24,
-  strokeWidth: 2.5
-}
-
-export type ToolMapType = {
+export type ToolMapType = Record<ToolType, {
   option: OptionType[];
   title: string;
-  Icon: LucideIcon;
-}
+  Icon: IconType;
+}>;
 
-export const TOOL_MAP: Record<ToolType, ToolMapType> = {
+export const TOOL_MAP: ToolMapType = {
   preview: {
     option: [],
     title: 'プレビュー',
-    Icon: Hand,
+    Icon: FaRegHand,
   },
   pen: {
     option: ['width', 'color'],
     title: 'ペン',
-    Icon: Pen,
+    Icon: LuPen,
   },
   bucket: {
     option: ['color'],
     title: '色',
-    Icon: PaintBucket
+    Icon: LuPaintBucket
   }
 } as const;

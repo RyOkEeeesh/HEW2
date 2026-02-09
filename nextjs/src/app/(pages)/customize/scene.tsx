@@ -166,77 +166,128 @@ function useWebWorker() {
 const tmpDir = new THREE.Vector2();
 const tmpNormal = new THREE.Vector2();
 
-// function updateGeometry(
-//   geo: THREE.BufferGeometry,
-//   points: THREE.Vector2Like[],
-// ) {
-//   if (points.length < 2) {
-//     geo.deleteAttribute('position');
-//     geo.setIndex(null);
-//     return;
-//   }
+function updateGeometryPre(
+  geo: THREE.BufferGeometry,
+  points: THREE.Vector2Like[],
+) {
+  if (points.length < 2) {
+    geo.deleteAttribute('position');
+    geo.setIndex(null);
+    return;
+  }
 
-//   const radius = 0.1;
-//   const depth = DENT;
-//   const vertices: number[] = [];
+  const radius = 0.1;
+  const depth = DENT;
+  const vertices: number[] = [];
 
-//   const topIndices: number[] = [];
-//   const otherIndices: number[] = [];
+  const topIndices: number[] = [];
+  const otherIndices: number[] = [];
 
-//   for (let i = 0; i < points.length; i++) {
-//     const curr = points[i];
-//     if (i < points.length - 1) {
-//       tmpDir
-//         .set(points[i + 1].x - curr.x, points[i + 1].y - curr.y)
-//         .normalize();
-//     } else if (i > 0) {
-//       tmpDir
-//         .set(curr.x - points[i - 1].x, curr.y - points[i - 1].y)
-//         .normalize();
-//     }
-//     tmpNormal.set(-tmpDir.y, tmpDir.x).multiplyScalar(radius);
+  for (let i = 0; i < points.length; i++) {
+    const curr = points[i];
+    if (i < points.length - 1) {
+      tmpDir
+        .set(points[i + 1].x - curr.x, points[i + 1].y - curr.y)
+        .normalize();
+    } else if (i > 0) {
+      tmpDir
+        .set(curr.x - points[i - 1].x, curr.y - points[i - 1].y)
+        .normalize();
+    }
+    tmpNormal.set(-tmpDir.y, tmpDir.x).multiplyScalar(radius);
 
-//     vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, depth);
-//     vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, depth);
-//     vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, 0);
-//     vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, 0);
+    vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, depth);
+    vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, depth);
+    vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, 0);
+    vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, 0);
 
-//     const currIdx = 4 * i;
+    const currIdx = 4 * i;
 
-//     if (i === 0) {
-//       otherIndices.push(currIdx + 0, currIdx + 2, currIdx + 1);
-//       otherIndices.push(currIdx + 1, currIdx + 2, currIdx + 3);
-//     }
+    if (i === 0) {
+      otherIndices.push(currIdx + 0, currIdx + 2, currIdx + 1);
+      otherIndices.push(currIdx + 1, currIdx + 2, currIdx + 3);
+    }
 
-//     if (i > 0) {
-//       const prev = 4 * (i - 1);
-//       // 天面
-//       topIndices.push(prev + 0, prev + 1, currIdx + 0);
-//       topIndices.push(prev + 1, currIdx + 1, currIdx + 0);
-//       // 底面と側面
-//       otherIndices.push(prev + 2, currIdx + 2, prev + 3);
-//       otherIndices.push(prev + 3, currIdx + 2, currIdx + 3);
-//       otherIndices.push(prev + 0, currIdx + 0, prev + 2);
-//       otherIndices.push(prev + 2, currIdx + 0, currIdx + 2);
-//       otherIndices.push(prev + 1, prev + 3, currIdx + 1);
-//       otherIndices.push(prev + 3, currIdx + 3, currIdx + 1);
-//     }
+    if (i > 0) {
+      const prev = 4 * (i - 1);
+      // 天面
+      topIndices.push(prev + 0, prev + 1, currIdx + 0);
+      topIndices.push(prev + 1, currIdx + 1, currIdx + 0);
+      // 底面と側面
+      otherIndices.push(prev + 2, currIdx + 2, prev + 3);
+      otherIndices.push(prev + 3, currIdx + 2, currIdx + 3);
+      otherIndices.push(prev + 0, currIdx + 0, prev + 2);
+      otherIndices.push(prev + 2, currIdx + 0, currIdx + 2);
+      otherIndices.push(prev + 1, prev + 3, currIdx + 1);
+      otherIndices.push(prev + 3, currIdx + 3, currIdx + 1);
+    }
 
-//     if (i === points.length - 1 && i > 0) {
-//       otherIndices.push(currIdx + 0, currIdx + 1, currIdx + 2);
-//       otherIndices.push(currIdx + 1, currIdx + 3, currIdx + 2);
-//     }
-//   }
+    if (i === points.length - 1 && i > 0) {
+      otherIndices.push(currIdx + 0, currIdx + 1, currIdx + 2);
+      otherIndices.push(currIdx + 1, currIdx + 3, currIdx + 2);
+    }
+  }
 
-//   geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-//   geo.setIndex([...topIndices, ...otherIndices]);
-//   geo.clearGroups();
-//   geo.addGroup(0, topIndices.length, 0);
-//   geo.addGroup(topIndices.length, otherIndices.length, 1);
-//   geo.computeVertexNormals();
-// }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setIndex([...topIndices, ...otherIndices]);
+  geo.clearGroups();
+  geo.addGroup(0, topIndices.length, 0);
+  geo.addGroup(topIndices.length, otherIndices.length, 1);
+  geo.computeVertexNormals();
+}
 
-function updateGeometry(
+// 非常に軽量な2D補間関数
+function getSmoothPoints(points: THREE.Vector2Like[], segments: number = 5) {
+  const result: THREE.Vector2[] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i === 0 ? i : i - 1];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2 === points.length ? i + 1 : i + 2];
+
+    for (let j = 0; j < segments; j++) {
+      const t = j / segments;
+      const t2 = t * t;
+      const t3 = t2 * t;
+
+      const x = 0.5 * (
+        (2 * p1.x) +
+        (-p0.x + p2.x) * t +
+        (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+        (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
+      );
+      const y = 0.5 * (
+        (2 * p1.y) +
+        (-p0.y + p2.y) * t +
+        (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+        (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
+      );
+      result.push(new THREE.Vector2(x, y));
+    }
+  }
+  result.push(new THREE.Vector2(points[points.length - 1].x, points[points.length - 1].y));
+  return result;
+}
+
+function chaikin(points: THREE.Vector2Like[], iterations: number = 2) {
+  let currentPoints = points;
+  for (let i = 0; i < iterations; i++) {
+    const next: THREE.Vector2Like[] = [];
+    next.push(currentPoints[0]); // 始点
+    for (let j = 0; j < currentPoints.length - 1; j++) {
+      const p0 = currentPoints[j];
+      const p1 = currentPoints[j + 1];
+      // 25% と 75% の位置に新しい点を作る
+      next.push(new THREE.Vector2(0.75 * p0.x + 0.25 * p1.x, 0.75 * p0.y + 0.25 * p1.y));
+      next.push(new THREE.Vector2(0.25 * p0.x + 0.75 * p1.x, 0.25 * p0.y + 0.75 * p1.y));
+    }
+    next.push(currentPoints[currentPoints.length - 1]); // 終点
+    currentPoints = next;
+  }
+  return currentPoints;
+}
+
+function updateGeometryFin(
   geo: THREE.BufferGeometry,
   points: THREE.Vector2Like[],
   radius: number = 0.1
@@ -246,6 +297,8 @@ if (points.length < 2) {
     geo.setIndex(null);
     return;
   }
+
+  points = chaikin(points);
 
   const leftPoints: THREE.Vector2[] = [];
   const rightPoints: THREE.Vector2[] = [];
@@ -609,7 +662,7 @@ export function Scene({
     }
 
     const geo = new THREE.BufferGeometry();
-    updateGeometry(geo, pointsRef.current);
+    updateGeometryFin(geo, pointsRef.current);
     const convexMesh = new THREE.Mesh(geo, getConvexMat());
     convexMesh.position.copy(drawingMeshRef.current.position);
     convexMesh.rotation.copy(drawingMeshRef.current.rotation);
@@ -715,7 +768,7 @@ export function Scene({
 
   useFrame(() => {
     if (isDrawing && isPointsUpdateRef.current && drawingMeshRef.current) {
-      updateGeometry(drawingMeshRef.current.geometry, pointsRef.current);
+      updateGeometryPre(drawingMeshRef.current.geometry, pointsRef.current);
       isPointsUpdateRef.current = false;
     }
   });
