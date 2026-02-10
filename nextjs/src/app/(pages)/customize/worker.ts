@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { useRef, useEffect } from 'react';
-import { CSGMsg, CSGResult, CSGType, IslMsg, IslResult, LineResult } from './constants';
+import { CSGMsg, CSGResult, CSGType, IslMsg, IslResult, LineResult, LineType } from './constants';
 
 export default function useWebWorker() {
   const csgWorkerRef = useRef<Worker | null>(null);
@@ -106,17 +106,52 @@ export default function useWebWorker() {
         msg.normals.buffer,
       ];
 
-      islWorker?.postMessage(msg, transfer);
+      islWorker.postMessage(msg, transfer);
     });
   }
 
-  function postLineWorker(points: THREE.Vector2Like): Promise<LineResult> {
+  function postLineWorker(p: THREE.Vector2Like[], type: LineType): Promise<THREE.Vector2Like[]> {
     return new Promise((resolve, reject) => {
       const lineWorker = lineWorkerRef.current;
       if (!lineWorker) return reject(new Error('LineWorker not initialized'));
-      
-    })
+
+      const handleMessage = (e: MessageEvent<LineResult>) => {
+        lineWorker.removeEventListener('message', handleMessage);
+        lineWorker.removeEventListener('error', handleError);
+        const points = [], { result } = e.data;
+
+        for (let i = 0; i < result.length; i += 2) {
+          points.push({
+            x: result[i],
+            y: result[i + 1]
+          });
+        }
+        resolve(points);
+      };
+
+      const handleError = (err: ErrorEvent) => {
+        lineWorker.removeEventListener('message', handleMessage);
+        lineWorker.removeEventListener('error', handleError);
+        reject(err);
+      };
+
+      lineWorker.addEventListener('message', handleMessage);
+      lineWorker.addEventListener('error', handleError);
+
+      const points = new Float32Array(p.length * 2)
+
+      for (let i = 0; i < p.length; i++) {
+        points[i * 2] = p[i].x
+        points[i * 2 + 1] = p[i].y
+      }
+
+      const transfer: ArrayBufferLike[] = [
+        points.buffer
+      ];
+
+      lineWorker.postMessage({ points }, transfer);
+    });
   }
 
-  return { postCsgWorker, postIslWorker };
+  return { postCsgWorker, postIslWorker, postLineWorker };
 }

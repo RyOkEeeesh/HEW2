@@ -54,7 +54,7 @@ export type LineResult = {
 }
 
 export type ToolType = 'preview' | 'pen' | 'bucket';
-export type OptionType = 'width' | 'color';
+export type OptionType = 'width' | 'color' | 'lineHelper';
 
 export type BarPos = 't' | 'r' | 'b' | 'l';
 
