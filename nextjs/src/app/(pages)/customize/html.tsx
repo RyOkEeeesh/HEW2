@@ -274,7 +274,7 @@ function OptionBtn({ op, isDragging, attributes, listeners }: OptionBtnProps) {
   const { Icon, Children } = OPTIONS_MAP[op];
 
   return (
-    <button
+    <div
       {...attributes}
       {...listeners}
       onPointerEnter={() => setIsOpen(true)}
@@ -304,7 +304,7 @@ function OptionBtn({ op, isDragging, attributes, listeners }: OptionBtnProps) {
           )}
         </AnimatePresence>
       </div>
-    </button>
+    </div>
   );
 }
 
