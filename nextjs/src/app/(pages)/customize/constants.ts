@@ -34,12 +34,24 @@ export type IslMsg = {
 
 export type IslResult = {
   success: boolean;
-  result?: {
+  result: {
     position: Float32Array<ArrayBufferLike>;
     normal: Float32Array;
   }[];
-  error?: string;
 };
+
+export type LineType = 'smooth' | 'chaikin';
+
+export type LineMsg = {
+  type: LineType;
+  points: Float32Array;
+  segments?: number;
+  iterations?: number;
+}
+
+export type LineResult = {
+  result: Float32Array;
+}
 
 export type ToolType = 'preview' | 'pen' | 'bucket';
 export type OptionType = 'width' | 'color';

@@ -1,27 +1,17 @@
 'use client';
 
-import {
-  forwardRef,
-  useRef,
-  useState,
-  useEffect,
-  useLayoutEffect,
-} from 'react';
+import { forwardRef, useRef, useState, useEffect, useLayoutEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import {
-  OrbitControls,
-  PresentationControls,
-  PerspectiveCamera,
-} from '@react-three/drei';
+import { OrbitControls, PresentationControls, PerspectiveCamera } from '@react-three/drei';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult } from './constants';
 import { DENT, DIFFERENCE, EXTERNAL_SHAPE, THICKNESS } from './constants';
 import { fitObject } from './camCtrl';
 import { useStore, useTools, type Command } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import { GLTFExporter } from 'three-stdlib';
 import { UploadFile } from './action';
+import useWebWorker from './worker';
 
 const exporter = new GLTFExporter();
 
@@ -50,117 +40,6 @@ function getMats(mesh: THREE.Mesh): THREE.Material[] {
 function meshAttrDispose(mesh: THREE.Mesh): void {
   mesh.geometry.dispose();
   getMats(mesh).forEach((m) => m.dispose());
-}
-
-function useWebWorker() {
-  const csgWorkerRef = useRef<Worker | null>(null);
-  const islWorkerRef = useRef<Worker | null>(null);
-
-  useEffect(() => {
-    const csg = new Worker(new URL('./CSGWorker.ts', import.meta.url), {
-      type: 'module',
-    });
-    const isl = new Worker(new URL('./islWorker.ts', import.meta.url), {
-      type: 'module',
-    });
-    csgWorkerRef.current = csg;
-    islWorkerRef.current = isl;
-    return () => {
-      csg.terminate();
-      isl.terminate();
-    };
-  }, []);
-
-  function postCsgWorker(
-    geoA: THREE.BufferGeometry,
-    geoB: THREE.BufferGeometry,
-    type: CSGType,
-  ): Promise<CSGResult> {
-    return new Promise((resolve, reject) => {
-      const CSGWorker = csgWorkerRef.current;
-      if (!CSGWorker) return reject(new Error('CSGWorker not initialized'));
-
-      const handleMessage = (e: MessageEvent<CSGResult>) => {
-        CSGWorker.removeEventListener('message', handleMessage);
-        CSGWorker.removeEventListener('error', handleError);
-        if (e.data.success) resolve(e.data);
-        else reject(new Error(e.data.error || 'CSG calculation failed'));
-      };
-
-      const handleError = (err: ErrorEvent) => {
-        CSGWorker.removeEventListener('message', handleMessage);
-        CSGWorker.removeEventListener('error', handleError);
-        reject(err);
-      };
-
-      CSGWorker.addEventListener('message', handleMessage);
-      CSGWorker.addEventListener('error', handleError);
-
-      const indexA = geoA.index ? geoA.index.array.slice() : undefined;
-      const indexB = geoB.index ? geoB.index.array.slice() : undefined;
-
-      const msg: CSGMsg = {
-        type,
-        obj: {
-          positionA: geoA.attributes.position.array.slice(),
-          normalA: geoA.attributes.normal.array.slice(),
-          indexA: indexA,
-          positionB: geoB.attributes.position.array.slice(),
-          normalB: geoB.attributes.normal.array.slice(),
-          indexB: indexB,
-        },
-      };
-
-      const transfer: ArrayBufferLike[] = [
-        msg.obj.positionA.buffer,
-        msg.obj.normalA.buffer,
-        msg.obj.positionB.buffer,
-        msg.obj.normalB.buffer,
-      ];
-      if (msg.obj.indexA) transfer.push(msg.obj.indexA.buffer);
-      if (msg.obj.indexB) transfer.push(msg.obj.indexB.buffer);
-
-      CSGWorker.postMessage(msg, transfer);
-    });
-  }
-
-  function postIslWorker(mesh: THREE.Mesh): Promise<IslResult> {
-    return new Promise((resolve, reject) => {
-      const islWorker = islWorkerRef.current;
-      if (!islWorker) return reject(new Error('IslWorker not initialized'));
-
-      const handleMessage = (e: MessageEvent<IslResult>) => {
-        islWorker.removeEventListener('message', handleMessage);
-        islWorker.removeEventListener('error', handleError);
-        if (e.data.success) resolve(e.data);
-        else reject(new Error(e.data.error || 'IslWorker calculation failed'));
-      };
-
-      const handleError = (err: ErrorEvent) => {
-        islWorker.removeEventListener('message', handleMessage);
-        islWorker.removeEventListener('error', handleError);
-        reject(err);
-      };
-
-      islWorker.addEventListener('message', handleMessage);
-      islWorker.addEventListener('error', handleError);
-
-      const geo = mesh.geometry.clone();
-
-      const msg: IslMsg = {
-        positions: geo.attributes.position.array.slice(),
-        normals: geo.attributes.normal.array.slice(),
-      };
-      const transfer: ArrayBufferLike[] = [
-        msg.positions.buffer,
-        msg.normals.buffer,
-      ];
-
-      islWorker?.postMessage(msg, transfer);
-    });
-  }
-
-  return { postCsgWorker, postIslWorker };
 }
 
 const tmpDir = new THREE.Vector2();
@@ -236,69 +115,16 @@ function updateGeometryPre(
   geo.computeVertexNormals();
 }
 
-// 非常に軽量な2D補間関数
-function getSmoothPoints(points: THREE.Vector2Like[], segments: number = 5) {
-  const result: THREE.Vector2[] = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i === 0 ? i : i - 1];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2 === points.length ? i + 1 : i + 2];
-
-    for (let j = 0; j < segments; j++) {
-      const t = j / segments;
-      const t2 = t * t;
-      const t3 = t2 * t;
-
-      const x = 0.5 * (
-        (2 * p1.x) +
-        (-p0.x + p2.x) * t +
-        (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
-        (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
-      );
-      const y = 0.5 * (
-        (2 * p1.y) +
-        (-p0.y + p2.y) * t +
-        (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
-        (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
-      );
-      result.push(new THREE.Vector2(x, y));
-    }
-  }
-  result.push(new THREE.Vector2(points[points.length - 1].x, points[points.length - 1].y));
-  return result;
-}
-
-function chaikin(points: THREE.Vector2Like[], iterations: number = 2) {
-  let currentPoints = points;
-  for (let i = 0; i < iterations; i++) {
-    const next: THREE.Vector2Like[] = [];
-    next.push(currentPoints[0]); // 始点
-    for (let j = 0; j < currentPoints.length - 1; j++) {
-      const p0 = currentPoints[j];
-      const p1 = currentPoints[j + 1];
-      // 25% と 75% の位置に新しい点を作る
-      next.push(new THREE.Vector2(0.75 * p0.x + 0.25 * p1.x, 0.75 * p0.y + 0.25 * p1.y));
-      next.push(new THREE.Vector2(0.25 * p0.x + 0.75 * p1.x, 0.25 * p0.y + 0.75 * p1.y));
-    }
-    next.push(currentPoints[currentPoints.length - 1]); // 終点
-    currentPoints = next;
-  }
-  return currentPoints;
-}
-
 function updateGeometryFin(
   geo: THREE.BufferGeometry,
   points: THREE.Vector2Like[],
   radius: number = 0.1
 ) {
-if (points.length < 2) {
+  if (points.length < 2) {
     geo.deleteAttribute('position');
     geo.setIndex(null);
     return;
   }
-
-  points = chaikin(points);
 
   const leftPoints: THREE.Vector2[] = [];
   const rightPoints: THREE.Vector2[] = [];
@@ -341,8 +167,8 @@ if (points.length < 2) {
   };
 
   const newGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-  
-  newGeo.translate(0, 0, 0); 
+
+  newGeo.translate(0, 0, 0);
 
   geo.copy(newGeo);
   newGeo.dispose();
@@ -361,21 +187,21 @@ const ManholeMesh = forwardRef<
   THREE.Mesh,
   { mat: THREE.MeshStandardMaterial;[key: string]: any }
 >(({ mat, ...props }, ref) => (
-    <>
-      <mesh position={[0, -THICKNESS / 2, 0]} material={mat}>
-        <latheGeometry args={[lathePoints, 128]} />
-      </mesh>
-      <mesh
-        ref={ref}
-        position={[0, THICKNESS / 2 - DENT, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        {...props}
-      >
-        <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
-        <meshStandardMaterial transparent opacity={0} />
-      </mesh>
-    </>
-  )
+  <>
+    <mesh position={[0, -THICKNESS / 2, 0]} material={mat}>
+      <latheGeometry args={[lathePoints, 128]} />
+    </mesh>
+    <mesh
+      ref={ref}
+      position={[0, THICKNESS / 2 - DENT, 0]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      {...props}
+    >
+      <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
+      <meshStandardMaterial transparent opacity={0} />
+    </mesh>
+  </>
+)
 );
 
 type SceneProps = {
