@@ -570,7 +570,8 @@ export function Scene({
     mat.color.set(color);
   };
 
-  const handlePaintPreBack = ({ object }: ThreeEvent<PointerEvent>) => {
+  const handlePaintPreBack = ({ object, stopPropagation }: ThreeEvent<PointerEvent>) => {
+    stopPropagation();
     const mesh = object as THREE.Mesh;
     const oldColor = beforeMatClrMapRef.current.get(mesh.uuid);
     if (!oldColor) return;
@@ -579,7 +580,8 @@ export function Scene({
     beforeMatClrMapRef.current.delete(mesh.uuid);
   };
 
-  const handlePaint = ({ object }: ThreeEvent<PointerEvent>) => {
+  const handlePaint = ({ object, stopPropagation }: ThreeEvent<PointerEvent>) => {
+    stopPropagation();
     const mesh = object as THREE.Mesh;
     const mat = getMatForPaint(mesh);
     const oldColor =

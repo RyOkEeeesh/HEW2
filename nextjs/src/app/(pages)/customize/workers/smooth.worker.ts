@@ -17,10 +17,10 @@ async function smooth(
 const len = points.length / 2;
   if (len < 2) return points;
 
-  // rangeがない場合は全範囲を対象にする
-  const cutStart = range?.cutStart || 0;
-  const count = range?.count || len - 1;
-  const isLast = range?.isLast || true;
+// ⭕️ 正しい判定（false || true を避ける）
+  const cutStart = range ? range.cutStart : 0;
+  const count = range ? range.count : len - 1;
+  const isLast = range ? range.isLast : true;
 
   // 結果のサイズを計算
   const resultLen = count * segments + (isLast ? 1 : 0);
