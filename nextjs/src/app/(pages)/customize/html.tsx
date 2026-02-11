@@ -5,16 +5,11 @@ import { useShallow } from 'zustand/react/shallow';
 import { useStore, useTools } from './store';
 import { OptionType, TOOL_MAP, ToolType } from './constants';
 import { clsx } from 'clsx';
-import { DndContext, closestCenter, DragEndEvent, useSensors, useSensor, PointerSensor, KeyboardSensor, type DraggableAttributes } from '@dnd-kit/core';
-import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { restrictToHorizontalAxis, restrictToVerticalAxis } from '@dnd-kit/modifiers';
-import { CSS } from '@dnd-kit/utilities';
 import { IconContext } from 'react-icons';
 import { LuRedo2, LuUndo2, LuSave } from "react-icons/lu";
 import { motion, AnimatePresence } from 'framer-motion';
+import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';
-import { type SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
-
 
 const BTN = 'w-10 h-10 2xl:w-12 2xl:h-12 center bg-zinc-700 rounded-3xl';
 const OTHER_BTN = clsx(BTN, 'transform transition-all duration-100');
@@ -103,105 +98,6 @@ function useElementSize<T extends HTMLElement>() {
   return { ref, size };
 }
 
-type SortableRenderProps = {
-  isDragging: boolean;
-  listeners: SyntheticListenerMap | undefined;
-  attributes: DraggableAttributes;
-};
-
-type SortableItemProps = {
-  id: string;
-  animation?: boolean;
-  children: (props: SortableRenderProps) => React.JSX.Element;
-}
-
-function SortableItem({ id, animation = false, children }: SortableItemProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({ id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    zIndex: isDragging ? 100 : 'auto',
-  };
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className='pointer-events-auto'
-
-    >
-      {animation ? (
-        <motion.div
-          initial={{ opacity: 0, width: 0, height: 0, transition: { duration: 0.2 } }}
-          animate={{ opacity: 1, width: 'auto', height: 'auto' }}
-          exit={{
-            opacity: 0,
-            width: 0,
-            height: 0,
-            transition: { duration: 0.2 }
-          }}
-          className='center'
-        >
-          {children({ isDragging, attributes, listeners })}
-        </motion.div>
-      ) : (
-        children({ isDragging, attributes, listeners })
-      )}
-    </div>
-  );
-}
-type DndProps = {
-  id: string;
-  isBeside: boolean;
-  setArray?: (a: any[]) => void;
-  items: string[];
-  children: React.JSX.Element | React.JSX.Element[];
-}
-
-function Dnd({ id, isBeside, setArray, items, children }: DndProps) {
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 1,
-      },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
-
-  return (
-    <DndContext
-      sensors={sensors}
-      id={id}
-      collisionDetection={closestCenter}
-      modifiers={[isBeside ? restrictToHorizontalAxis : restrictToVerticalAxis]}
-      onDragEnd={({ active, over }: DragEndEvent) => {
-        if (over == null || active.id === over.id) return;
-        const oldIndex = items.findIndex(t => t === active.id);
-        const newIndex = items.findIndex(t => t === over.id);
-        const newItems = arrayMove(items, oldIndex, newIndex);
-        if (setArray) setArray(newItems);
-      }}
-    >
-      <SortableContext
-        items={items}
-        strategy={isBeside ? horizontalListSortingStrategy : verticalListSortingStrategy}
-      >
-        {children}
-      </SortableContext>
-    </DndContext>
-  );
-}
-
 interface ToolBtnProps extends SortableRenderProps {
   t: ToolType;
 }
@@ -251,11 +147,9 @@ interface OptionBtnProps extends SortableRenderProps {
   op: OptionType;
 }
 
-type OptionFadeProps = {
+function OptionFade({ children }: {
   children: React.JSX.Element;
-}
-
-function OptionFade({ children }: OptionFadeProps) {
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, transition: { duration: 0.05 } }}
@@ -267,27 +161,30 @@ function OptionFade({ children }: OptionFadeProps) {
   )
 }
 
-function OptionBtn({ op, isDragging, attributes, listeners }: OptionBtnProps) {
+function OptionBtn({ op, isDragging, attributes, listeners, setDisabled }: OptionBtnProps) {
   const { ref, size } = useElementSize<HTMLDivElement>();
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [isOperation, setIsOperation] = useState<boolean>(false);
   const { Icon, Children } = OPTIONS_MAP[op];
-  const bind = !isOpen ? listeners : undefined;
+
+  useEffect(() => {
+    if (isDragging) setIsOpen(false);
+  }, [isDragging]);
 
   return (
     <div
       {...attributes}
-      {...bind}
-      onPointerEnter={() => setIsOpen(true)}
+      {...listeners}
+      onPointerEnter={() => setIsOpen(!isDragging && true)}
       onPointerLeave={() => setIsOpen(false)}
       className={clsx(
         BTN,
-        'px-0 transition-all duration-300 overflow-hidden'
+        'px-0 overflow-hidden',
+        !isDragging && 'transition-all duration-300'
       )}
-      style={{
-        width: isOpen ? size.width : undefined,
-        height: isOpen ? size.height : undefined,
-      }}
+      style={isOpen && !isDragging
+        ? { width: size.width, height: size.height }
+        : { width: undefined, height: undefined }
+      }
     >
       <div
         ref={ref}
@@ -296,7 +193,7 @@ function OptionBtn({ op, isDragging, attributes, listeners }: OptionBtnProps) {
         <AnimatePresence mode='wait'>
           {isOpen ? (
             <OptionFade key="children">
-              <Children setIsOperation={setIsOperation} />
+              <Children setDisabled={setDisabled!} />
             </OptionFade>
           ) : (
             <OptionFade key="icon">
@@ -310,11 +207,28 @@ function OptionBtn({ op, isDragging, attributes, listeners }: OptionBtnProps) {
 }
 
 function OptionBar() {
-  const { tool, optionBarPos, optionsOrder, setToolOptionsOrder } = useTools(useShallow(s => ({ ...s })));
+  const { tool, toolBarPos, optionBarPos, optionsOrder, setToolOptionsOrder } = useTools(useShallow(s => ({ ...s })));
   const items = optionsOrder[tool];
   const isBeside = optionBarPos === 't' || optionBarPos === 'b';
+  const isStart = optionBarPos === 't' || optionBarPos === 'l';
+
+  const toolbarSpacing = {
+    t: 'pb-13 2xl:pb-16',
+    b: 'pt-13 2xl:pt-16',
+    l: 'pr-13 2xl:pr-16',
+    r: 'pl-13 2xl:pl-16',
+  };
+
+  const containerClasses = clsx(
+    'absolute flex justify-center gap-4 p-1',
+    isBeside ? 'h-fit w-full flex-row' : 'h-full w-fit flex-col',
+    isStart ? 'top-0 left-0 items-start' : 'bottom-0 right-0 items-end',
+    !isBeside && (toolBarPos === 't' || toolBarPos === 'b') && toolbarSpacing[toolBarPos],
+    isBeside && (toolBarPos === 'l' || toolBarPos === 'r') && toolbarSpacing[toolBarPos]
+  );
+
   return (
-    <div className={clsx(isBeside ? 'h-fit w-full' : 'h-full w-fit', 'absolute flex justify-center gap-4 p-1', !isBeside && 'flex-col', optionBarPos === 't' || optionBarPos === 'l' ? 'items-start top-0 left-0' : 'items-end bottom-0 right-0')}>
+    <div className={containerClasses}>
       <AnimatePresence>
         <Dnd
           id='optionbar'

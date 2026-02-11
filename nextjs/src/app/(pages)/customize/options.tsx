@@ -6,7 +6,7 @@ import { RiExpandWidthFill, RiGuideFill } from 'react-icons/ri';
 import { OptionType } from './constants';
 
 type ChildrenProps = {
-  setIsOperation: Dispatch<SetStateAction<boolean>>
+  setDisabled: Dispatch<SetStateAction<boolean>>
 }
 
 type OptionMapType = Record<OptionType, {
@@ -55,7 +55,7 @@ function CircleColor({ color }: CircleColorProps) {
   />
 }
 
-function ColorPicker({ setIsOperation }: ChildrenProps) {
+function ColorPicker({ setDisabled }: ChildrenProps) {
   const { baseColor, color, colors, setColor, pushColors } = useTools(useShallow(s => ({ ...s })));
   const [hue, setHue] = useState(colord(color).toHsv().h);
   const [query, setQuery] = useState<string>(colord(color).toHex().substring(0, 7));
@@ -84,12 +84,13 @@ function ColorPicker({ setIsOperation }: ChildrenProps) {
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    setIsOperation(true);
+    e.stopPropagation()
+    setDisabled(true);
     updateSaturation(e);
 
     const handleMove = (moveEvent: PointerEvent) => updateSaturation(moveEvent);
     const handleUp = () => {
-      setIsOperation(false);
+      setDisabled(false);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
     };
@@ -145,9 +146,14 @@ function ColorPicker({ setIsOperation }: ChildrenProps) {
                 min='0'
                 max='359'
                 value={hue}
-                onPointerDown={() => setIsOperation(true)}
-                onPointerUp={() => setIsOperation(false)}
+                onPointerDown={e => {
+                  e.stopPropagation()
+                  setDisabled(true);
+                }}
+                onPointerUp={() => setDisabled(false)}
                 onChange={e => {
+                  e.stopPropagation()
+                  setDisabled(true);
                   const newH = Number(e.target.value);
                   setHue(newH); // スライダーを動かすために即座に更新
                   const newColor = colord({ ...hsv, h: newH }).toHex().substring(0, 7);
