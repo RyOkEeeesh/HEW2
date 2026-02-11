@@ -272,11 +272,12 @@ function OptionBtn({ op, isDragging, attributes, listeners }: OptionBtnProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isOperation, setIsOperation] = useState<boolean>(false);
   const { Icon, Children } = OPTIONS_MAP[op];
+  const bind = !isOpen ? listeners : undefined;
 
   return (
     <div
       {...attributes}
-      {...listeners}
+      {...bind}
       onPointerEnter={() => setIsOpen(true)}
       onPointerLeave={() => setIsOpen(false)}
       className={clsx(

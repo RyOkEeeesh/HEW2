@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { type IconType } from 'react-icons';
-import { FaRegHand } from "react-icons/fa6";
-import { LuPen, LuPaintBucket } from "react-icons/lu";
+import { FaRegHand } from 'react-icons/fa6';
+import { LuPen, LuPaintBucket } from 'react-icons/lu';
 
 export type CSGType = 'union' | 'sub' | 'intersect';
 
@@ -40,18 +40,19 @@ export type IslResult = {
   }[];
 };
 
-export type LineType = 'smooth' | 'chaikin';
-
-export type LineMsg = {
-  type: LineType;
+export type SmoothMsg = {
   points: Float32Array;
   segments?: number;
-  iterations?: number;
-}
+};
 
-export type LineResult = {
+export type ChaikinMsg = {
+  points: Float32Array;
+  iterations?: number;
+};
+
+export type LineHelperResult = {
   result: Float32Array;
-}
+};
 
 export type ToolType = 'preview' | 'pen' | 'bucket';
 export type OptionType = 'width' | 'color' | 'lineHelper';
@@ -63,11 +64,14 @@ export const THICKNESS = 0.5;
 export const DENT = 0.2;
 export const DIFFERENCE = 0.4;
 
-export type ToolMapType = Record<ToolType, {
-  option: OptionType[];
-  title: string;
-  Icon: IconType;
-}>;
+export type ToolMapType = Record<
+  ToolType,
+  {
+    option: OptionType[];
+    title: string;
+    Icon: IconType;
+  }
+>;
 
 export const TOOL_MAP: ToolMapType = {
   preview: {
@@ -83,6 +87,6 @@ export const TOOL_MAP: ToolMapType = {
   bucket: {
     option: ['color'],
     title: '色',
-    Icon: LuPaintBucket
-  }
+    Icon: LuPaintBucket,
+  },
 } as const;

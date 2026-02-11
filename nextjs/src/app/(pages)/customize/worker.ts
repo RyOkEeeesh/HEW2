@@ -1,23 +1,65 @@
 import * as THREE from 'three';
 import { useRef, useEffect } from 'react';
-import { CSGMsg, CSGResult, CSGType, IslMsg, IslResult, LineResult, LineType } from './constants';
+import {
+  CSGMsg,
+  CSGResult,
+  CSGType,
+  IslMsg,
+  IslResult,
+  LineHelperResult,
+} from './constants';
+
+const CORES = 4;
+// const CORES = navigator.hardwareConcurrency || 4;
+
+export function Vec2ToArray32(vec2: THREE.Vector2Like[]) {
+  const arr = new Float32Array(vec2.length * 2);
+  for (let i = 0; i < vec2.length; i++) {
+    arr[i * 2] = vec2[i].x;
+    arr[i * 2 + 1] = vec2[i].y;
+  }
+  return arr;
+}
+
+export function array32ToVec2(arr: Float32Array) {
+  const vec2arr: THREE.Vector2Like[] = [];
+  for (let i = 0; i < arr.length; i += 2) {
+    vec2arr.push({
+      x: arr[i],
+      y: arr[i + 1],
+    });
+  }
+  return vec2arr;
+}
 
 export default function useWebWorker() {
-  const csgWorkerRef = useRef<Worker | null>(null);
-  const islWorkerRef = useRef<Worker | null>(null);
-  const lineWorkerRef = useRef<Worker | null>(null);
+  const csgWorkerRef = useRef<Worker>(null!);
+  const islWorkerRef = useRef<Worker>(null!);
+  const smoothWorkersRef = useRef<Worker[]>(null!);
 
   useEffect(() => {
-    const csg = new Worker(new URL('./workers/csg.worker.ts', import.meta.url), { type: 'module' });
-    const isl = new Worker(new URL('./workers/isl.worker.ts', import.meta.url), { type: 'module' });
-    const line = new Worker(new URL('./workers/line.worker.ts', import.meta.url), { type: 'module' });
+    const csg = new Worker(
+      new URL('./workers/csg.worker.ts', import.meta.url),
+      { type: 'module' },
+    );
+    const isl = new Worker(
+      new URL('./workers/isl.worker.ts', import.meta.url),
+      { type: 'module' },
+    );
+    const smooth = Array.from(
+      { length: CORES },
+      () =>
+        new Worker(new URL('./workers/smooth.worker.ts', import.meta.url), {
+          type: 'module',
+        }),
+    );
     csgWorkerRef.current = csg;
     islWorkerRef.current = isl;
-    lineWorkerRef.current = line;
+    smoothWorkersRef.current = smooth;
     return () => {
       csg.terminate();
       isl.terminate();
-      line.terminate();
+      smooth.forEach(w => w.terminate());
     };
   }, []);
 
@@ -110,48 +152,65 @@ export default function useWebWorker() {
     });
   }
 
-  function postLineWorker(p: THREE.Vector2Like[], type: LineType): Promise<THREE.Vector2Like[]> {
-    return new Promise((resolve, reject) => {
-      const lineWorker = lineWorkerRef.current;
-      if (!lineWorker) return reject(new Error('LineWorker not initialized'));
-
-      const handleMessage = (e: MessageEvent<LineResult>) => {
-        lineWorker.removeEventListener('message', handleMessage);
-        lineWorker.removeEventListener('error', handleError);
-        const points = [], { result } = e.data;
-
-        for (let i = 0; i < result.length; i += 2) {
-          points.push({
-            x: result[i],
-            y: result[i + 1]
-          });
-        }
-        resolve(points);
+  function useSmoothWorker(
+    worker: Worker,
+    points: Float32Array,
+  ): Promise<Float32Array> {
+    return new Promise(resolve => {
+      const handleMessage = (e: MessageEvent<LineHelperResult>) => {
+        worker.removeEventListener('message', handleMessage);
+        resolve(e.data.result);
       };
 
-      const handleError = (err: ErrorEvent) => {
-        lineWorker.removeEventListener('message', handleMessage);
-        lineWorker.removeEventListener('error', handleError);
-        reject(err);
-      };
-
-      lineWorker.addEventListener('message', handleMessage);
-      lineWorker.addEventListener('error', handleError);
-
-      const points = new Float32Array(p.length * 2)
-
-      for (let i = 0; i < p.length; i++) {
-        points[i * 2] = p[i].x
-        points[i * 2 + 1] = p[i].y
-      }
-
-      const transfer: ArrayBufferLike[] = [
-        points.buffer
-      ];
-
-      lineWorker.postMessage({ points }, transfer);
+      worker.addEventListener('message', handleMessage);
+      const transfer = [points.buffer];
+      worker.postMessage({ points }, transfer);
     });
   }
 
-  return { postCsgWorker, postIslWorker, postLineWorker };
+  async function singleSmooth(arr: Float32Array) {
+    const worker = smoothWorkersRef.current[0];
+    if (!worker) return arr;
+    return await useSmoothWorker(worker, arr);
+  }
+
+  async function postSmoothWorker(points: THREE.Vector2Like[]): Promise<THREE.Vector2Like[]> {
+    const arr = Vec2ToArray32(points);
+    const totalPoints = arr.length / 2;
+    if (totalPoints < 100) {
+      const result = await singleSmooth(arr);
+      return array32ToVec2(result);
+    }
+
+    const workers = smoothWorkersRef.current;
+    if (workers.find(w => w === null)) return points;
+    const pointsPerWorker = Math.ceil(totalPoints / CORES);
+    const promises = [];
+    for (let i = 0; i < CORES; i++) {
+      // 【重要】のりしろの計算
+      // 前後に1点ずつ余分に持たせることで、境界線のカーブを保つ
+      const startIdx = Math.max(0, i * pointsPerWorker - 1);
+      const endIdx = Math.min(totalPoints - 1, (i + 1) * pointsPerWorker);
+
+      const subPoints = arr.slice(startIdx * 2, (endIdx + 1) * 2);
+
+      promises.push(useSmoothWorker(workers[i], subPoints));
+    }
+
+    const results = await Promise.all(promises);
+    const finalLen = results.reduce((acc, res) => acc + (res.length - 2), 0) + 2;
+    const combined = new Float32Array(finalLen);
+    let offset = 0;
+
+    results.forEach((res, i) => {
+      // 最後のWorker以外は、末尾の1点（次のWorkerの開始点と同じ）を除外してコピー
+      const copyLen = i === results.length - 1 ? res.length : res.length - 2;
+      combined.set(res.subarray(0, copyLen), offset);
+      offset += copyLen;
+    });
+
+    return array32ToVec2(combined);
+  }
+
+  return { postCsgWorker, postIslWorker, postSmoothWorker };
 }

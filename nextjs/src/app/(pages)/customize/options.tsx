@@ -32,7 +32,7 @@ const OPTIONS_MAP: OptionMapType = {
 function ColorIcon() {
   const { color } = useTools(useShallow(s => ({ ...s })));
   return <div
-    className='w-8 h-8 2xl:w-10 2xl:h-10 rounded-full'
+    className='w-8 h-8 2xl:w-10 2xl:h-10 rounded-full border border-white'
     style={{
       backgroundColor: color,
     }}
@@ -46,7 +46,7 @@ type CircleColorProps = {
 function CircleColor({ color }: CircleColorProps) {
   const { setColor } = useTools(useShallow(s => ({ ...s })));
   return <button
-    className='h-6 w-6 rounded-full transition-transform duration-150 hover:scale-120'
+    className='h-6 w-6 rounded-full transition-transform duration-150 hover:scale-120 border border-white'
     onClick={() => setColor(color)}
     style={{
       backgroundColor: color,

@@ -129,6 +129,7 @@ export const useTools = create<ToolsState>((set, get) => ({
   setColors: colors => set({ colors }),
   pushColors: color => {
     if (color === get().baseColor) return;
+    if (get().colors.find(c => c === color)) return;
     const colors = [color, ...get().colors.filter(c => c !== color)].slice(
       0,
       maxClrLen,
