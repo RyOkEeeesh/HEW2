@@ -40,9 +40,16 @@ export type IslResult = {
   }[];
 };
 
+export type  SmoothRange = {
+  cutStart: number;
+  count: number;
+  isLast: boolean;
+}
+
 export type SmoothMsg = {
   points: Float32Array;
   segments?: number;
+  range?: SmoothRange;
 };
 
 export type ChaikinMsg = {

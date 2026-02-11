@@ -7,6 +7,7 @@ import {
   IslMsg,
   IslResult,
   LineHelperResult,
+  SmoothRange,
 } from './constants';
 
 const CORES = 4;
@@ -155,16 +156,16 @@ export default function useWebWorker() {
   function useSmoothWorker(
     worker: Worker,
     points: Float32Array,
+    range?: SmoothRange,
   ): Promise<Float32Array> {
     return new Promise(resolve => {
       const handleMessage = (e: MessageEvent<LineHelperResult>) => {
         worker.removeEventListener('message', handleMessage);
         resolve(e.data.result);
       };
-
       worker.addEventListener('message', handleMessage);
       const transfer = [points.buffer];
-      worker.postMessage({ points }, transfer);
+      worker.postMessage({ points, range }, transfer);
     });
   }
 
@@ -174,7 +175,9 @@ export default function useWebWorker() {
     return await useSmoothWorker(worker, arr);
   }
 
-  async function postSmoothWorker(points: THREE.Vector2Like[]): Promise<THREE.Vector2Like[]> {
+  async function postSmoothWorker(
+    points: THREE.Vector2Like[],
+  ): Promise<THREE.Vector2Like[]> {
     const arr = Vec2ToArray32(points);
     const totalPoints = arr.length / 2;
     if (totalPoints < 100) {
@@ -186,28 +189,39 @@ export default function useWebWorker() {
     if (workers.find(w => w === null)) return points;
     const pointsPerWorker = Math.ceil(totalPoints / CORES);
     const promises = [];
-    for (let i = 0; i < CORES; i++) {
-      // 【重要】のりしろの計算
-      // 前後に1点ずつ余分に持たせることで、境界線のカーブを保つ
-      const startIdx = Math.max(0, i * pointsPerWorker - 1);
-      const endIdx = Math.min(totalPoints - 1, (i + 1) * pointsPerWorker);
 
+    for (let i = 0; i < CORES; i++) {
+      // 【のりしろを前後2点に】
+      const startIdx = Math.max(0, i * pointsPerWorker - 2);
+      const endIdx = Math.min(totalPoints - 1, (i + 1) * pointsPerWorker + 1);
       const subPoints = arr.slice(startIdx * 2, (endIdx + 1) * 2);
 
-      promises.push(useSmoothWorker(workers[i], subPoints));
+      // 【採用範囲の計算】
+      // 最初の点から数えて、自分の担当が何セグメント目から始まるか
+      const cutStart = i === 0 ? 0 : i * pointsPerWorker - startIdx;
+      // 自分の担当分が何セグメントあるか
+      const count =
+        i === CORES - 1
+          ? totalPoints - 1 - i * pointsPerWorker
+          : pointsPerWorker;
+
+      const range: SmoothRange = {
+        cutStart,
+        count,
+        isLast: i === CORES - 1,
+      };
+
+      promises.push(useSmoothWorker(workers[i], subPoints, range));
     }
 
     const results = await Promise.all(promises);
-    const finalLen = results.reduce((acc, res) => acc + (res.length - 2), 0) + 2;
-    const combined = new Float32Array(finalLen);
+    const totalLen = results.reduce((acc, r) => acc + r.length, 0);
+    const combined = new Float32Array(totalLen);
     let offset = 0;
-
-    results.forEach((res, i) => {
-      // 最後のWorker以外は、末尾の1点（次のWorkerの開始点と同じ）を除外してコピー
-      const copyLen = i === results.length - 1 ? res.length : res.length - 2;
-      combined.set(res.subarray(0, copyLen), offset);
-      offset += copyLen;
-    });
+    for (const res of results) {
+      combined.set(res, offset);
+      offset += res.length;
+    }
 
     return array32ToVec2(combined);
   }
