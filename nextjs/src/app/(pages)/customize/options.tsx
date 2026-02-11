@@ -57,6 +57,7 @@ function CircleColor({ color }: CircleColorProps) {
 
 function ColorPicker({ setIsOperation }: ChildrenProps) {
   const { baseColor, color, colors, setColor, pushColors } = useTools(useShallow(s => ({ ...s })));
+  const [hue, setHue] = useState(colord(color).toHsv().h);
   const [query, setQuery] = useState<string>(colord(color).toHex().substring(0, 7));
   const hsv = colord(color).toHsv();
   const satRef = useRef<HTMLDivElement>(null);
@@ -64,6 +65,8 @@ function ColorPicker({ setIsOperation }: ChildrenProps) {
 
   useEffect(() => {
     pushColors(color);
+    const newHsv = colord(color).toHsv();
+    if (newHsv.s !== 0 || newHsv.v !== 0) setHue(newHsv.h);
     if (!nowChangeRef.current) setQuery(color);
   }, [color]);
 
@@ -141,12 +144,14 @@ function ColorPicker({ setIsOperation }: ChildrenProps) {
                 type='range'
                 min='0'
                 max='359'
-                value={hsv.h}
+                value={hue}
                 onPointerDown={() => setIsOperation(true)}
                 onPointerUp={() => setIsOperation(false)}
-                onChange={(e) => {
-                  const newColor = { ...hsv, h: Number(e.target.value) };
-                  setColor(colord(newColor).toHex().substring(0, 7));
+                onChange={e => {
+                  const newH = Number(e.target.value);
+                  setHue(newH); // スライダーを動かすために即座に更新
+                  const newColor = colord({ ...hsv, h: newH }).toHex().substring(0, 7);
+                  setColor(newColor);
                 }}
                 className='absolute inset-0 w-full h-full appearance-none bg-transparent cursor-pointer outline-none'
                 style={{
