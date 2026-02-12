@@ -7,6 +7,7 @@ import { restrictToHorizontalAxis, restrictToVerticalAxis, restrictToParentEleme
 import { CSS } from '@dnd-kit/utilities';
 import { motion } from 'framer-motion';
 import { type SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
+import { OptionType } from './constants';
 
 export type SortableRenderProps = {
   isDragging: boolean;

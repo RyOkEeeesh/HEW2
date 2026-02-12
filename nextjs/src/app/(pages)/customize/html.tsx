@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useStore, useTools } from './store';
+import { useSetting, useStore, useTools } from './store';
 import { OptionType, TOOL_MAP, ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
-import { LuRedo2, LuUndo2, LuSave, LuSettings2 } from "react-icons/lu";
+import { LuRedo2, LuUndo2, LuSave, LuSettings2 } from 'react-icons/lu';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';
+import Setting from './setting';
 
 const BTN = 'w-10 h-10 2xl:w-12 2xl:h-12 center bg-zinc-700 rounded-3xl';
 const OTHER_BTN = clsx(BTN, 'transform transition-all duration-100');
@@ -121,7 +122,7 @@ function ToolBtn({ t, isDragging, attributes, listeners }: ToolBtnProps) {
 }
 
 function Toolbar() {
-  const { toolBarPos, toolsOrder, setToolsOrder } = useTools(useShallow(s => ({ ...s })));
+  const { toolBarPos, toolsOrder, setToolsOrder } = useSetting(useShallow(s => ({ ...s })));
   const isBeside = toolBarPos === 't' || toolBarPos === 'b';
 
   return (
@@ -194,11 +195,11 @@ function OptionBtn({ op, isDragging, attributes, listeners, setDisabled }: Optio
       >
         <AnimatePresence mode='wait'>
           {isOpen ? (
-            <OptionFade key="children">
+            <OptionFade key='children'>
               <Children setDisabled={setDisabled!} />
             </OptionFade>
           ) : (
-            <OptionFade key="icon">
+            <OptionFade key='icon'>
               <Icon />
             </OptionFade>
           )}
@@ -209,7 +210,8 @@ function OptionBtn({ op, isDragging, attributes, listeners, setDisabled }: Optio
 }
 
 function OptionBar() {
-  const { tool, toolBarPos, optionBarPos, optionsOrder, setToolOptionsOrder } = useTools(useShallow(s => ({ ...s })));
+  const { tool } = useTools(useShallow(s => ({ ...s })));
+  const { toolBarPos, optionBarPos, optionsOrder, setToolOptionsOrder } = useSetting(useShallow(s => ({ ...s })));
   const items = optionsOrder[tool];
   const isBeside = optionBarPos === 't' || optionBarPos === 'b';
   const isStart = optionBarPos === 't' || optionBarPos === 'l';
@@ -240,7 +242,7 @@ function OptionBar() {
           <Dnd
             id='optionbar'
             isBeside={isBeside}
-            setArray={setToolOptionsOrder}
+            setArray={e => setToolOptionsOrder(tool, e)}
             items={items}
           >
             <AnimatePresence>
@@ -257,47 +259,9 @@ function OptionBar() {
   );
 }
 
-type SettingMapType = {
-  
-}
-
-const SETTING_MAP = {
-
-};
-
-function Setting() {
-  const [isOpen, setIsOpen] = useState<boolean>(false)
-  return (
-    <>
-      <button
-        className='absolute top-0 right-0 z-200 cursor-pointer'
-        onPointerDown={() => setIsOpen(true)}
-      >
-        <LuSettings2 color='#3f3f46' size={36} />
-      </button>
-      <AnimatePresence>
-        {isOpen && <motion.div
-          key='setting'
-          className='absolute h-full w-full top-0 left-0 bg-white/50 center z-250'
-          initial={{ opacity: 0, transition: { duration: 0.05 } }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.05 } }}
-          onPointerDown={() => setIsOpen(false)}
-        >
-          <div
-            className="w-150 h-200 bg-white rounded-2xl"
-            onPointerDown={e => e.stopPropagation()}
-          >
-
-          </div>
-        </motion.div>}
-      </AnimatePresence>
-    </>
-  )
-}
 
 export function HtmlUI() {
-  const { toolBarPos } = useTools(useShallow(s => ({ ...s })));
+  const { toolBarPos } = useSetting(useShallow(s => ({ ...s })));
   return (
     <IconContext.Provider value={{ color: '#fff', size: '24px' }}>
       <Setting />

@@ -48,16 +48,9 @@ export const useStore = create<StoreState>((set, get) => ({
   },
 }));
 
-type OptionsOrder = Record<ToolType, OptionType[]>
 
 type ToolsState = {
   tool: ToolType;
-  toolBarPos: BarPos;
-  toolsOrder: ToolType[];
-
-  optionBarPos: BarPos;
-  optionsOrder: OptionsOrder;
-
   penWidth: number;
   baseColor: string;
   color: string;
@@ -66,11 +59,7 @@ type ToolsState = {
   trigger: boolean;
 
   setTool: (t: ToolType) => void;
-  setToolBarPos: (p: BarPos) => void;
-  setToolsOrder: (t: ToolType[]) => void;
-  setOptionBarPos: (p: BarPos) => void;
-  setOptionsOrder: (o: OptionsOrder) => void;
-  setToolOptionsOrder: (o: OptionType[]) => void;
+
   setPenWidth: (w: number) => void;
   setBaseColor: (c: string) => void;
   setColor: (c: string) => void;
@@ -91,17 +80,6 @@ const getRandomColor = () => {
 
 export const useTools = create<ToolsState>((set, get) => ({
   tool: 'preview',
-  toolBarPos: 'l',
-  toolsOrder: Object.keys(TOOL_MAP) as ToolType[],
-
-  optionBarPos: 'l',
-  optionsOrder: Object.entries(TOOL_MAP).reduce(
-    (acc, [key, value]) => {
-      acc[key as ToolType] = value.option;
-      return acc;
-    },
-    {} as Record<ToolType, OptionType[]>,
-  ),
 
   penWidth: 1,
   baseColor: null!,
@@ -111,17 +89,6 @@ export const useTools = create<ToolsState>((set, get) => ({
   trigger: false,
 
   setTool: tool => set({ tool }),
-  setToolBarPos: toolBarPos => set({ toolBarPos }),
-  setToolsOrder: toolsOrder => set({ toolsOrder }),
-
-  setOptionBarPos: optionBarPos => set({ optionBarPos }),
-  setOptionsOrder: optionsOrder => set({ optionsOrder }),
-  setToolOptionsOrder: op => set({
-    optionsOrder: {
-      ...get().optionsOrder,
-      [get().tool]: op
-    }
-  }),
 
   setPenWidth: penWidth => set({ penWidth }),
   setBaseColor: baseColor => set({ baseColor }),
@@ -138,4 +105,46 @@ export const useTools = create<ToolsState>((set, get) => ({
   },
 
   setTrigger: trigger => set({ trigger }),
+}));
+
+type OptionsOrder = Record<ToolType, OptionType[]>;
+
+type SettingState = {
+  toolBarPos: BarPos;
+  toolsOrder: ToolType[];
+
+  optionBarPos: BarPos;
+  optionsOrder: OptionsOrder;
+
+  setToolBarPos: (p: BarPos) => void;
+  setToolsOrder: (t: ToolType[]) => void;
+  setOptionBarPos: (p: BarPos) => void;
+  setOptionsOrder: (o: OptionsOrder) => void;
+  setToolOptionsOrder: (t: ToolType, o: OptionType[]) => void;
+};
+
+export const useSetting = create<SettingState>((set, get) => ({
+  toolBarPos: 'l',
+  toolsOrder: Object.keys(TOOL_MAP) as ToolType[],
+
+  optionBarPos: 'l',
+  optionsOrder: Object.entries(TOOL_MAP).reduce(
+    (acc, [key, value]) => {
+      acc[key as ToolType] = value.option;
+      return acc;
+    },
+    {} as Record<ToolType, OptionType[]>,
+  ),
+
+  setToolBarPos: toolBarPos => set({ toolBarPos }),
+  setToolsOrder: toolsOrder => set({ toolsOrder }),
+  setOptionBarPos: optionBarPos => set({ optionBarPos }),
+  setOptionsOrder: optionsOrder => set({ optionsOrder }),
+  setToolOptionsOrder: (tool, op) =>
+    set({
+      optionsOrder: {
+        ...get().optionsOrder,
+        [tool]: op,
+      },
+    }),
 }));
