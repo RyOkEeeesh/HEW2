@@ -106,8 +106,12 @@ export default async function HistoryDetailPage({
                       <div className="flex flex-1 flex-col justify-between">
                         <div>
                           <div className="flex justify-between">
-                            <h3 className="text-base font-medium text-gray-900">
-                              {item.productName}
+                            <h3 className="text-base font-medium text-gray-900 hover:text-blue-300">
+                              <Link
+                                href={`/item/${item.userName}/${item.productName}`}
+                              >
+                                {item.productName}
+                              </Link>
                             </h3>
                             <p className="font-medium text-gray-900">
                               ¥{item.totalPrice?.toLocaleString()}

@@ -19,6 +19,7 @@ export async function getCart(params: { userID: number }) {
       .select({
         quantity: salesDetails.quantity,
         salesDetailsID: productDetails.productDetailID,
+        salesDetailsIDKey: salesDetails.detailsID, // Added primarily key for updates
         price: sql`${salesDetails.price} + ${object.amount}`,
         creatorID: products.creatorID,
         productName: products.name,
@@ -30,8 +31,11 @@ export async function getCart(params: { userID: number }) {
           dep: size.depth,
         },
         stock: object.stock,
+        productAmount: products.amount, // Base product price
+        objectAmount: object.amount, // Base object price
       })
       .from(sales)
+
       .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
       .innerJoin(
         productDetails,
@@ -228,5 +232,137 @@ export async function confirmOrder(params: {
   } catch (error) {
     console.error("チェックアウトエラー:", error);
     return { success: false, error: "注文の確定に失敗しました", data: null };
+  }
+}
+
+/**
+ * カート内の商品の価格を更新（クリエイター支援用）
+ * quantityは変更せず、priceのみ更新する
+ * logic: newTotal = newPrice(salesDetails) + object.amount
+ * so newPrice(salesDetails) = newTotal - object.amount
+ */
+export async function updateCartItemPrice(params: {
+  userID: number;
+  productDetailID: number;
+  newTotalPrice: number;
+}) {
+  try {
+    // まず対象のカート内アイテムと、そのObject価格を取得
+    const cartItem = await readDatabase
+      .select({
+        detailsID: salesDetails.detailsID,
+        objectAmount: object.amount,
+      })
+      .from(sales)
+      .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
+      .innerJoin(
+        productDetails,
+        eq(salesDetails.productDetailID, productDetails.productDetailID),
+      )
+      .innerJoin(object, eq(productDetails.object, object.itemID))
+      .where(
+        and(
+          eq(sales.userID, params.userID),
+          eq(sales.isCart, true),
+          eq(salesDetails.productDetailID, params.productDetailID),
+        ),
+      )
+      .limit(1);
+
+    if (!cartItem || cartItem.length === 0) {
+      return { success: false, error: "カート内に商品が見つかりません" };
+    }
+
+    const targetItem = cartItem[0];
+    const newSalesDetailPrice = params.newTotalPrice - targetItem.objectAmount;
+
+    if (newSalesDetailPrice < 0) {
+      return { success: false, error: "価格が不正です" };
+    }
+
+    await writeDatabase
+      .update(salesDetails)
+      .set({ price: newSalesDetailPrice })
+      .where(eq(salesDetails.detailsID, targetItem.detailsID));
+
+    return { success: true, message: "価格を更新しました" };
+  } catch (error) {
+    console.error("価格更新エラー:", error);
+    return { success: false, error: "価格の更新に失敗しました" };
+  }
+}
+
+/**
+ * カート内の商品のバリエーション（素材など）を変更
+ */
+export async function changeCartItemVariant(params: {
+  userID: number;
+  currentProductDetailID: number;
+  newProductDetailID: number;
+}) {
+  try {
+    // カートの確認
+    const cartSale = await readDatabase.query.sales.findFirst({
+      where: (s, { and, eq }) =>
+        and(eq(s.userID, params.userID), eq(s.isCart, true)),
+    });
+
+    if (!cartSale) {
+      return { success: false, error: "カートが見つかりません" };
+    }
+
+    // 更新対象のアイテムを特定
+    const targetItem = await readDatabase.query.salesDetails.findFirst({
+      where: (sd, { and, eq }) =>
+        and(
+          eq(sd.salesID, cartSale.salesID),
+          eq(sd.productDetailID, params.currentProductDetailID),
+        ),
+    });
+
+    if (!targetItem) {
+      return { success: false, error: "変更対象の商品が見つかりません" };
+    }
+
+    // 重複チェック（変更後のアイテムが既にカートにあるか）
+    const existingNewItem = await readDatabase.query.salesDetails.findFirst({
+      where: (sd, { and, eq }) =>
+        and(
+          eq(sd.salesID, cartSale.salesID),
+          eq(sd.productDetailID, params.newProductDetailID),
+        ),
+    });
+
+    if (existingNewItem) {
+      // 既にある場合は、既存の方に数量を統合し、古い方を削除するか、あるいは単に古い方を削除して新しい方をupdateするか。
+      // 今回はシンプルに、古い行の productDetailID を書き換えるが、重複するとユニーク制約などがなければ行が増える。
+      // ここでは「重複したら統合」するロジックにする。
+      // quantityを合算
+      await writeDatabase
+        .update(salesDetails)
+        .set({
+          quantity: existingNewItem.quantity + targetItem.quantity,
+          // priceは既存の方の設定を維持（支援額などは既存アイテム側に依存）
+        })
+        .where(eq(salesDetails.detailsID, existingNewItem.detailsID));
+
+      // 古い方を削除
+      await writeDatabase
+        .delete(salesDetails)
+        .where(eq(salesDetails.detailsID, targetItem.detailsID));
+    } else {
+      // 重複しない場合は productDetailID を更新
+      await writeDatabase
+        .update(salesDetails)
+        .set({
+          productDetailID: params.newProductDetailID,
+        })
+        .where(eq(salesDetails.detailsID, targetItem.detailsID));
+    }
+
+    return { success: true, message: "素材を変更しました" };
+  } catch (error) {
+    console.error("バリエーション変更エラー:", error);
+    return { success: false, error: "素材の変更に失敗しました" };
   }
 }
