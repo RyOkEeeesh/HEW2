@@ -49,6 +49,7 @@
     "three": "^0.180.0",
     "three-bvh-csg": "^0.0.17",
     "three-csg-ts": "^3.2.0",
+    "three-mesh-bvh": "^0.9.8",
     "three-stdlib": "^2.36.1",
     "uuid": "^13.0.0",
     "zod": "^4.1.13",

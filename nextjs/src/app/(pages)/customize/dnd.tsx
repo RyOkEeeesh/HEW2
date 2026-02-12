@@ -13,6 +13,7 @@ export type SortableRenderProps = {
   isDragging: boolean;
   listeners: SyntheticListenerMap | undefined;
   attributes: DraggableAttributes;
+  disabled?: boolean;
   setDisabled?: Dispatch<SetStateAction<boolean>>;
 };
 
@@ -59,7 +60,7 @@ export function SortableItem({ id, animation = false, children }: SortableItemPr
           }}
           className='center'
         >
-          {children({ isDragging, attributes, listeners, setDisabled })}
+          {children({ isDragging, attributes, listeners, disabled, setDisabled })}
         </motion.div>
       ) : (
         children({ isDragging, attributes, listeners })

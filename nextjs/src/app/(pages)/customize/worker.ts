@@ -226,7 +226,7 @@ export default function useWebWorker() {
     return array32ToVec2(combined);
   }
 
-  function postChaikin(points: THREE.Vector2Like[]): Promise<THREE.Vector2Like[]> {
+  function postChaikinWorker(points: THREE.Vector2Like[]): Promise<THREE.Vector2Like[]> {
     return new Promise(resolve => {
       const chaikinWorker = chaikinWorkerRef.current;
       if (!chaikinWorker) resolve(points);
@@ -240,5 +240,5 @@ export default function useWebWorker() {
     })
   }
 
-  return { postCsgWorker, postIslWorker, postSmoothWorker, postChaikin };
+  return { postCsgWorker, postIslWorker, postSmoothWorker, postChaikinWorker };
 }

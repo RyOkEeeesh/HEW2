@@ -51,18 +51,19 @@ export const useStore = create<StoreState>((set, get) => ({
 
 type ToolsState = {
   tool: ToolType;
-  penWidth: number;
+  width: number;
   baseColor: string;
   color: string;
   colors: string[];
-
+  hue: number;
   trigger: boolean;
 
   setTool: (t: ToolType) => void;
 
-  setPenWidth: (w: number) => void;
+  setWidth: (w: number) => void;
   setBaseColor: (c: string) => void;
   setColor: (c: string) => void;
+  setHue: (h: number) => void;
   setColors: (c: string[]) => void;
   pushColors: (c: string) => void;
 
@@ -81,18 +82,20 @@ const getRandomColor = () => {
 export const useTools = create<ToolsState>((set, get) => ({
   tool: 'preview',
 
-  penWidth: 1,
+  width: 1,
   baseColor: null!,
   color: getRandomColor(),
+  hue: 0,
   colors: Array.from({ length: maxClrLen }, getRandomColor),
 
   trigger: false,
 
   setTool: tool => set({ tool }),
 
-  setPenWidth: penWidth => set({ penWidth }),
+  setWidth: width => set({ width }),
   setBaseColor: baseColor => set({ baseColor }),
   setColor: color => set({ color }),
+  setHue: hue => set({ hue }),
   setColors: colors => set({ colors }),
   pushColors: color => {
     if (color === get().baseColor) return;

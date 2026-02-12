@@ -5,6 +5,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { RiExpandWidthFill, RiGuideFill } from 'react-icons/ri';
 import { OptionType } from './constants';
 import clsx from 'clsx';
+import Box from '@mui/material/Box';
+import Slider from '@mui/material/Slider';
+
 
 type ChildrenProps = {
   setDisabled: Dispatch<SetStateAction<boolean>>
@@ -22,7 +25,7 @@ const OPTIONS_MAP: OptionMapType = {
   },
   width: {
     Icon: () => <RiExpandWidthFill />,
-    Children: props => <></>
+    Children: props => <Width {...props} />
   },
   lineHelper: {
     Icon: () => <RiGuideFill />,
@@ -57,8 +60,7 @@ function CircleColor({ color }: CircleColorProps) {
 }
 
 function ColorPicker({ setDisabled }: ChildrenProps) {
-  const { baseColor, color, colors, setColor, pushColors } = useTools(useShallow(s => ({ ...s })));
-  const [hue, setHue] = useState(colord(color).toHsv().h);
+  const { baseColor, color, hue, colors, setColor, setHue, pushColors } = useTools(useShallow(s => ({ ...s })));
   const [query, setQuery] = useState<string>(colord(color).toHex().substring(0, 7));
   const hsv = colord(color).toHsv();
   const satRef = useRef<HTMLDivElement>(null);
@@ -66,13 +68,20 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
 
   useEffect(() => {
     pushColors(color);
-    const newHsv = colord(color).toHsv();
-    if (newHsv.s !== 0 || newHsv.v !== 0) setHue(newHsv.h);
-    if (!nowChangeRef.current) setQuery(color);
+
+    if (!nowChangeRef.current) {
+      const newHsv = colord(color).toHsv();
+      if (newHsv.s !== 0 && newHsv.v !== 0) {
+        setHue(newHsv.h);
+      }
+      setQuery(color);
+    }
   }, [color]);
 
   const updateSaturation = (e: React.PointerEvent | PointerEvent) => {
     if (!satRef.current) return;
+    nowChangeRef.current = true;
+
     const rect = satRef.current.getBoundingClientRect();
     const x = Math.min(rect.width, Math.max(0, e.clientX - rect.left));
     const y = Math.min(rect.height, Math.max(0, e.clientY - rect.top));
@@ -80,24 +89,34 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
     const s = (x / rect.width) * 100;
     const v = 100 - (y / rect.height) * 100;
 
-    const newColor = colord({ ...hsv, s, v }).toHex().substring(0, 7);
+    const newColor = colord({ h: hue, s, v }).toHex().substring(0, 7);
     setColor(newColor);
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    e.stopPropagation()
+    e.stopPropagation();
     setDisabled(true);
     updateSaturation(e);
 
     const handleMove = (moveEvent: PointerEvent) => updateSaturation(moveEvent);
     const handleUp = () => {
       setDisabled(false);
+      nowChangeRef.current = false; // ← 操作終了で解除
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
     };
 
     window.addEventListener('pointermove', handleMove);
     window.addEventListener('pointerup', handleUp);
+  };
+
+  const handleHueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    nowChangeRef.current = true; // ← 追加
+    const newH = Number(e.target.value);
+    setHue(newH);
+
+    const newColor = colord({ ...colord(color).toHsv(), h: newH }).toHex().substring(0, 7);
+    setColor(newColor);
   };
 
   const handleHexChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -114,7 +133,7 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
 
   return (
     <div>
-      <div className="w-full flex items-center justify-between flex-row-reverse">{
+      <div className='w-full flex items-center justify-between flex-row-reverse'>{
         [baseColor, ...colors].map(c => <CircleColor key={c} color={c} />)
       }</div>
       <div className='w-50 bg-transparent font-sans overflow-hidden select-none mt-2'>
@@ -122,7 +141,7 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
           ref={satRef}
           onPointerDown={handlePointerDown}
           className='h-36 rounded-2xl relative cursor-crosshair overflow-hidden touch-none'
-          style={{ backgroundColor: `hsl(${hsv.h}, 100%, 50%)` }}
+          style={{ backgroundColor: `hsl(${hue}, 100%, 50%)` }}
         >
           <div className='absolute inset-0 bg-linear-to-r from-white to-transparent' />
           <div className='absolute inset-0 bg-linear-to-t from-black to-transparent' />
@@ -148,18 +167,14 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
                 max='359'
                 value={hue}
                 onPointerDown={e => {
-                  e.stopPropagation()
+                  e.stopPropagation();
                   setDisabled(true);
                 }}
-                onPointerUp={() => setDisabled(false)}
-                onChange={e => {
-                  e.stopPropagation()
-                  setDisabled(true);
-                  const newH = Number(e.target.value);
-                  setHue(newH); // スライダーを動かすために即座に更新
-                  const newColor = colord({ ...hsv, h: newH }).toHex().substring(0, 7);
-                  setColor(newColor);
+                onPointerUp={() => {
+                  nowChangeRef.current = false
+                  setDisabled(false)
                 }}
+                onChange={handleHueChange}
                 className={clsx('absolute inset-0 w-full h-full rounded-full appearance-none bg-transparent cursor-pointer outline-none',
                   `[&::-webkit-slider-thumb]:appearance-none 
                   [&::-webkit-slider-thumb]:w-4 
@@ -196,4 +211,35 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
   );
 }
 
+
+function Width({ setDisabled }: ChildrenProps) {
+  const { width, setWidth } = useTools(useShallow(s => ({ ...s })));
+
+  const min = 1;
+  const max = 100;
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const n = Number(e.target.value);
+    if (isNaN(n)) return;
+    setWidth(Math.min(max, Math.max(min, n)));
+
+  }
+
+  return (
+    <div className='center gap-2'>
+      <input
+        value={width}
+        type='range'
+        min={min} max={max}
+        onPointerDown={e => {
+          e.stopPropagation();
+          setDisabled(true);
+        }}
+        onPointerUp={() => setDisabled(false)}
+        onChange={handleChange}
+      />
+      <input type='number' value={width} min={min} max={max} onChange={handleChange} />
+    </div>
+  );
+}
 export default OPTIONS_MAP;

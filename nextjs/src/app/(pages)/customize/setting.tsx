@@ -77,7 +77,7 @@ function SettingTable({ contentRef }: SettingTableProps) {
           key={h.id}
           className={clsx(
             'text-[14px] select-none cursor-pointer transition-colors',
-            h.id === activeId ? 'font-bold text-blue-500' : 'text-zinc-500'
+            h.id === activeId ? 'font-bold text-blue-500' : 'text-txclr'
           )}
           onPointerDown={h.onPointerDown}
         >
@@ -188,14 +188,14 @@ export default function Setting() {
       <AnimatePresence>
         {isOpen && <motion.div
           key='setting'
-          className='absolute h-full w-full top-0 left-0 bg-white/50 dark:bg-zinc-700/50 text-clr center z-250'
+          className='absolute h-full w-full top-0 left-0 bg-bgclr/50 text-clr center z-250'
           initial={{ opacity: 0, transition: { duration: 0.05 } }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.05 } }}
           onPointerDown={() => setIsOpen(false)}
         >
           <div
-            className='w-100 h-100 bg-white dark:bg-zinc-700 rounded-2xl flex gap-2 px-4 py-8 overflow-hidden'
+            className='w-100 h-100 bg-bgclr rounded-2xl flex gap-4 px-4 py-8 overflow-hidden'
             onPointerDown={e => e.stopPropagation()}
           >
             <SettingTable contentRef={contentRef} />

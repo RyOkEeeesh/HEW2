@@ -12,7 +12,7 @@ import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';
 import Setting from './setting';
 
-const BTN = 'w-10 h-10 2xl:w-12 2xl:h-12 center bg-zinc-700 rounded-3xl';
+const BTN = 'w-10 h-10 min-w-10 min-h-10 2xl:w-12 2xl:h-12 2xl:min-w-12 2xl:min-h-12 center bg-zinc-700 rounded-3xl';
 const OTHER_BTN = clsx(BTN, 'transform transition-all duration-100');
 const OTHER_BTN_ABLE = 'cursor-pointer active:scale-90 pointer-events-auto';
 
@@ -164,21 +164,37 @@ function OptionFade({ children }: {
   )
 }
 
-function OptionBtn({ op, isDragging, attributes, listeners, setDisabled }: OptionBtnProps) {
+function OptionBtn({ op, isDragging, attributes, listeners, disabled, setDisabled }: OptionBtnProps) {
   const { ref, size } = useElementSize<HTMLDivElement>();
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isHovering, setIsHovering] = useState<boolean>(false);
   const { Icon, Children } = OPTIONS_MAP[op];
 
   useEffect(() => {
-    if (isDragging) setIsOpen(false);
+    if (!disabled && !isHovering) {
+      setIsOpen(false);
+    }
+  }, [disabled, isHovering]);
+
+  useEffect(() => {
+    if (isDragging) {
+      setIsOpen(false);
+      setIsHovering(false);
+    }
   }, [isDragging]);
 
   return (
     <div
       {...attributes}
       {...listeners}
-      onPointerEnter={() => setIsOpen(!isDragging && true)}
-      onPointerLeave={() => setIsOpen(false)}
+      onPointerEnter={() => {
+        setIsHovering(true);
+        if (!isDragging) setIsOpen(true);
+      }}
+      onPointerLeave={() => {
+        setIsHovering(false);
+        if (!disabled) setIsOpen(false);
+      }}
       className={clsx(
         BTN,
         'px-0 overflow-hidden',
@@ -189,10 +205,7 @@ function OptionBtn({ op, isDragging, attributes, listeners, setDisabled }: Optio
         : { width: undefined, height: undefined }
       }
     >
-      <div
-        ref={ref}
-        className='p-3'
-      >
+      <div ref={ref} className='p-3'>
         <AnimatePresence mode='wait'>
           {isOpen ? (
             <OptionFade key='children'>
@@ -208,7 +221,6 @@ function OptionBtn({ op, isDragging, attributes, listeners, setDisabled }: Optio
     </div>
   );
 }
-
 function OptionBar() {
   const { tool } = useTools(useShallow(s => ({ ...s })));
   const { toolBarPos, optionBarPos, optionsOrder, setToolOptionsOrder } = useSetting(useShallow(s => ({ ...s })));
