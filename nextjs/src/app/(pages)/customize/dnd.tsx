@@ -3,7 +3,7 @@
 import { Dispatch, SetStateAction, useState } from 'react';
 import { DndContext, closestCenter, DragEndEvent, useSensors, useSensor, PointerSensor, KeyboardSensor, type DraggableAttributes } from '@dnd-kit/core';
 import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { restrictToHorizontalAxis, restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import { restrictToHorizontalAxis, restrictToVerticalAxis, restrictToParentElement } from '@dnd-kit/modifiers';
 import { CSS } from '@dnd-kit/utilities';
 import { motion } from 'framer-motion';
 import { type SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
@@ -92,7 +92,10 @@ export function Dnd({ id, isBeside, setArray, items, children }: DndProps) {
       sensors={sensors}
       id={id}
       collisionDetection={closestCenter}
-      modifiers={[isBeside ? restrictToHorizontalAxis : restrictToVerticalAxis]}
+      modifiers={[
+        isBeside ? restrictToHorizontalAxis : restrictToVerticalAxis,
+        restrictToParentElement,
+      ]}
       onDragEnd={({ active, over }: DragEndEvent) => {
         if (over == null || active.id === over.id) return;
         const oldIndex = items.findIndex(t => t === active.id);

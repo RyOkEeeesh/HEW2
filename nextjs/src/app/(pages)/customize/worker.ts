@@ -195,15 +195,11 @@ export default function useWebWorker() {
     const promises = [];
 
     for (let i = 0; i < CORES; i++) {
-      // 【のりしろを前後2点に】
       const startIdx = Math.max(0, i * pointsPerWorker - 2);
       const endIdx = Math.min(totalPoints - 1, (i + 1) * pointsPerWorker + 1);
       const subPoints = arr.slice(startIdx * 2, (endIdx + 1) * 2);
 
-      // 【採用範囲の計算】
-      // 最初の点から数えて、自分の担当が何セグメント目から始まるか
       const cutStart = i === 0 ? 0 : i * pointsPerWorker - startIdx;
-      // 自分の担当分が何セグメントあるか
       const count =
         i === CORES - 1
           ? totalPoints - 1 - i * pointsPerWorker

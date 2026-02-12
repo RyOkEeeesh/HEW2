@@ -6,7 +6,7 @@ import { useStore, useTools } from './store';
 import { OptionType, TOOL_MAP, ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
-import { LuRedo2, LuUndo2, LuSave } from "react-icons/lu";
+import { LuRedo2, LuUndo2, LuSave, LuSettings2 } from "react-icons/lu";
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';
@@ -126,18 +126,20 @@ function Toolbar() {
 
   return (
     <div className={clsx(isBeside ? 'w-full h-13 2xl:h-16' : 'h-full w-13 2xl:w-16', 'center gap-4', !isBeside && 'flex-col')}>
-      <Dnd
-        id='toolbar'
-        isBeside={isBeside}
-        setArray={setToolsOrder}
-        items={toolsOrder}
-      >
-        {toolsOrder.map(t => (
-          <SortableItem key={t} id={t} >{
-            props => <ToolBtn t={t} {...props} />
-          }</SortableItem>
-        ))}
-      </Dnd>
+      <div className={clsx(isBeside ? 'h-full' : 'w-full', 'center gap-4', !isBeside && 'flex-col')}>
+        <Dnd
+          id='toolbar'
+          isBeside={isBeside}
+          setArray={setToolsOrder}
+          items={toolsOrder}
+        >
+          {toolsOrder.map(t => (
+            <SortableItem key={t} id={t} >{
+              props => <ToolBtn t={t} {...props} />
+            }</SortableItem>
+          ))}
+        </Dnd>
+      </div>
       <OtherTools />
     </div>
   );
@@ -220,8 +222,8 @@ function OptionBar() {
   };
 
   const containerClasses = clsx(
-    'absolute flex justify-center gap-4 p-1',
-    isBeside ? 'h-fit w-full flex-row' : 'h-full w-fit flex-col',
+    isBeside ? 'w-full' : 'h-full',
+    'absolute center',
     isStart ? 'top-0 left-0 items-start' : 'bottom-0 right-0 items-end',
     !isBeside && (toolBarPos === 't' || toolBarPos === 'b') && toolbarSpacing[toolBarPos],
     isBeside && (toolBarPos === 'l' || toolBarPos === 'r') && toolbarSpacing[toolBarPos]
@@ -229,30 +231,76 @@ function OptionBar() {
 
   return (
     <div className={containerClasses}>
-      <AnimatePresence>
-        <Dnd
-          id='optionbar'
-          isBeside={isBeside}
-          setArray={setToolOptionsOrder}
-          items={items}
-        >
-          <AnimatePresence>
-            {items.map(o => (
-              <SortableItem key={o} id={o} animation>{
-                props => <OptionBtn op={o} {...props} />
-              }</SortableItem>
-            ))}
-          </AnimatePresence>
-        </Dnd>
-      </AnimatePresence>
+      <div className={clsx(
+        'flex justify-center gap-4 p-1',
+        isBeside ? 'h-full flex-row' : 'w-full flex-col',
+        isStart ? 'items-start' : 'items-end',
+      )}>
+        <AnimatePresence>
+          <Dnd
+            id='optionbar'
+            isBeside={isBeside}
+            setArray={setToolOptionsOrder}
+            items={items}
+          >
+            <AnimatePresence>
+              {items.map(o => (
+                <SortableItem key={o} id={o} animation>{
+                  props => <OptionBtn op={o} {...props} />
+                }</SortableItem>
+              ))}
+            </AnimatePresence>
+          </Dnd>
+        </AnimatePresence>
+      </div>
     </div>
   );
+}
+
+type SettingMapType = {
+  
+}
+
+const SETTING_MAP = {
+
+};
+
+function Setting() {
+  const [isOpen, setIsOpen] = useState<boolean>(false)
+  return (
+    <>
+      <button
+        className='absolute top-0 right-0 z-200 cursor-pointer'
+        onPointerDown={() => setIsOpen(true)}
+      >
+        <LuSettings2 color='#3f3f46' size={36} />
+      </button>
+      <AnimatePresence>
+        {isOpen && <motion.div
+          key='setting'
+          className='absolute h-full w-full top-0 left-0 bg-white/50 center z-250'
+          initial={{ opacity: 0, transition: { duration: 0.05 } }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.05 } }}
+          onPointerDown={() => setIsOpen(false)}
+        >
+          <div
+            className="w-150 h-200 bg-white rounded-2xl"
+            onPointerDown={e => e.stopPropagation()}
+          >
+
+          </div>
+        </motion.div>}
+      </AnimatePresence>
+    </>
+  )
 }
 
 export function HtmlUI() {
   const { toolBarPos } = useTools(useShallow(s => ({ ...s })));
   return (
     <IconContext.Provider value={{ color: '#fff', size: '24px' }}>
+      <Setting />
       <div
         className={clsx('absolute h-full w-full pointer-events-none z-50 flex', toolBarPos === 'r' && 'flex-row-reverse', toolBarPos === 't' && 'flex-col', toolBarPos === 'b' && 'flex-col-reverse')}
       >

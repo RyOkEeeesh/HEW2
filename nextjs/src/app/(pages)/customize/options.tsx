@@ -4,6 +4,7 @@ import { useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import { RiExpandWidthFill, RiGuideFill } from 'react-icons/ri';
 import { OptionType } from './constants';
+import clsx from 'clsx';
 
 type ChildrenProps = {
   setDisabled: Dispatch<SetStateAction<boolean>>
@@ -112,11 +113,11 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
   };
 
   return (
-    <div className='center flex-col gap-2'>
+    <div>
       <div className="w-full flex items-center justify-between flex-row-reverse">{
         [baseColor, ...colors].map(c => <CircleColor key={c} color={c} />)
       }</div>
-      <div className='w-50 bg-transparent font-sans overflow-hidden select-none'>
+      <div className='w-50 bg-transparent font-sans overflow-hidden select-none mt-2'>
         <div
           ref={satRef}
           onPointerDown={handlePointerDown}
@@ -159,10 +160,17 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
                   const newColor = colord({ ...hsv, h: newH }).toHex().substring(0, 7);
                   setColor(newColor);
                 }}
-                className='absolute inset-0 w-full h-full appearance-none bg-transparent cursor-pointer outline-none'
+                className={clsx('absolute inset-0 w-full h-full rounded-full appearance-none bg-transparent cursor-pointer outline-none',
+                  `[&::-webkit-slider-thumb]:appearance-none 
+                  [&::-webkit-slider-thumb]:w-4 
+                  [&::-webkit-slider-thumb]:h-4 
+                  [&::-webkit-slider-thumb]:rounded-full 
+                  [&::-webkit-slider-thumb]:bg-white/30
+                  [&::-webkit-slider-thumb]:border-2 
+                  [&::-webkit-slider-thumb]:border-gray-300`
+                )}
                 style={{
                   background: 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)',
-                  borderRadius: '999px'
                 }}
               />
             </div>
