@@ -19,12 +19,12 @@ export default function ItemViewPoint({
   userId?: number;
   likedItems?: Set<number>;
 }): ReactNode {
-  if (items == null) return;
+  if (items == null) return null;
 
   return (
     <div className="grid size-full grid-cols-[repeat(auto-fill,250px)] items-center justify-center justify-items-center pr-4">
-      {items.map((item, key) => (
-        <div key={key} className="relative">
+      {items.map((item) => (
+        <div key={item.id} className="relative">
           <Link
             href={`/item/${item.userName}/${item.title}`}
             className="flex h-fit w-52 flex-col items-center justify-center pt-5"

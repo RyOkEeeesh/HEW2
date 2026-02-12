@@ -1,6 +1,6 @@
-"use server";
+'use server';
 
-import "server-only";
+import 'server-only';
 import {
   delivery,
   deliveryCompany,
@@ -10,10 +10,10 @@ import {
   sales,
   salesDetails,
   users,
-} from "@/app/lib/_sql/_schema";
-import { readDatabase,writeDatabase } from "@/app/lib/_sql/sqlConnect";
-import { eq, desc, sql, sum, and, max } from "drizzle-orm";
-import bcrypt from "bcryptjs";
+} from '@/app/lib/_sql/_schema';
+import { readDatabase, writeDatabase } from '@/app/lib/_sql/sqlConnect';
+import { eq, desc, sql, sum, and, max, asc } from 'drizzle-orm';
+import bcrypt from 'bcryptjs';
 
 export async function getAllUsers() {
   return await readDatabase
@@ -75,7 +75,7 @@ export async function getPurchaseHistory(params: {
       products.productID,
       deliveryCompany.companyName,
     )
-    .orderBy(desc(sales.saleDate))
+    .orderBy(desc(sales.salesID))
     .limit(params.max - params.min)
     .offset(params.min);
 
@@ -83,7 +83,10 @@ export async function getPurchaseHistory(params: {
 }
 
 export async function findUserByEmail(email: string) {
-  const result = await readDatabase.select().from(users).where(eq(users.email, email));
+  const result = await readDatabase
+    .select()
+    .from(users)
+    .where(eq(users.email, email));
   return result.length > 0 ? result[0] : null;
 }
 
@@ -108,12 +111,12 @@ async function generateUniqueNickname(): Promise<string> {
     const array = new Uint8Array(8); // 4から8に増やす
     crypto.getRandomValues(array);
     const randomStr = Array.from(array)
-      .map((b) => b.toString(36).padStart(2, "0"))
-      .join("")
+      .map(b => b.toString(36).padStart(2, '0'))
+      .join('')
       .slice(0, 12); // 12文字のランダム文字列
 
     const timestamp = Date.now().toString(36); // 36進数で短縮(約9文字)
-    const counter = attempt > 0 ? `_${attempt}` : ""; // リトライ時のカウンター
+    const counter = attempt > 0 ? `_${attempt}` : ''; // リトライ時のカウンター
 
     // user${randomStr}${timestamp}${counter} の形式
     const nickname = `${randomStr}${timestamp}${counter}`.slice(0, 25);
@@ -124,10 +127,10 @@ async function generateUniqueNickname(): Promise<string> {
     }
 
     // リトライ前に少し待機
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise(resolve => setTimeout(resolve, 10));
   }
 
-  throw new Error("ユニークなニックネームの生成に失敗しました");
+  throw new Error('ユニークなニックネームの生成に失敗しました');
 }
 
 export async function createUser(params: { password: string; email: string }) {
@@ -180,7 +183,7 @@ export async function updateNickname(params: {
   const existing = await findUserByNickname(params.newNickname);
 
   if (existing && existing.id !== params.userId) {
-    throw new Error("このニックネームは既に使用されています");
+    throw new Error('このニックネームは既に使用されています');
   }
 
   // ニックネームを更新
@@ -212,7 +215,7 @@ export async function getUserIdByEmail(params: {
       .from(users)
       .where(eq(users.email, params.email));
     if (result.length > 1 || !result[0]) {
-      return { data: result.map((e) => e.id), error: "Multiple IDs" };
+      return { data: result.map(e => e.id), error: 'Multiple IDs' };
     }
     return { data: result[0].id, error: null };
   } catch (err) {
@@ -222,23 +225,24 @@ export async function getUserIdByEmail(params: {
 export async function getUserByUserId(params: { userId: number }) {
   try {
     const r = await params.userId;
-    const result = await readDatabase.query.users.findFirst({ where: (e, { eq }) => eq(e.id,r) });
-    return {data:result,error:null};
-  }
-  catch (err) {
-    return {data:null,error:err}
+    const result = await readDatabase.query.users.findFirst({
+      where: (e, { eq }) => eq(e.id, r),
+    });
+    return { data: result, error: null };
+  } catch (err) {
+    return { data: null, error: err };
   }
 }
 export async function getUserByUserName(params: { nickName: string }) {
   try {
     const r = await params.nickName;
-    const result = await readDatabase.query.users.findFirst({ where: (e, { eq }) => eq(e.nickName, r) });
-    return {data:result,error:null}
+    const result = await readDatabase.query.users.findFirst({
+      where: (e, { eq }) => eq(e.nickName, r),
+    });
+    return { data: result, error: null };
+  } catch (err) {
+    return { data: null, error: err };
   }
-  catch (err) {
-    return {data:null,error:err}
-  }
-  
 }
 export async function getUserNameByUserId(params: { userId: number }) {
   try {
@@ -247,7 +251,7 @@ export async function getUserNameByUserId(params: { userId: number }) {
       .from(users)
       .where(eq(users.id, params.userId));
     if (result.length >= 2) {
-      return { data: null, error: "multipleUsers" };
+      return { data: null, error: 'multipleUsers' };
     }
     return { data: result[0], error: null };
   } catch (err) {
@@ -279,7 +283,7 @@ export async function updateEmail(params: {
 }) {
   const existing = await findUserByEmail(params.newEmail);
   if (existing && existing.id !== params.userId) {
-    throw new Error("このメールアドレスは既に使用されています");
+    throw new Error('このメールアドレスは既に使用されています');
   }
 
   const result = await writeDatabase

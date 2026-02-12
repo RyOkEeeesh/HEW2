@@ -1,5 +1,5 @@
-"use server";
-import "server-only";
+'use server';
+import 'server-only';
 import {
   delivery,
   deliveryStatus,
@@ -10,10 +10,11 @@ import {
   sales,
   salesDetails,
   size,
-} from "@/app/lib/_sql/_schema";
-import { readDatabase } from "@/app/lib/_sql/sqlConnect";
-import { eq, and, desc, sql } from "drizzle-orm";
-import { getImage } from "@/app/actions/user/utilities/getImage";
+  users,
+} from '@/app/lib/_sql/_schema';
+import { readDatabase } from '@/app/lib/_sql/sqlConnect';
+import { eq, and, desc, sql } from 'drizzle-orm';
+import { getImage } from '@/app/actions/user/utilities/getImage';
 
 export interface DeliveryDetailItem {
   productName: string;
@@ -26,6 +27,7 @@ export interface DeliveryDetailItem {
   height: string;
   depth: string;
   image: string;
+  userName: string;
 }
 
 export interface DeliveryDetail {
@@ -41,6 +43,7 @@ export interface DeliveryDetail {
   deliveryDate: string | null;
   totalAmount: number;
   items: DeliveryDetailItem[];
+  userName: string;
 }
 
 export async function getDeliveryDetail(params: {
@@ -75,6 +78,7 @@ export async function getDeliveryDetail(params: {
         phoneNumber: delivery.phoneNumber,
         trackingNumber: delivery.trackingNumber,
         deliveryDate: delivery.deliveryDate,
+        userName: users.nickName,
       })
       .from(delivery)
       .innerJoin(sales, eq(delivery.salesID, sales.salesID))
@@ -84,6 +88,7 @@ export async function getDeliveryDetail(params: {
         eq(salesDetails.productDetailID, productDetails.productDetailID),
       )
       .innerJoin(products, eq(products.productID, productDetails.productID))
+      .innerJoin(users, eq(users.id, products.creatorID))
       .innerJoin(object, eq(productDetails.object, object.itemID))
       .innerJoin(material, eq(object.materialID, material.materialID))
       .innerJoin(size, eq(object.sizeID, size.sizeID))
@@ -96,7 +101,7 @@ export async function getDeliveryDetail(params: {
       );
 
     if (orders.length === 0) {
-      return { success: false, data: null, error: "詳細が見つかりません" };
+      return { success: false, data: null, error: '詳細が見つかりません' };
     }
 
     // Since we are filtering by unique deliveryID, we can assume all rows belong to the same delivery.
@@ -106,7 +111,7 @@ export async function getDeliveryDetail(params: {
     const firstRow = orders[0];
     const detail: DeliveryDetail = {
       salesID: firstRow.salesID,
-      saleDate: firstRow.saleDate || "",
+      saleDate: firstRow.saleDate || '',
       deliveryStatus: firstRow.deliveryStatus,
       deliveryID: firstRow.deliveryID,
       address: firstRow.address,
@@ -116,6 +121,7 @@ export async function getDeliveryDetail(params: {
       trackingNumber: firstRow.trackingNumber,
       deliveryDate: firstRow.deliveryDate,
       totalAmount: 0,
+      userName: firstRow.userName,
       items: [],
     };
 
@@ -125,10 +131,10 @@ export async function getDeliveryDetail(params: {
     for (const row of orders) {
       totalAmount += (row.totalPrice || 0) * (row.quantity || 1);
       const imageResult = await getImage([
-        "user",
+        'user',
         `${row.creatorID}`,
         `${row.productID}`,
-        "main.png",
+        'main.png',
       ]);
 
       items.push({
@@ -141,7 +147,8 @@ export async function getDeliveryDetail(params: {
         width: row.width,
         height: row.height,
         depth: row.depth,
-        image: imageResult.data || "",
+        image: imageResult.data || '',
+        userName: row.userName,
       });
     }
 
@@ -150,7 +157,7 @@ export async function getDeliveryDetail(params: {
 
     return { success: true, data: detail };
   } catch (error) {
-    console.error("配送詳細取得エラー:", error);
-    return { success: false, error: "詳細の取得に失敗しました", data: null };
+    console.error('配送詳細取得エラー:', error);
+    return { success: false, error: '詳細の取得に失敗しました', data: null };
   }
 }

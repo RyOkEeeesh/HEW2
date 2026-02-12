@@ -36,7 +36,7 @@ export default function Info() {
   return (
     <MainNavgation isLoginWindow={true}>
       {status === 'authenticated' ? (
-        <div className="min-h-screen w-full bg-gray-100 px-4 py-8">
+        <div className="nv w-full bg-gray-100 px-4 py-8">
           <div className="mx-auto max-w-2xl rounded-lg bg-white shadow-sm">
             <Prof
               session={session}
@@ -80,7 +80,7 @@ function Prof({
       setUser(session.user?.name ?? '??');
       setEmal(session.user?.email ?? '??');
 
-      info().then((result) => {
+      info().then(result => {
         if (!result) return;
         if (result.avatar) setImage(result.avatar);
         if (result.nickName) setUser(result.nickName);
@@ -132,7 +132,7 @@ function Prof({
             <input
               type="text"
               value={user || ''}
-              onChange={(e) => setUser(e.target.value)}
+              onChange={e => setUser(e.target.value)}
               className="w-full rounded border p-2"
             />
           ) : (
@@ -145,7 +145,7 @@ function Prof({
             <input
               type="email"
               value={emal || ''}
-              onChange={(e) => setEmal(e.target.value)}
+              onChange={e => setEmal(e.target.value)}
               className="w-full rounded border p-2"
             />
           ) : (
@@ -157,8 +157,8 @@ function Prof({
           {chAMI?.NMI ? (
             <textarea
               value={intr?.d || ''}
-              onChange={(e) =>
-                setIntr((prev) => {
+              onChange={e =>
+                setIntr(prev => {
                   if (!prev) return { p: undefined, d: e.target.value };
                   return { ...prev, d: e.target.value };
                 })
@@ -184,7 +184,7 @@ function Prof({
       <button
         className="rounded bg-gray-200 px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-300"
         onClick={() =>
-          setChAMI((prev) => ({
+          setChAMI(prev => ({
             NMI: prev?.NMI ? false : true,
             pref: null,
             paym: null,
@@ -237,7 +237,7 @@ function Hist({ status }: { session: Session; status: string }) {
   >();
   useEffect(() => {
     if (status === 'authenticated')
-      getBuyHistory(0, 5).then((result) => {
+      getBuyHistory(0, 5).then(result => {
         setHis(result);
       });
   }, [status]);

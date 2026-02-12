@@ -62,7 +62,7 @@ export default function AddCart({ item }: { item: itemInfoType | null }) {
       >
         カートに入れる
         {login ? (
-          <p className="text-sm text-red-400">ログインしてください</p>
+          <span className="block text-sm text-red-400">ログインしてください</span>
         ) : null}
       </button>
     </div>
