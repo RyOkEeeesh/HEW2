@@ -37,6 +37,7 @@ export default function useWebWorker() {
   const csgWorkerRef = useRef<Worker>(null!);
   const islWorkerRef = useRef<Worker>(null!);
   const smoothWorkersRef = useRef<Worker[]>(null!);
+  const chaikinWorkerRef = useRef<Worker>(null!);
 
   useEffect(() => {
     const csg = new Worker(
@@ -54,13 +55,19 @@ export default function useWebWorker() {
           type: 'module',
         }),
     );
+    const chaikin = new Worker(
+      new URL('./workers/chaikin.worker.ts', import.meta.url),
+      { type: 'module' },
+    );
     csgWorkerRef.current = csg;
     islWorkerRef.current = isl;
     smoothWorkersRef.current = smooth;
+    chaikinWorkerRef.current = chaikin;
     return () => {
       csg.terminate();
       isl.terminate();
       smooth.forEach(w => w.terminate());
+      chaikin.terminate();
     };
   }, []);
 
@@ -164,8 +171,7 @@ export default function useWebWorker() {
         resolve(e.data.result);
       };
       worker.addEventListener('message', handleMessage);
-      const transfer = [points.buffer];
-      worker.postMessage({ points, range }, transfer);
+      worker.postMessage({ points, range }, [points.buffer]);
     });
   }
 
@@ -175,9 +181,7 @@ export default function useWebWorker() {
     return await useSmoothWorker(worker, arr);
   }
 
-  async function postSmoothWorker(
-    points: THREE.Vector2Like[],
-  ): Promise<THREE.Vector2Like[]> {
+  async function postSmoothWorker(points: THREE.Vector2Like[]): Promise<THREE.Vector2Like[]> {
     const arr = Vec2ToArray32(points);
     const totalPoints = arr.length / 2;
     if (totalPoints < 100) {
@@ -226,5 +230,19 @@ export default function useWebWorker() {
     return array32ToVec2(combined);
   }
 
-  return { postCsgWorker, postIslWorker, postSmoothWorker };
+  function postChaikin(points: THREE.Vector2Like[]): Promise<THREE.Vector2Like[]> {
+    return new Promise(resolve => {
+      const chaikinWorker = chaikinWorkerRef.current;
+      if (!chaikinWorker) resolve(points);
+      const arr = Vec2ToArray32(points);
+      const handleMessage = (e: MessageEvent<LineHelperResult>) => {
+        chaikinWorker.removeEventListener('message', handleMessage);
+        resolve(array32ToVec2(e.data.result));
+      };
+      chaikinWorker.addEventListener('message', handleMessage);
+      chaikinWorker.postMessage({ points: arr }, [arr.buffer]);
+    })
+  }
+
+  return { postCsgWorker, postIslWorker, postSmoothWorker, postChaikin };
 }

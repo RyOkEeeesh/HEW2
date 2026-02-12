@@ -228,7 +228,7 @@ export function Scene({
   const { gl, camera, scene } = useThree();
   const { tool, color, trigger, setColor, setBaseColor, setTrigger } = useTools(useShallow(s => ({ ...s })));
   const { pushCommand } = useStore.getState();
-  const { postCsgWorker, postIslWorker, postSmoothWorker } = useWebWorker();
+  const { postCsgWorker, postIslWorker, postSmoothWorker, postChaikin } = useWebWorker();
 
   useEffect(() => {
     const hex = `#${baseMatRef.current.color.getHexString()}`;
@@ -488,9 +488,9 @@ export function Scene({
     }
 
     const geo = new THREE.BufferGeometry();
-    console.log('do smooth');
-    pointsRef.current = await postSmoothWorker(pointsRef.current);
-    console.log('done smooth');
+    console.log('do chaikin');
+    pointsRef.current = await postChaikin(pointsRef.current);
+    console.log('done chaikin');
     updateGeometryFin(geo, pointsRef.current);
     const convexMesh = new THREE.Mesh(geo, getConvexMat());
     convexMesh.position.copy(drawingMeshRef.current.position);
