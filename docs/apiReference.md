@@ -13,26 +13,16 @@
         introduction: string | null;
     } | null>
     ```
-<<<<<<< HEAD
-  
-=======
 
->>>>>>> origin/development_branch
   - getAvatar  
     ユーザーのプロフィール画像(生画像)を取得できます  
 
     ```typescript
-<<<<<<< HEAD
-    function getAvatar(): Promise<
-=======
     function getAvatar(): Promise<{
->>>>>>> origin/development_branch
     {error: null;data: string;} | 
     {error: string;data: null;} | null>
     ```
 
-<<<<<<< HEAD
-=======
   - getPrefecture  
     ユーザーの都道府県情報を取得できます  
 
@@ -66,7 +56,6 @@
     }): Promise<void>
     ```
 
->>>>>>> origin/development_branch
 - utilities/authentication(ServerAction)
   - getAuth  
     セッションの確認を行います  
@@ -85,8 +74,6 @@
         };
     }>
     ```
-<<<<<<< HEAD
-=======
 
 # データベース操作 (/api/_sqlcall/\*)
 
@@ -620,4 +607,3 @@ Promise<Array<{
   pref: string;
 }>>
 ```
->>>>>>> origin/development_branch

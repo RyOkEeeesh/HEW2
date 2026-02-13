@@ -6,7 +6,6 @@ import { eq } from "drizzle-orm";
 // export async function createOrder(params: { deliveryID: number }) {}
 
 export async function getOrderHistory(params: { id: number }) {
->>>>>>> origin/development_branch
   try {
     const result = await readDatabase
       .select()

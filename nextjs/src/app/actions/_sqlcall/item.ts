@@ -36,8 +36,6 @@ export async function getItemsByUserId(params: {
     console.log(err);
   }
 }
-<<<<<<< HEAD
-=======
 export async function getItemByUserAndProductName(params: {
   name: string;
   productName: string;
@@ -264,4 +262,3 @@ export async function getItem({
     return { data: null, error: err };
   }
 }
->>>>>>> origin/development_branch
