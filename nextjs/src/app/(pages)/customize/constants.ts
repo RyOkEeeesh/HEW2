@@ -1,0 +1,99 @@
+import * as THREE from 'three';
+import { type IconType } from 'react-icons';
+import { FaRegHand } from 'react-icons/fa6';
+import { LuPen, LuPaintBucket } from 'react-icons/lu';
+
+export type CSGType = 'union' | 'sub' | 'intersect';
+
+export type CSGMsg = {
+  type: CSGType;
+  obj: {
+    positionA: THREE.TypedArray;
+    normalA: THREE.TypedArray;
+    indexA?: THREE.TypedArray;
+    positionB: THREE.TypedArray;
+    normalB: THREE.TypedArray;
+    indexB?: THREE.TypedArray;
+  };
+};
+
+export type CSGResult = {
+  success: boolean;
+  result?: {
+    position: Float32Array;
+    normal: Float32Array;
+    index: Uint32Array | null;
+  };
+  error?: string;
+};
+
+export type IslMsg = {
+  positions: THREE.TypedArray;
+  normals: THREE.TypedArray;
+};
+
+export type IslResult = {
+  success: boolean;
+  result: {
+    position: Float32Array<ArrayBufferLike>;
+    normal: Float32Array;
+  }[];
+};
+
+export type  SmoothRange = {
+  cutStart: number;
+  count: number;
+  isLast: boolean;
+}
+
+export type SmoothMsg = {
+  points: Float32Array;
+  segments?: number;
+  range?: SmoothRange;
+};
+
+export type ChaikinMsg = {
+  points: Float32Array;
+  iterations?: number;
+};
+
+export type LineHelperResult = {
+  result: Float32Array;
+};
+
+export type ToolType = 'preview' | 'pen' | 'bucket';
+export type OptionType = 'width' | 'color' | 'lineHelper';
+
+export type BarPos = 't' | 'r' | 'b' | 'l';
+
+export const EXTERNAL_SHAPE = 6.5;
+export const THICKNESS = 0.5;
+export const DENT = 0.2;
+export const DIFFERENCE = 0.4;
+
+export type ToolMapType = Record<
+  ToolType,
+  {
+    option: OptionType[];
+    title: string;
+    Icon: IconType;
+  }
+>;
+
+export const TOOL_MAP: ToolMapType = {
+  preview: {
+    option: [],
+    title: 'プレビュー',
+    Icon: FaRegHand,
+  },
+  pen: {
+    option: ['width', 'color'],
+    title: 'ペン',
+    Icon: LuPen,
+  },
+  bucket: {
+    option: ['color'],
+    title: '色',
+    Icon: LuPaintBucket,
+  },
+} as const;

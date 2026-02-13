@@ -1,5 +1,5 @@
-"use server";
-import "server-only";
+'use server';
+import 'server-only';
 import {
   delivery,
   deliveryStatus,
@@ -10,10 +10,10 @@ import {
   sales,
   salesDetails,
   size,
-} from "@/app/lib/_sql/_schema";
-import { readDatabase } from "@/app/lib/_sql/sqlConnect";
-import { eq, and, desc, sql } from "drizzle-orm";
-import { getImage } from "@/app/actions/user/utilities/getImage";
+} from '@/app/lib/_sql/_schema';
+import { readDatabase } from '@/app/lib/_sql/sqlConnect';
+import { eq, and, desc, sql } from 'drizzle-orm';
+import { getImage } from '@/app/actions/user/utilities/getImage';
 
 export interface OrderHistoryItem {
   productName: string;
@@ -74,7 +74,7 @@ export async function getOrderHistory(params: { userID: number }): Promise<{
       .innerJoin(delivery, eq(sales.salesID, delivery.salesID))
       .innerJoin(deliveryStatus, eq(delivery.status, deliveryStatus.statusID))
       .where(and(eq(sales.userID, params.userID), eq(sales.isCart, false)))
-      .orderBy(desc(sales.saleDate));
+      .orderBy(desc(sales.salesID));
 
     const groupedOrdersMap = orders.reduce((acc, item) => {
       const { salesID, saleDate, deliveryStatus, deliveryID, ...productInfo } =
@@ -94,7 +94,7 @@ export async function getOrderHistory(params: { userID: number }): Promise<{
       group.items.push({
         ...productInfo,
         creatorID: item.creatorID,
-        image: "",
+        image: '',
       });
 
       group.totalAmount += (item.totalPrice || 0) * (item.quantity || 1);
@@ -102,17 +102,17 @@ export async function getOrderHistory(params: { userID: number }): Promise<{
     }, new Map<number, OrderHistory>());
 
     const groupedOrders = await Promise.all(
-      Array.from(groupedOrdersMap.values()).map(async (order) => {
+      Array.from(groupedOrdersMap.values()).map(async order => {
         // Resolve images for each item in the order
         order.items = await Promise.all(
-          order.items.map(async (item) => {
+          order.items.map(async item => {
             const imageResult = await getImage([
-              "user",
+              'user',
               `${item.creatorID}`,
               `${item.productID}`,
-              "main.png",
+              'main.png',
             ]);
-            return { ...item, image: imageResult.data || "" };
+            return { ...item, image: imageResult.data || '' };
           }),
         );
         return order;
@@ -121,7 +121,7 @@ export async function getOrderHistory(params: { userID: number }): Promise<{
     console.log(groupedOrdersMap);
     return { success: true, data: groupedOrders };
   } catch (error) {
-    console.error("購入履歴取得エラー:", error);
-    return { success: false, error: "購入履歴の取得に失敗しました", data: [] };
+    console.error('購入履歴取得エラー:', error);
+    return { success: false, error: '購入履歴の取得に失敗しました', data: [] };
   }
 }

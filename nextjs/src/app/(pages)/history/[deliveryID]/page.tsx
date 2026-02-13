@@ -1,12 +1,13 @@
 import {
   getDeliveryDetail,
   DeliveryDetail,
-} from "@/app/actions/_sqlcall/getDeliveryDetail";
-import MainNavgation from "@/app/lib/@MainNavgation/page";
-import Image from "next/image";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getDeliveryDetailL } from "./action";
+} from '@/app/actions/_sqlcall/getDeliveryDetail';
+import MainNavgation from '@/app/lib/@MainNavgation/page';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { getDeliveryDetailL } from './action';
+import { Hash } from 'lucide-react';
 
 export default async function HistoryDetailPage({
   params,
@@ -31,22 +32,22 @@ export default async function HistoryDetailPage({
   // ステータスに応じた色分け
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "配送済み":
-        return "bg-green-100 text-green-800";
-      case "発送済み":
-        return "bg-blue-100 text-blue-800";
-      case "注文確認中":
-        return "bg-yellow-100 text-yellow-800";
-      case "キャンセル":
-        return "bg-red-100 text-red-800";
+      case '配送済み':
+        return 'bg-green-100 text-green-800';
+      case '発送済み':
+        return 'bg-blue-100 text-blue-800';
+      case '注文確認中':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'キャンセル':
+        return 'bg-red-100 text-red-800';
       default:
-        return "bg-gray-100 text-gray-800";
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
   return (
     <MainNavgation>
-      <div className="flex min-h-screen w-full flex-col items-center bg-gray-50/50 p-8 text-black">
+      <div className="nv flex w-full flex-col items-center bg-gray-50/50 p-8 text-black">
         <div className="w-full max-w-4xl">
           {/* パンくずリスト的なナビゲーション */}
           <Link
@@ -57,8 +58,14 @@ export default async function HistoryDetailPage({
           </Link>
 
           <div className="mb-8 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <h1 className="text-3xl font-bold text-gray-900">
-              注文詳細 # {detail.deliveryID.slice(0, 8)}...
+            <h1 className="flex gap-2 text-3xl font-bold text-gray-900">
+              注文詳細
+              <div className="flex items-center gap-1">
+                <span className="flex items-center text-xl">
+                  <Hash />
+                  {detail.deliveryID}
+                </span>
+              </div>
             </h1>
             <span
               className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${getStatusColor(
@@ -81,7 +88,7 @@ export default async function HistoryDetailPage({
                 <div className="divide-y divide-gray-100">
                   {detail.items.map((item, index) => (
                     <div key={index} className="flex gap-6 p-6">
-                      <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-50">
+                      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-50">
                         {item.image ? (
                           <Image
                             src={item.image}
@@ -99,8 +106,12 @@ export default async function HistoryDetailPage({
                       <div className="flex flex-1 flex-col justify-between">
                         <div>
                           <div className="flex justify-between">
-                            <h3 className="text-base font-medium text-gray-900">
-                              {item.productName}
+                            <h3 className="text-base font-medium text-gray-900 hover:text-blue-300">
+                              <Link
+                                href={`/item/${item.userName}/${item.productName}`}
+                              >
+                                {item.productName}
+                              </Link>
                             </h3>
                             <p className="font-medium text-gray-900">
                               ¥{item.totalPrice?.toLocaleString()}
@@ -158,7 +169,7 @@ export default async function HistoryDetailPage({
                     <span className="font-medium text-gray-900">
                       {detail.saleDate
                         ? new Date(detail.saleDate).toLocaleDateString()
-                        : "-"}
+                        : '-'}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -166,13 +177,13 @@ export default async function HistoryDetailPage({
                     <span className="font-medium text-gray-900">
                       {detail.deliveryDate
                         ? new Date(detail.deliveryDate).toLocaleDateString()
-                        : "未定"}
+                        : '未定'}
                     </span>
                   </div>
                   <div className="flex justify-between border-t border-gray-100 pt-3">
                     <span className="text-gray-500">追跡番号</span>
                     <span className="font-mono font-medium text-gray-900">
-                      {detail.trackingNumber || "なし"}
+                      {detail.trackingNumber || 'なし'}
                     </span>
                   </div>
                 </div>

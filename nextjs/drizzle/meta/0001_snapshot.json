@@ -1,6 +1,6 @@
 {
-  "id": "6e039ccc-de8c-4f3e-92be-b00c7bc5e294",
-  "prevId": "2baebf8d-09a8-4784-83f1-9a0b719e174c",
+  "id": "4ac6b623-8e66-4383-bfe4-5434961f8f8c",
+  "prevId": "af1b0074-4f23-43fd-8453-d6117c6de3be",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -361,13 +361,20 @@
           "name": "C_is_share",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "C_image_count": {
           "name": "C_image_count",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "C_public_id": {
+          "name": "C_public_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
         }
       },
       "indexes": {},
@@ -387,7 +394,22 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "T_products_C_product_name_unique": {
+          "name": "T_products_C_product_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "C_product_name"
+          ]
+        },
+        "T_products_C_public_id_unique": {
+          "name": "T_products_C_public_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "C_public_id"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -1035,6 +1057,24 @@
         "C_destination_address": {
           "name": "C_destination_address",
           "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_delivery_name": {
+          "name": "C_delivery_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_delivery_post_number": {
+          "name": "C_delivery_post_number",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "C_delivary_phone_number": {
+          "name": "C_delivary_phone_number",
+          "type": "varchar(15)",
           "primaryKey": false,
           "notNull": true
         },

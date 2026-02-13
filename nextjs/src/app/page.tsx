@@ -1,14 +1,14 @@
-"use client";
-import { Suspense, useEffect, useState } from "react";
-import MainNavgation from "./lib/@MainNavgation/page";
-import Slider from "./lib/@slider/page";
-import { createSlider } from "./types/slider";
-import { ItemView } from "./types/item";
-import ItemViewPoint from "./lib/@ItemViewStyle/page";
-import { getItemServerAction } from "./actions/itemActions/getItemServerAction";
-import { useSearchParams } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { getFavorites } from "./actions/itemActions/favorite";
+'use client';
+import { Suspense, useEffect, useState } from 'react';
+import MainNavgation from './lib/@MainNavgation/page';
+import Slider from './lib/@slider/page';
+import { createSlider } from './types/slider';
+import { ItemView } from './types/item';
+import ItemViewPoint from './lib/@ItemViewStyle/page';
+import { getItemServerAction } from './actions/itemActions/getItemServerAction';
+import { useSearchParams } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import { getFavorites } from './actions/itemActions/favorite';
 
 function HomeContent() {
   const { data: session } = useSession();
@@ -17,7 +17,7 @@ function HomeContent() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const query = searchParams.get("q") || "";
+    const query = searchParams.get('q') || '';
     getItemServerAction(query).then((e) => {
       if (e == undefined) return;
       setItem(e);
@@ -40,8 +40,8 @@ function HomeContent() {
         className="h-96 w-full"
         time={2}
         viewItems={[
-          createSlider({ url: "/ad1.png" }),
-          createSlider({ url: "/ad2.png" }),
+          createSlider({ url: '/ad1.png' }),
+          createSlider({ url: '/ad2.png' }),
         ]}
       />
       <div className="pt-2">

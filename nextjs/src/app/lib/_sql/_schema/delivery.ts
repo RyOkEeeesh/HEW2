@@ -20,8 +20,8 @@ export const delivery = pgTable("T_delivery", {
     length: 255,
   }).notNull(),
   name: varchar("C_delivery_name", { length: 255 }).notNull(),
-  postNumber: varchar("C_delivery_post_number", { length: 6 }).notNull(),
-  phoneNumber: varchar("C_delivary_phone_number", { length: 11 }).notNull(),
+  postNumber: varchar("C_delivery_post_number", { length: 8 }).notNull(),
+  phoneNumber: varchar("C_delivary_phone_number", { length: 15 }).notNull(),
 
   trackingNumber: varchar("C_tracking_number", { length: 255 }),
   deliveryDate: date("C_delivery_date"),

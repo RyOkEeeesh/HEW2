@@ -5,9 +5,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ja">
-      <NextAuthProvider>
-        <body className="h-full w-full">{children}</body>
-      </NextAuthProvider>
+      <body className="h-full w-full">
+        <NextAuthProvider>{children}</NextAuthProvider>
+      </body>
     </html>
   );
 }

@@ -1,5 +1,5 @@
-"use server";
-import "server-only";
+'use server';
+import 'server-only';
 import {
   getPurchaseHistory,
   getUserPrefecture,
@@ -8,15 +8,15 @@ import {
   updateIntroduction,
   getUserNameByUserId,
   getUserByUserId,
-} from "../../_sqlcall/user";
-import { getAuth } from "../utilities/authentication";
-import { signOut } from "@/auth";
-import { getAvatar } from "../utilities/getavator";
-import { getImage } from "../utilities/getImage";
+} from '../../_sqlcall/user';
+import { getAuth } from '../utilities/authentication';
+import { signOut } from '@/auth';
+import { getAvatar } from '../utilities/getavator';
+import { getImage } from '../utilities/getImage';
 
 export async function info() {
   const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
   if (au.error != null) return null;
 
   const userByIdResult = await getUserByUserId({ userId: au.data });
@@ -36,13 +36,13 @@ export async function info() {
 
 export async function getPrefecture() {
   const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
   if (au.error != null) return null;
   return getUserPrefecture({ id: au.data });
 }
 export async function getBuyHistory(min: number, limit: number) {
   const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
   if (au.error != null) return null;
   const t = await getPurchaseHistory({ id: au.data, min: min, max: limit });
   const data: {
@@ -58,10 +58,10 @@ export async function getBuyHistory(min: number, limit: number) {
   await Promise.all(
     t.map(async (e) => {
       const im = await getImage([
-        "user",
-        String(e.imageUrl.userid ?? ""),
-        String(e.imageUrl.prodid ?? ""),
-        "main.png",
+        'user',
+        String(e.imageUrl.userid ?? ''),
+        String(e.imageUrl.prodid ?? ''),
+        'main.png',
       ]);
       if (im.data) {
         data.push({
@@ -82,8 +82,8 @@ export async function chengeProfile(params: {
   paym?: string;
 }) {
   const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
-  if (au.error != null) return { success: false, error: "Auth failed" };
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
+  if (au.error != null) return { success: false, error: 'Auth failed' };
 
   try {
     if (params.user) {

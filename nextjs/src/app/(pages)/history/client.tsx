@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { OrderHistory, OrderHistoryItem } from "@/app/actions/_sqlcall/order";
-import Image from "next/image";
-import Link from "next/link";
+import { OrderHistory, OrderHistoryItem } from '@/app/actions/_sqlcall/order';
+import Image from 'next/image';
+import Link from 'next/link';
 
 export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
   return (
@@ -19,7 +19,7 @@ export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
                 <p>
                   {order.saleDate
                     ? new Date(order.saleDate).toLocaleDateString()
-                    : "日付不明"}
+                    : '日付不明'}
                 </p>
               </div>
               <div>
@@ -46,39 +46,39 @@ export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
 
           <Link href={`/history/${order.deliveryID}`} className="block">
             <div className="divide-y divide-gray-100 transition-colors hover:bg-gray-50">
-            {order.items.map((item: OrderHistoryItem, index: number) => (
-              <div key={index} className="flex gap-6 p-6">
-                <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-md border border-gray-200">
-                  {item.image ? (
-                    <Image
-                      src={item.image}
-                      alt={item.productName}
-                      fill
-                      className="object-cover object-center"
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gray-100 text-gray-400">
-                      No Img
+              {order.items.map((item: OrderHistoryItem, index: number) => (
+                <div key={index} className="flex gap-6 p-6">
+                  <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md border border-gray-200">
+                    {item.image ? (
+                      <Image
+                        src={item.image}
+                        alt={item.productName}
+                        fill
+                        className="object-cover object-center"
+                        unoptimized
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-gray-100 text-gray-400">
+                        No Img
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col">
+                    <div className="flex justify-between text-base font-medium text-gray-900">
+                      <h3>{item.productName}</h3>
+                      <p>¥{item.totalPrice?.toLocaleString()}</p>
                     </div>
-                  )}
-                </div>
-                <div className="flex flex-1 flex-col">
-                  <div className="flex justify-between text-base font-medium text-gray-900">
-                    <h3>{item.productName}</h3>
-                    <p>¥{item.totalPrice?.toLocaleString()}</p>
-                  </div>
-                  <p className="mt-1 text-sm text-gray-500">
-                    {item.materialName} / {item.width}x{item.height}x
-                    {item.depth}
-                  </p>
-                  <div className="flex flex-1 items-end justify-between text-sm">
-                    <p className="text-gray-500">数量: {item.quantity}</p>
+                    <p className="mt-1 text-sm text-gray-500">
+                      {item.materialName} / {item.width}x{item.height}x
+                      {item.depth}
+                    </p>
+                    <div className="flex flex-1 items-end justify-between text-sm">
+                      <p className="text-gray-500">数量: {item.quantity}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
           </Link>
         </div>
       ))}

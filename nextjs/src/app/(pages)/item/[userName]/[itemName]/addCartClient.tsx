@@ -1,8 +1,8 @@
-"use client";
-import { redirect } from "next/navigation";
-import { addCartServerAction, itemInfoType } from "./action";
-import { useState } from "react";
-import { JapaneseYen } from "lucide-react";
+'use client';
+import { redirect } from 'next/navigation';
+import { addCartServerAction, itemInfoType } from './action';
+import { useState } from 'react';
+import { JapaneseYen } from 'lucide-react';
 
 export default function AddCart({ item }: { item: itemInfoType | null }) {
   const [material, setMaterial] = useState(0);
@@ -12,7 +12,7 @@ export default function AddCart({ item }: { item: itemInfoType | null }) {
     if (item == null) return;
     // 最初の利用可能なitemIDを取得
     if (!item.material || item.material.length === 0) {
-      console.error("利用可能なアイテムがありません");
+      console.error('利用可能なアイテムがありません');
       return;
     }
     await addCartServerAction({
@@ -25,23 +25,23 @@ export default function AddCart({ item }: { item: itemInfoType | null }) {
         return;
       }
       if (res == 200) {
-        redirect("/cart");
+        redirect('/cart');
       }
     });
   };
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex w-fit flex-col gap-5">
       <div className="flex">
         <JapaneseYen />
         <p className="mb-3 text-xl font-bold text-gray-900">
           {(item?.amount ?? 0) + (item?.material[material]?.amount ?? 0)}
         </p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex w-fit gap-2">
         {item?.material.map((e, k) => (
           <div
             key={k}
-            className={`flex min-h-15 w-30 flex-col rounded-2xl border-2 p-2 text-center ${material == k ? "border-yellow-400" : "border-gray-500"}`}
+            className={`flex min-h-15 w-30 flex-col rounded-2xl border-2 p-2 text-center ${material == k ? 'border-yellow-400' : 'border-gray-500'}`}
             onClick={() => setMaterial(k)}
           >
             <div className="flex flex-col">
@@ -62,7 +62,7 @@ export default function AddCart({ item }: { item: itemInfoType | null }) {
       >
         カートに入れる
         {login ? (
-          <p className="text-sm text-red-400">ログインしてください</p>
+          <span className="block text-sm text-red-400">ログインしてください</span>
         ) : null}
       </button>
     </div>

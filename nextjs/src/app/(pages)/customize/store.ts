@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ToolType } from './types';
+import { BarPos, OptionType, TOOL_MAP, ToolType } from './constants';
 
 export interface Command {
   undo: () => void;
@@ -13,15 +13,15 @@ type StoreState = {
   pushCommand: (cmd: Command) => void;
   undo: () => void;
   redo: () => void;
-}
+};
 
 export const useStore = create<StoreState>((set, get) => ({
   undoStack: [],
   redoStack: [],
-  pushCommand: (cmd) => {
+  pushCommand: cmd => {
     const { redoStack } = get();
     redoStack.forEach(c => c.dispose?.());
-    set((state) => ({
+    set(state => ({
       undoStack: [...state.undoStack, cmd],
       redoStack: [],
     }));
@@ -51,44 +51,103 @@ export const useStore = create<StoreState>((set, get) => ({
 
 type ToolsState = {
   tool: ToolType;
-  penWidth: number;
+  width: number;
   baseColor: string;
   color: string;
   colors: string[];
+  hue: number;
+  trigger: boolean;
 
-  setTool: (tool: ToolType) => void;
-  setPenWidth: (penWidth: number) => void;
-  setBaseColor: (baseColor: string) => void;
-  setColor: (color: string) => void;
-  setColors: (colors: string[]) => void
+  setTool: (t: ToolType) => void;
+
+  setWidth: (w: number) => void;
+  setBaseColor: (c: string) => void;
+  setColor: (c: string) => void;
+  setHue: (h: number) => void;
+  setColors: (c: string[]) => void;
   pushColors: (c: string) => void;
+
+  setTrigger: (t: boolean) => void;
 };
 
 const maxClrLen = 5;
 
 const getRandomColor = () => {
-    const letters = '0123456789ABCDEF';
-    let color = '#';
-    for (let i = 0; i < 6; i++) {
-      color += letters[Math.floor(Math.random() * 16)];
-    }
-    return color;
-  };
+  const letters = '0123456789ABCDEF';
+  let color = '#';
+  for (let i = 0; i < 6; i++) color += letters[Math.floor(Math.random() * 16)];
+  return color;
+};
 
 export const useTools = create<ToolsState>((set, get) => ({
-  tool: 'rotate',
-  penWidth: 1,
-  baseColor: null!,
-  color: '0x666666',
-  colors: Array.from({length: maxClrLen},() => getRandomColor()),
+  tool: 'preview',
 
-  setTool: tool => set({tool}),
-  setPenWidth: penWidth => set({penWidth}),
-  setBaseColor: baseColor => set({baseColor}),
-  setColor: color => set({color}),
-  setColors: colors => set({colors}),
+  width: 1,
+  baseColor: null!,
+  color: getRandomColor(),
+  hue: 0,
+  colors: Array.from({ length: maxClrLen }, getRandomColor),
+
+  trigger: false,
+
+  setTool: tool => set({ tool }),
+
+  setWidth: width => set({ width }),
+  setBaseColor: baseColor => set({ baseColor }),
+  setColor: color => set({ color }),
+  setHue: hue => set({ hue }),
+  setColors: colors => set({ colors }),
   pushColors: color => {
-    const colors = [color, ...get().colors.filter(c => c !== color)].slice(0, maxClrLen);
-    set({colors});
-  }
+    if (color === get().baseColor) return;
+    if (get().colors.find(c => c === color)) return;
+    const colors = [color, ...get().colors.filter(c => c !== color)].slice(
+      0,
+      maxClrLen,
+    );
+    set({ colors });
+  },
+
+  setTrigger: trigger => set({ trigger }),
+}));
+
+type OptionsOrder = Record<ToolType, OptionType[]>;
+
+type SettingState = {
+  toolBarPos: BarPos;
+  toolsOrder: ToolType[];
+
+  optionBarPos: BarPos;
+  optionsOrder: OptionsOrder;
+
+  setToolBarPos: (p: BarPos) => void;
+  setToolsOrder: (t: ToolType[]) => void;
+  setOptionBarPos: (p: BarPos) => void;
+  setOptionsOrder: (o: OptionsOrder) => void;
+  setToolOptionsOrder: (t: ToolType, o: OptionType[]) => void;
+};
+
+export const useSetting = create<SettingState>((set, get) => ({
+  toolBarPos: 'l',
+  toolsOrder: Object.keys(TOOL_MAP) as ToolType[],
+
+  optionBarPos: 'l',
+  optionsOrder: Object.entries(TOOL_MAP).reduce(
+    (acc, [key, value]) => {
+      acc[key as ToolType] = value.option;
+      return acc;
+    },
+    {} as Record<ToolType, OptionType[]>,
+  ),
+
+  setToolBarPos: toolBarPos => set({ toolBarPos }),
+  setToolsOrder: toolsOrder => set({ toolsOrder }),
+  setOptionBarPos: optionBarPos => set({ optionBarPos }),
+  setOptionsOrder: optionsOrder => set({ optionsOrder }),
+  setToolOptionsOrder: (tool, op) =>
+    set({
+      optionsOrder: {
+        ...get().optionsOrder,
+        [tool]: op,
+      },
+    }),
 }));

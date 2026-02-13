@@ -1,41 +1,15 @@
 {
   "users": [
     {
-      "id": 2,
+      "id": 1,
       "name": null,
-      "nickName": "2n4e1x6n5228mipnhxwa",
-      "email": "kaji@kaji.jp",
-      "password": "$2b$10$llgbyke4UB/4c4RoJWk9FO9wPGri4NPkmWBLOE/UQJf1IBDD80KdC",
+      "nickName": "674g5i3x6l51ml4v8esq",
+      "email": "test@test.jp",
+      "password": "$2b$10$smf6u1Qd.cSqKfocmknsHO/2AfpEtjMJuBuyxcQtAukVD0FPvv1BC",
       "birthday": null,
       "phone": null,
       "introduction": null,
       "likeDelivery": null,
-      "prefecture": null,
-      "avatorImage": "default/userIcon1.png"
-    },
-    {
-      "id": 1,
-      "name": null,
-      "nickName": "offical",
-      "email": "test1@test.jp",
-      "password": "$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK",
-      "birthday": null,
-      "phone": null,
-      "introduction": "ああああああああああああああああああああああああ",
-      "likeDelivery": 3,
-      "prefecture": null,
-      "avatorImage": "default/userIcon1.png"
-    },
-    {
-      "id": 3,
-      "name": null,
-      "nickName": "test",
-      "email": "test@test.jp",
-      "password": "$2b$10$J1At0I4/UG0sZ33/Ovfouui6Cg1kP3gYWw3SrLU.0r8QhfSYtV2dK",
-      "birthday": null,
-      "phone": null,
-      "introduction": null,
-      "likeDelivery": 3,
       "prefecture": null,
       "avatorImage": "default/userIcon1.png"
     }
@@ -45,253 +19,98 @@
   "products": [
     {
       "productID": 1,
-      "name": "大阪万博マンホール",
-      "description": "2025年度大阪万博のマンホールです",
+      "name": "aaa",
+      "description": "tea",
       "creatorID": 1,
-      "listingDate": "2025-11-08",
-      "amount": 500,
-      "isShare":  true,
-      "productImageCount": null
-    },
-    {
-      "productID": 2,
-      "name": "Test Product",
-      "description": "Test Description",
-      "creatorID": 3,
-      "listingDate": "2025-12-06",
-      "amount": 1000,
-      "isShare":  true,
-      "productImageCount": null
-    },
-    {
-      "productID": 3,
-      "name": "Julius Wittingaa",
-      "description": "てすと",
-      "creatorID": 1,
-      "listingDate": "2025-12-06",
-      "amount": 0,
-      "isShare":  true,
-      "productImageCount": null
-    },
-    {
-      "productID": 4,
-      "name": "test",
-      "description": "test",
-      "creatorID": 1,
-      "listingDate": "2025-12-06",
-      "amount": 2,
-      "isShare":  true,
-      "productImageCount": null
-    },
-    {
-      "productID": 5,
-      "name": "あああああ",
-      "description": "あああ\r\n",
-      "creatorID": 3,
-      "listingDate": "2025-12-08",
-      "amount": 0,
-      "isShare":  true,
-      "productImageCount": null
-    },
-    {
-      "productID": 6,
-      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "creatorID": 3,
-      "listingDate": "2025-12-08",
-      "amount": 9999999,
-      "isShare":  true,
-      "productImageCount": null
+      "listingDate": "2026-02-02",
+      "amount": 100,
+      "isShare": true,
+      "productImageCount": null,
+      "publicID": "087909c1-5e19-4794-bafa-2ffd08b34523"
     }
   ],
   "productDetails": [
     {
-      "productDetailID": 15,
+      "productDetailID": 1,
       "productID": 1,
-      "object": 3
-    },
-    {
-      "productDetailID": 16,
-      "productID": 1,
-      "object": 2
-    },
-    {
-      "productDetailID": 17,
-      "productID": 1,
-      "object": 1
-    },
-    {
-      "productDetailID": 18,
-      "productID": 2,
-      "object": 3
-    },
-    {
-      "productDetailID": 19,
-      "productID": 2,
-      "object": 2
-    },
-    {
-      "productDetailID": 20,
-      "productID": 3,
-      "object": 2
-    },
-    {
-      "productDetailID": 21,
-      "productID": 4,
-      "object": 2
-    },
-    {
-      "productDetailID": 22,
-      "productID": 5,
-      "object": 2
-    },
-    {
-      "productDetailID": 23,
-      "productID": 6,
       "object": 2
     }
   ],
-  "tags": [
-    {
-      "tagID": 1,
-      "categorieID": 1,
-      "productID": 1
-    },
-    {
-      "tagID": 2,
-      "categorieID": 2,
-      "productID": 1
-    },
-    {
-      "tagID": 3,
-      "categorieID": 3,
-      "productID": 1
-    },
-    {
-      "tagID": 4,
-      "categorieID": 4,
-      "productID": 1
-    },
-    {
-      "tagID": 5,
-      "categorieID": 5,
-      "productID": 2
-    },
-    {
-      "tagID": 6,
-      "categorieID": 5,
-      "productID": 3
-    },
-    {
-      "tagID": 7,
-      "categorieID": 6,
-      "productID": 3
-    },
-    {
-      "tagID": 8,
-      "categorieID": 7,
-      "productID": 3
-    },
-    {
-      "tagID": 9,
-      "categorieID": 2,
-      "productID": 4
-    },
-    {
-      "tagID": 10,
-      "categorieID": 8,
-      "productID": 4
-    },
-    {
-      "tagID": 11,
-      "categorieID": 9,
-      "productID": 6
-    }
-  ],
-  "categories": [
-    {
-      "categoriesID": 1,
-      "name": "2025年"
-    },
-    {
-      "categoriesID": 2,
-      "name": "御当地"
-    },
-    {
-      "categoriesID": 3,
-      "name": "万博"
-    },
-    {
-      "categoriesID": 4,
-      "name": "大阪"
-    },
-    {
-      "categoriesID": 5,
-      "name": "てすと"
-    },
-    {
-      "categoriesID": 6,
-      "name": "あああ"
-    },
-    {
-      "categoriesID": 7,
-      "name": "TEST"
-    },
-    {
-      "categoriesID": 8,
-      "name": "レトロ"
-    },
-    {
-      "categoriesID": 9,
-      "name": "test"
-    }
-  ],
+  "tags": [],
+  "categories": [],
   "items": [
     {
       "itemID": 1,
-      "amount": 20000,
-      "sizeID": 1,
+      "amount": 60000,
+      "sizeID": 2,
       "materialID": 1,
-      "stock": 500
+      "stock": 100
     },
     {
       "itemID": 2,
       "amount": 50000,
-      "sizeID": 2,
-      "materialID": 1,
-      "stock": 20
+      "sizeID": 3,
+      "materialID": 2,
+      "stock": 100
     },
     {
       "itemID": 3,
-      "amount": 1000,
+      "amount": 100000,
+      "sizeID": 4,
+      "materialID": 3,
+      "stock": 100
+    },
+    {
+      "itemID": 4,
+      "amount": 500000,
+      "sizeID": 5,
+      "materialID": 4,
+      "stock": 100
+    },
+    {
+      "itemID": 5,
+      "amount": 200000,
+      "sizeID": 1,
+      "materialID": 5,
+      "stock": 100
+    },
+    {
+      "itemID": 6,
+      "amount": 10000,
       "sizeID": 3,
       "materialID": 5,
-      "stock": 2
+      "stock": 100
     }
   ],
   "sizes": [
     {
       "sizeID": 1,
-      "width": "50.00",
-      "height": "20.00",
+      "width": "100.00",
+      "height": "600.00",
       "depth": "1.00"
     },
     {
       "sizeID": 2,
-      "width": "20.00",
-      "height": "10.00",
-      "depth": "1.00"
+      "width": "200.00",
+      "height": "450.00",
+      "depth": "10.00"
     },
     {
       "sizeID": 3,
-      "width": "30.00",
-      "height": "30.00",
-      "depth": "2.00"
+      "width": "300.00",
+      "height": "350.00",
+      "depth": "100.00"
     },
     {
       "sizeID": 4,
+      "width": "400.00",
+      "height": "250.00",
+      "depth": "400.00"
+    },
+    {
+      "sizeID": 5,
       "width": "500.00",
-      "height": "500.00",
+      "height": "150.00",
       "depth": "20.00"
     }
   ],
@@ -302,7 +121,7 @@
     },
     {
       "materialID": 2,
-      "name": "アルミニウム"
+      "name": "アルミ"
     },
     {
       "materialID": 3,
@@ -310,390 +129,34 @@
     },
     {
       "materialID": 4,
-      "name": "ABS"
+      "name": "TPU"
     },
     {
       "materialID": 5,
-      "name": "TPU"
+      "name": "PET"
     }
   ],
-  "favorites": [
-    {
-      "favoriteID": 3,
-      "productID": 3,
-      "userID": 3
-    },
-    {
-      "favoriteID": 4,
-      "productID": 5,
-      "userID": 3
-    },
-    {
-      "favoriteID": 5,
-      "productID": 2,
-      "userID": 3
-    }
-  ],
+  "favorites": [],
   "payment": [],
   "paymentMethods": [],
   "sales": [
     {
-      "salesID": 4,
+      "salesID": 1,
       "userID": 1,
-      "saleDate": "2025-12-06",
-      "isCart": false
-    },
-    {
-      "salesID": 5,
-      "userID": 1,
-      "saleDate": "2025-12-06",
-      "isCart": false
-    },
-    {
-      "salesID": 6,
-      "userID": 1,
-      "saleDate": "2025-12-06",
-      "isCart": false
-    },
-    {
-      "salesID": 7,
-      "userID": 1,
-      "saleDate": "2025-12-06",
+      "saleDate": "2026-02-02",
       "isCart": true
-    },
-    {
-      "salesID": 8,
-      "userID": 3,
-      "saleDate": "2025-12-06",
-      "isCart": false
-    },
-    {
-      "salesID": 9,
-      "userID": 3,
-      "saleDate": "2025-12-06",
-      "isCart": false
-    },
-    {
-      "salesID": 10,
-      "userID": 3,
-      "saleDate": "2025-12-07",
-      "isCart": false
-    },
-    {
-      "salesID": 11,
-      "userID": 3,
-      "saleDate": "2025-12-08",
-      "isCart": false
-    },
-    {
-      "salesID": 12,
-      "userID": 3,
-      "saleDate": "2025-12-08",
-      "isCart": false
-    },
-    {
-      "salesID": 13,
-      "userID": 3,
-      "saleDate": "2025-12-08",
-      "isCart": false
-    },
-    {
-      "salesID": 14,
-      "userID": 3,
-      "saleDate": "2025-12-08",
-      "isCart": false
-    },
-    {
-      "salesID": 15,
-      "userID": 3,
-      "saleDate": "2025-12-08",
-      "isCart": false
     }
   ],
   "salesDetails": [
     {
-      "detailsID": 10,
-      "salesID": 4,
+      "detailsID": 1,
+      "salesID": 1,
       "quantity": 1,
-      "price": 1500,
-      "productDetailID": 15
-    },
-    {
-      "detailsID": 11,
-      "salesID": 5,
-      "quantity": 1,
-      "price": 20500,
-      "productDetailID": 17
-    },
-    {
-      "detailsID": 12,
-      "salesID": 5,
-      "quantity": 1,
-      "price": 50500,
-      "productDetailID": 16
-    },
-    {
-      "detailsID": 13,
-      "salesID": 6,
-      "quantity": 4,
-      "price": 50500,
-      "productDetailID": 16
-    },
-    {
-      "detailsID": 14,
-      "salesID": 6,
-      "quantity": 1,
-      "price": 20500,
-      "productDetailID": 17
-    },
-    {
-      "detailsID": 16,
-      "salesID": 8,
-      "quantity": 1,
-      "price": 1500,
-      "productDetailID": 15
-    },
-    {
-      "detailsID": 20,
-      "salesID": 10,
-      "quantity": 1,
-      "price": 1000,
-      "productDetailID": 19
-    },
-    {
-      "detailsID": 22,
-      "salesID": 11,
-      "quantity": 8,
-      "price": 1000,
-      "productDetailID": 19
-    },
-    {
-      "detailsID": 21,
-      "salesID": 11,
-      "quantity": 10,
-      "price": 0,
-      "productDetailID": 20
-    },
-    {
-      "detailsID": 23,
-      "salesID": 11,
-      "quantity": 3,
-      "price": 500,
-      "productDetailID": 16
-    },
-    {
-      "detailsID": 24,
-      "salesID": 12,
-      "quantity": 1,
-      "price": 0,
-      "productDetailID": 20
-    },
-    {
-      "detailsID": 25,
-      "salesID": 12,
-      "quantity": 1,
-      "price": 2,
-      "productDetailID": 21
-    },
-    {
-      "detailsID": 26,
-      "salesID": 12,
-      "quantity": 1,
-      "price": 500,
-      "productDetailID": 16
-    },
-    {
-      "detailsID": 27,
-      "salesID": 13,
-      "quantity": 3,
-      "price": 2,
-      "productDetailID": 21
-    },
-    {
-      "detailsID": 28,
-      "salesID": 13,
-      "quantity": 1,
-      "price": 0,
-      "productDetailID": 20
-    },
-    {
-      "detailsID": 29,
-      "salesID": 14,
-      "quantity": 1,
-      "price": 0,
-      "productDetailID": 22
-    },
-    {
-      "detailsID": 30,
-      "salesID": 15,
-      "quantity": 1,
-      "price": 0,
-      "productDetailID": 20
-    },
-    {
-      "detailsID": 31,
-      "salesID": 15,
-      "quantity": 1,
-      "price": 0,
-      "productDetailID": 22
-    },
-    {
-      "detailsID": 32,
-      "salesID": 15,
-      "quantity": 1,
-      "price": 500,
-      "productDetailID": 16
-    },
-    {
-      "detailsID": 33,
-      "salesID": 15,
-      "quantity": 1,
-      "price": 9999999,
-      "productDetailID": 23
+      "price": 100,
+      "productDetailID": 1
     }
   ],
-  "delivery": [
-    {
-      "deliveryID": "019af120-ed94-754e-b2b5-44508e7e8b86",
-      "salesID": 4,
-      "companyID": 1,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019af121-7705-7188-86fa-8bd5dbf75128",
-      "salesID": 5,
-      "companyID": 1,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019af17c-0c71-7ab8-8450-38d866523c79",
-      "salesID": 6,
-      "companyID": 3,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019af4d8-2c22-72ff-adbb-2a55cf68f8ea",
-      "salesID": 8,
-      "companyID": 3,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019af4d8-8805-7837-9a09-6039336bfc1a",
-      "salesID": 9,
-      "companyID": 3,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019af92a-92d1-7090-ae36-42b49d99e0f1",
-      "salesID": 10,
-      "companyID": 1,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019afbfc-2ec4-7a2b-b0dd-1ef5b405c207",
-      "salesID": 11,
-      "companyID": 1,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019afc56-4356-70f9-9bca-b6ec59579fb5",
-      "salesID": 12,
-      "companyID": 1,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019afcee-6e68-7533-bc77-6053538a6aab",
-      "salesID": 13,
-      "companyID": 3,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019afcf5-4a18-7c6a-8eb2-ba6d637960a7",
-      "salesID": 14,
-      "companyID": 2,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    },
-    {
-      "deliveryID": "019afd22-c1f0-7b18-aa43-4d2cd13ba800",
-      "salesID": 15,
-      "companyID": 3,
-      "status": 1,
-      "address": "",
-      "trackingNumber": null,
-      "deliveryDate": null
-    }
-  ],
-  "deliveryStatus": [
-    {
-      "statusID": 1,
-      "status": "切削中"
-    },
-    {
-      "statusID": 2,
-      "status": "商品準備中"
-    },
-    {
-      "statusID": 3,
-      "status": "発送待ち"
-    },
-    {
-      "statusID": 4,
-      "status": "輸送中"
-    },
-    {
-      "statusID": 5,
-      "status": "配達中"
-    },
-    {
-      "statusID": 6,
-      "status": "配達完了"
-    }
-  ],
-  "deliveryCompany": [
-    {
-      "companyID": 1,
-      "companyName": "ヤマト運輸",
-      "value": 500
-    },
-    {
-      "companyID": 2,
-      "companyName": "佐川急便",
-      "value": 1000
-    },
-    {
-      "companyID": 3,
-      "companyName": "日本郵便",
-      "value": 2000
-    }
-  ]
+  "delivery": [],
+  "deliveryStatus": [],
+  "deliveryCompany": []
 }

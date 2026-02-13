@@ -1,14 +1,21 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: hsl(0, 0%, 9%);
   --header-h: 5rem;
 }
 
 @theme {
   --spacing-header: var(--header-h);
   --spacing-header-half: calc(var(--header-h) / 2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
 }
 
 @theme inline {
@@ -43,16 +50,44 @@
 }
 
 @layer custamize {
+  :root {
+    --txt-clr: #262626; /* neutral-800 */
+    --bg-clr: #f4f4f5; /* zinc-100 */
+  }
+
+  @theme {
+    --color-txclr: var(--txt-clr);
+    --color-bgclr: var(--bg-clr);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --txt-clr: #f5f5f5; /* neutral-100 */
+      --bg-clr: #3f3f46; /* zinc-700 */
+    }
+  }
+
   .customize__canvas {
     display: block;
   }
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  .center {
+    @apply flex items-center justify-center;
+  }
+  .setting-table-head {
+    @apply cursor-default text-[14px] select-none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none; /* IE, Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+  }
+  .text-clr {
+    @apply text-txclr dark:text-txclr;
   }
 }
+
 .grybg {
   background-color: #d9d9d9;
 }
@@ -65,7 +100,7 @@ body {
 
 .logo {
   background-color: #ffffff;
-  mask-image: url("/logo.svg");
+  mask-image: url('/logo.svg');
   mask-repeat: no-repeat;
   mask-position: center;
 }

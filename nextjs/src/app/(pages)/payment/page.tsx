@@ -10,35 +10,59 @@ import {
 } from "../cart/action";
 import { useRouter } from "next/navigation";
 import { SetCheckoutCart } from "./actions";
+import { useForm } from "react-hook-form";
+import { PaymentForm, paymentSchema } from "./schema";
 import Image from "next/image";
+
+const paymentResolver = async (data: PaymentForm) => {
+  const result = paymentSchema.safeParse(data);
+  if (result.success) {
+    return { values: result.data, errors: {} };
+  }
+  return {
+    values: {},
+    errors: result.error.issues.reduce(
+      (allErrors: Record<string, any>, currentError) => ({
+        ...allErrors,
+        [currentError.path[0]]: {
+          type: currentError.code,
+          message: currentError.message,
+        },
+      }),
+      {}
+    ),
+  };
+};
 
 export default function PaymentPage() {
   const [cartItems, setCartItems] = useState<ItemInfo[]>();
   const router = useRouter();
-  const [form, setForm] = useState<{
-    postName: string;
-    postNumber: string;
-    phoneNumber: string;
-    address: string;
-  }>({
-    postName: "",
-    postNumber: "",
-    phoneNumber: "",
-    address: "",
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<PaymentForm>({
+    defaultValues: {
+      postName: "",
+      postNumber: "",
+      phoneNumber: "",
+      address: "",
+    },
+    resolver: paymentResolver,
   });
 
   useEffect(() => {
     getCart().then((result) => setCartItems(result));
   }, []);
 
-  const handlePlaceOrder = async () => {
-    if (!form) return;
-    const result = await SetCheckoutCart(form);
+  const onSubmit = async (data: PaymentForm) => {
+    const result = await SetCheckoutCart(data);
     if (result && result.success) {
       alert("注文が完了しました！");
       router.push("/");
     } else {
-      alert("注文処理に失敗しました。");
+      alert(result?.error || "注文処理に失敗しました。");
     }
   };
 
@@ -53,42 +77,66 @@ export default function PaymentPage() {
               配送先住所
             </h2>
             <div className="mb-8 grid grid-cols-1 gap-4">
-              <input
-                type="text"
-                placeholder="氏名"
-                className="w-full rounded-lg border p-3"
-                value={form.postName}
-                onChange={(e) =>
-                  setForm((i) => ({ ...i, postName: e.target.value }))
-                }
-              />
-              <input
-                type="text"
-                placeholder="郵便番号"
-                className="w-full rounded-lg border p-3"
-                value={form.postNumber}
-                onChange={(e) =>
-                  setForm((i) => ({ ...i, postNumber: e.target.value }))
-                }
-              />
-              <input
-                type="text"
-                placeholder="住所"
-                className="w-full rounded-lg border p-3"
-                value={form.address}
-                onChange={(e) =>
-                  setForm((i) => ({ ...i, address: e.target.value }))
-                }
-              />
-              <input
-                type="text"
-                placeholder="電話番号"
-                className="w-full rounded-lg border p-3"
-                value={form.phoneNumber}
-                onChange={(e) =>
-                  setForm((i) => ({ ...i, phoneNumber: e.target.value }))
-                }
-              />
+              <div>
+                <input
+                  type="text"
+                  placeholder="氏名"
+                  className={`w-full rounded-lg border p-3 ${
+                    errors.postName ? "border-red-500" : ""
+                  }`}
+                  {...register("postName")}
+                />
+                {errors.postName && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.postName.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="text"
+                  placeholder="郵便番号"
+                  className={`w-full rounded-lg border p-3 ${
+                    errors.postNumber ? "border-red-500" : ""
+                  }`}
+                  {...register("postNumber")}
+                />
+                {errors.postNumber && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.postNumber.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="text"
+                  placeholder="住所"
+                  className={`w-full rounded-lg border p-3 ${
+                    errors.address ? "border-red-500" : ""
+                  }`}
+                  {...register("address")}
+                />
+                {errors.address && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.address.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="text"
+                  placeholder="電話番号"
+                  className={`w-full rounded-lg border p-3 ${
+                    errors.phoneNumber ? "border-red-500" : ""
+                  }`}
+                  {...register("phoneNumber")}
+                />
+                {errors.phoneNumber && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.phoneNumber.message}
+                  </p>
+                )}
+              </div>
             </div>
 
             <h2 className="mb-5 text-xl font-semibold text-gray-700">
@@ -124,7 +172,7 @@ export default function PaymentPage() {
           <div className="w-full lg:w-96">
             <CartSummary
               cartItems={cartItems}
-              onPlaceOrder={handlePlaceOrder}
+              onPlaceOrder={handleSubmit(onSubmit)}
             />
           </div>
         </div>
@@ -183,9 +231,9 @@ function CartSummary({
       <h3 className="mb-4 text-lg font-bold text-gray-800">注文内容</h3>
 
       <div className="mb-6 flex flex-col gap-4">
-        {cartItems?.map((item, index) => (
+        {cartItems?.map((item) => (
           <div
-            key={index}
+            key={item.productDetailID}
             className="flex gap-4 border-b border-gray-200 pb-4 last:border-0"
           >
             <div className="relative h-16 w-16 shrink-0">
