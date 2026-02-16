@@ -5,8 +5,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { RiExpandWidthFill, RiGuideFill } from 'react-icons/ri';
 import { OptionType } from './constants';
 import clsx from 'clsx';
-import Box from '@mui/material/Box';
-import Slider from '@mui/material/Slider';
+import { MdKeyboardArrowUp, MdKeyboardArrowDown } from "react-icons/md";
+import { IconBaseProps } from 'react-icons';
 
 
 type ChildrenProps = {
@@ -175,7 +175,7 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
                   setDisabled(false)
                 }}
                 onChange={handleHueChange}
-                className={clsx('absolute inset-0 w-full h-full rounded-full appearance-none bg-transparent cursor-pointer outline-none',
+                className={clsx('absolute inset-0 w-full h-full rounded-full appearance-none cursor-pointer outline-none',
                   `[&::-webkit-slider-thumb]:appearance-none 
                   [&::-webkit-slider-thumb]:w-4 
                   [&::-webkit-slider-thumb]:h-4 
@@ -213,33 +213,145 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
 
 
 function Width({ setDisabled }: ChildrenProps) {
-  const { width, setWidth } = useTools(useShallow(s => ({ ...s })));
-
   const min = 1;
   const max = 100;
+  const icon: IconBaseProps = { size: 16 }
+  const { width, setWidth } = useTools(useShallow(s => ({ ...s })));
+  const [query, setQuery] = useState<number>(width);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const n = Number(e.target.value);
-    if (isNaN(n)) return;
-    setWidth(Math.min(max, Math.max(min, n)));
+  const disableUp = width >= max;
+  const disableDown = width <= min;
 
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isInputtingRef = useRef<boolean>(false);
+  const isArrowPressingRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (!isInputtingRef.current) setQuery(width)
+  }, [width]);
+
+  const handlePress = (delta: number) => setWidth(prev => Math.min(max, Math.max(min, prev + delta)));
+
+  const handlePressStart = (delta: number) => {
+    isArrowPressingRef.current = true;
+    handlePress(delta);
+    timeoutRef.current = setTimeout(() => {
+      intervalRef.current = setInterval(() => handlePress(delta), 60);
+    }, 450);
+  }
+
+  const handlePressEnd = () => {
+    isArrowPressingRef.current = false;
+    setDisabled(false);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (intervalRef.current) clearInterval(intervalRef.current);
+  }
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    e.stopPropagation();
+    const targetType = e.currentTarget.type;
+    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || (targetType === 'range' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft'))) e.preventDefault();
+    if (isArrowPressingRef.current) return;
+    if (!disableUp && (e.key === 'ArrowUp' || (targetType === 'range' && e.key === 'ArrowRight'))) handlePressStart(1);
+    if (!disableDown && (e.key === 'ArrowDown' || (targetType === 'range' && e.key === 'ArrowLeft'))) handlePressStart(-1);
+  }
+
+  const handleInputKeyUp = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!isArrowPressingRef.current) return;
+    const targetType = e.currentTarget.type;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || (targetType === 'range' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft'))) handlePressEnd();
   }
 
   return (
     <div className='center gap-2'>
       <input
+        className={clsx(
+          'w-30 h-2  rounded-full appearance-none cursor-pointer outline-none bg-zinc-300 accent-blue-500',
+          `[&::-webkit-slider-thumb]:appearance-none 
+          [&::-webkit-slider-thumb]:w-4 
+          [&::-webkit-slider-thumb]:h-4 
+          [&::-webkit-slider-thumb]:rounded-full 
+          [&::-webkit-slider-thumb]:bg-white
+          [&::-webkit-slider-thumb]:border-2 
+          [&::-webkit-slider-thumb]:border-zinc-300`
+        )}
         value={width}
         type='range'
         min={min} max={max}
+        onKeyDown={handleInputKeyDown}
+        onKeyUp={handleInputKeyUp}
         onPointerDown={e => {
           e.stopPropagation();
           setDisabled(true);
         }}
         onPointerUp={() => setDisabled(false)}
-        onChange={handleChange}
+        onChange={e => {
+          const n = Number(e.target.value);
+          if (isNaN(n)) return;
+          setWidth(Math.min(max, Math.max(min, n)));
+        }}
       />
-      <input type='number' value={width} min={min} max={max} onChange={handleChange} />
+      <div className='center gap-1'>
+        <input
+          type='text'
+          value={query === 0 ? '' : query} min={min} max={max} maxLength={3}
+          onChange={e => {
+            isInputtingRef.current = true;
+            const n = Number(e.target.value);
+            if (isNaN(n)) return;
+            setQuery(n);
+            setWidth(Math.min(max, Math.max(min, n)));
+          }}
+          onKeyDown={handleInputKeyDown}
+          onKeyUp={handleInputKeyUp}
+          onFocus={e => {
+            e.stopPropagation();
+            setDisabled(true);
+          }}
+          onBlur={() => {
+            isInputtingRef.current = false;
+            setDisabled(false);
+            setQuery(p => {
+              const n = Math.min(max, Math.max(min, p))
+              setWidth(n);
+              return n;
+            });
+          }}
+          className='block w-8 text-center border-b-2 border-transparent pt-0.5 focus:border-zinc-300 outline-none'
+        />
+        <div className='center flex-col gap-1'>
+          <button
+            className={clsx('rounded-sm center hover:bg-zinc-600', disableUp ? 'opacity-50 cursor-default' : 'cursor-pointer')}
+            onPointerDown={e => {
+              e.stopPropagation();
+              setDisabled(true);
+              handlePressStart(1)
+            }}
+            onPointerUp={handlePressEnd}
+            onPointerLeave={handlePressEnd}
+            disabled={disableUp}
+          >
+            <MdKeyboardArrowUp {...icon} />
+          </button>
+          <button
+            className={clsx('rounded-sm center hover:bg-zinc-600', disableDown ? 'opacity-50 cursor-default' : 'cursor-pointer')}
+            onPointerDown={e => {
+              e.stopPropagation();
+              setDisabled(true);
+              handlePressStart(-1)
+            }}
+            onPointerUp={handlePressEnd}
+            onPointerLeave={handlePressEnd}
+            disabled={disableDown}
+          >
+            <MdKeyboardArrowDown {...icon} />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
+
 export default OPTIONS_MAP;

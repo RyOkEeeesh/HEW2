@@ -1,8 +1,8 @@
 'use client';
 
-import { RefObject, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useSetting, useStore, useTools } from './store';
+import { useSetting, useHistory, useTools } from './store';
 import { OptionType, TOOL_MAP, ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
@@ -18,7 +18,7 @@ const OTHER_BTN_ABLE = 'cursor-pointer active:scale-90 pointer-events-auto';
 
 function OtherTools() {
   const { trigger, setTrigger } = useTools.getState();
-  const { undo, redo, canUndo, canRedo } = useStore(
+  const { undo, redo, canUndo, canRedo } = useHistory(
     useShallow(s => ({
       undo: s.undo,
       redo: s.redo,
@@ -270,7 +270,6 @@ function OptionBar() {
     </div>
   );
 }
-
 
 export function HtmlUI() {
   const { toolBarPos } = useSetting(useShallow(s => ({ ...s })));

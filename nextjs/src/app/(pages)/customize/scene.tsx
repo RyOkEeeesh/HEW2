@@ -7,7 +7,7 @@ import { OrbitControls, PresentationControls, PerspectiveCamera } from '@react-t
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DENT, DIFFERENCE, EXTERNAL_SHAPE, THICKNESS } from './constants';
 import { fitObject } from './camCtrl';
-import { useStore, useTools, type Command } from './store';
+import { useHistory, useTools, type History } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import { GLTFExporter } from 'three-stdlib';
 import { UploadFile } from './action';
@@ -227,7 +227,7 @@ export function Scene({
 
   const { gl, camera, scene } = useThree();
   const { tool, color, trigger, setColor, setBaseColor, setTrigger } = useTools(useShallow(s => ({ ...s })));
-  const { pushCommand } = useStore.getState();
+  const { pushHistory } = useHistory.getState();
   const { postCsgWorker, postIslWorker, postSmoothWorker, postChaikinWorker } = useWebWorker();
 
   useEffect(() => {
@@ -532,7 +532,7 @@ export function Scene({
       concaveParent.add(...nextMeshes);
       convexGroupRef.current.add(convexMesh);
 
-      const command: Command = {
+      const command: History = {
         undo: () => {
           convexGroupRef.current.remove(convexMesh);
           concaveParent.remove(...nextMeshes);
@@ -548,7 +548,7 @@ export function Scene({
           convexMesh.geometry.dispose();
         },
       };
-      pushCommand(command);
+      pushHistory(command);
     } else {
       geo.dispose();
     }
@@ -592,11 +592,11 @@ export function Scene({
     const newColor = new THREE.Color(color);
     if (oldColor.equals(newColor)) return;
 
-    const command: Command = {
+    const command: History = {
       undo: () => getMatForPaint(mesh).color.copy(oldColor),
       redo: () => getMatForPaint(mesh).color.copy(newColor),
     };
-    pushCommand(command);
+    pushHistory(command);
     beforeMatClrMapRef.current.delete(mesh.uuid);
   };
 

@@ -1,24 +1,24 @@
 import { create } from 'zustand';
 import { BarPos, OptionType, TOOL_MAP, ToolType } from './constants';
 
-export interface Command {
+export interface History {
   undo: () => void;
   redo: () => void;
   dispose?: () => void;
 }
 
-type StoreState = {
-  undoStack: Command[];
-  redoStack: Command[];
-  pushCommand: (cmd: Command) => void;
+type HistoryState = {
+  undoStack: History[];
+  redoStack: History[];
+  pushHistory: (cmd: History) => void;
   undo: () => void;
   redo: () => void;
 };
 
-export const useStore = create<StoreState>((set, get) => ({
+export const useHistory = create<HistoryState>((set, get) => ({
   undoStack: [],
   redoStack: [],
-  pushCommand: cmd => {
+  pushHistory: cmd => {
     const { redoStack } = get();
     redoStack.forEach(c => c.dispose?.());
     set(state => ({
@@ -60,7 +60,7 @@ type ToolsState = {
 
   setTool: (t: ToolType) => void;
 
-  setWidth: (w: number) => void;
+  setWidth: (w: number | ((prev: number) => number)) => void;
   setBaseColor: (c: string) => void;
   setColor: (c: string) => void;
   setHue: (h: number) => void;
@@ -91,8 +91,7 @@ export const useTools = create<ToolsState>((set, get) => ({
   trigger: false,
 
   setTool: tool => set({ tool }),
-
-  setWidth: width => set({ width }),
+  setWidth: w => set(state => ({ width: typeof w === 'function' ? w(state.width) : w })),
   setBaseColor: baseColor => set({ baseColor }),
   setColor: color => set({ color }),
   setHue: hue => set({ hue }),
@@ -100,11 +99,7 @@ export const useTools = create<ToolsState>((set, get) => ({
   pushColors: color => {
     if (color === get().baseColor) return;
     if (get().colors.find(c => c === color)) return;
-    const colors = [color, ...get().colors.filter(c => c !== color)].slice(
-      0,
-      maxClrLen,
-    );
-    set({ colors });
+    set({ colors: [color, ...get().colors.filter(c => c !== color)].slice(0, maxClrLen) });
   },
 
   setTrigger: trigger => set({ trigger }),

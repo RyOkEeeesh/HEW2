@@ -15,7 +15,7 @@ export default function Customize() {
 
   return (
     <MainNavgation IsSearch={false}>
-      {status === 'authenticated' ? (
+      {/* {status === 'authenticated' ? ( */}
       <div className='nv relative w-screen overflow-hidden bg-zinc-100'>
         <HtmlUI />
         <Canvas
@@ -37,12 +37,12 @@ export default function Customize() {
           </div>
         )}
       </div>
-      ) : status === 'loading' ? (
+      {/* ) : status === 'loading' ? (
         <div className='nv w-full center flex-col bg-zinc-50 text-2xl text-gray-400'>
           <Loader2 className='mb-4 animate-spin opacity-50' size={48} />
           <span className='text-sm font-light tracking-widest'>LOADING</span>
         </div>
-      ) : null}
+      ) : null} */}
     </MainNavgation>
   );
 }
