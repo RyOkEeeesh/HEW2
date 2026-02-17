@@ -2,8 +2,8 @@ import { create } from 'zustand';
 import { BarPos, OptionType, TOOL_MAP, ToolType } from './constants';
 
 export interface History {
-  undo: () => void;
-  redo: () => void;
+  undo: () => void | Promise<void>;
+  redo: () => void | Promise<void>;
   dispose?: () => void;
 }
 
@@ -11,43 +11,64 @@ type HistoryState = {
   undoStack: History[];
   redoStack: History[];
   pushHistory: (cmd: History) => void;
-  undo: () => void;
-  redo: () => void;
+  undo: () => Promise<void>;
+  redo: () => Promise<void>;
+  clearHistory: () => void;
 };
+
+const MAX_HISTORY = 50; // 溜まりすぎ防止
 
 export const useHistory = create<HistoryState>((set, get) => ({
   undoStack: [],
   redoStack: [],
-  pushHistory: cmd => {
-    const { redoStack } = get();
+
+  pushHistory: (cmd) => {
+    const { undoStack, redoStack } = get();
     redoStack.forEach(c => c.dispose?.());
-    set(state => ({
-      undoStack: [...state.undoStack, cmd],
+    const newUndoStack = [...undoStack, cmd];
+    if (newUndoStack.length > MAX_HISTORY) {
+      const removed = newUndoStack.shift();
+      removed?.dispose?.();
+    }
+
+    set({
+      undoStack: newUndoStack,
       redoStack: [],
-    }));
+    });
   },
-  undo: () => {
+
+  undo: async () => {
     const { undoStack, redoStack } = get();
     if (undoStack.length === 0) return;
+
     const cmd = undoStack[undoStack.length - 1];
-    cmd.undo();
+    await cmd.undo();
+
     set({
       undoStack: undoStack.slice(0, -1),
       redoStack: [...redoStack, cmd],
     });
   },
-  redo: () => {
+
+  redo: async () => {
     const { undoStack, redoStack } = get();
     if (redoStack.length === 0) return;
+
     const cmd = redoStack[redoStack.length - 1];
-    cmd.redo();
+    await cmd.redo();
+
     set({
       redoStack: redoStack.slice(0, -1),
       undoStack: [...undoStack, cmd],
     });
   },
-}));
 
+  clearHistory: () => {
+    const { undoStack, redoStack } = get();
+    [...undoStack, ...redoStack].forEach(c => c.dispose?.());
+    set({ undoStack: [], redoStack: [] });
+  }
+}));
 
 type ToolsState = {
   tool: ToolType;
