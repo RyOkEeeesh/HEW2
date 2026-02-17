@@ -22,7 +22,7 @@ export const useHistory = create<HistoryState>((set, get) => ({
   undoStack: [],
   redoStack: [],
 
-  pushHistory: (cmd) => {
+  pushHistory: cmd => {
     const { undoStack, redoStack } = get();
     redoStack.forEach(c => c.dispose?.());
     const newUndoStack = [...undoStack, cmd];
@@ -67,7 +67,7 @@ export const useHistory = create<HistoryState>((set, get) => ({
     const { undoStack, redoStack } = get();
     [...undoStack, ...redoStack].forEach(c => c.dispose?.());
     set({ undoStack: [], redoStack: [] });
-  }
+  },
 }));
 
 type ToolsState = {
@@ -77,18 +77,14 @@ type ToolsState = {
   color: string;
   colors: string[];
   hue: number;
-  trigger: boolean;
 
   setTool: (t: ToolType) => void;
-
   setWidth: (w: number | ((prev: number) => number)) => void;
   setBaseColor: (c: string) => void;
   setColor: (c: string) => void;
   setHue: (h: number) => void;
   setColors: (c: string[]) => void;
   pushColors: (c: string) => void;
-
-  setTrigger: (t: boolean) => void;
 };
 
 const maxClrLen = 5;
@@ -109,8 +105,6 @@ export const useTools = create<ToolsState>((set, get) => ({
   hue: 0,
   colors: Array.from({ length: maxClrLen }, getRandomColor),
 
-  trigger: false,
-
   setTool: tool => set({ tool }),
   setWidth: w => set(state => ({ width: typeof w === 'function' ? w(state.width) : w })),
   setBaseColor: baseColor => set({ baseColor }),
@@ -120,10 +114,10 @@ export const useTools = create<ToolsState>((set, get) => ({
   pushColors: color => {
     if (color === get().baseColor) return;
     if (get().colors.find(c => c === color)) return;
-    set({ colors: [color, ...get().colors.filter(c => c !== color)].slice(0, maxClrLen) });
+    set({
+      colors: [color, ...get().colors.filter(c => c !== color)].slice(0, maxClrLen),
+    });
   },
-
-  setTrigger: trigger => set({ trigger }),
 }));
 
 type OptionsOrder = Record<ToolType, OptionType[]>;
@@ -166,4 +160,14 @@ export const useSetting = create<SettingState>((set, get) => ({
         [tool]: op,
       },
     }),
+}));
+
+type OtherState = {
+  trigger: boolean;
+  setTrigger: (t: boolean) => void;
+};
+
+export const useOther = create<OtherState>(set => ({
+  trigger: false,
+  setTrigger: trigger => set({ trigger }),
 }));

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useSetting, useHistory, useTools } from './store';
+import { useSetting, useHistory, useTools, useOther } from './store';
 import { OptionType, TOOL_MAP, ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
@@ -17,7 +17,7 @@ const OTHER_BTN = clsx(BTN, 'transform transition-all duration-100');
 const OTHER_BTN_ABLE = 'cursor-pointer active:scale-90 pointer-events-auto';
 
 function OtherTools() {
-  const { trigger, setTrigger } = useTools.getState();
+  const { trigger, setTrigger } = useOther.getState();
   const { undo, redo, canUndo, canRedo } = useHistory(
     useShallow(s => ({
       undo: s.undo,
