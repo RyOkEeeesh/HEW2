@@ -6,7 +6,7 @@ import { useSetting, useHistory, useTools, useOther } from './store';
 import { OptionType, TOOL_MAP, ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
-import { LuRedo2, LuUndo2, LuSave, LuSettings2 } from 'react-icons/lu';
+import { LuRedo2, LuUndo2, LuSave } from 'react-icons/lu';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';

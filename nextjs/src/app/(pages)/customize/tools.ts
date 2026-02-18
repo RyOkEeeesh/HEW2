@@ -5,7 +5,7 @@ import { DENT } from './constants';
 import useWebWorker from './worker';
 import { useHistory } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { useEffect } from 'react';
+import { RefObject, useEffect } from 'react';
 
 const _BOX_1 = new THREE.Box3();
 const _BOX_2 = new THREE.Box3();
@@ -152,9 +152,8 @@ export function updateGeometryFin(
   newGeo.dispose();
 }
 
-export function useToolHandler() {
-  const { pushHistory } = useHistory.getState();
-  const { postCsgWorker, postIslWorker, postSmoothWorker, postChaikinWorker } = useWebWorker();
+function usePenOps() {
+  const { postCsgWorker, postIslWorker } = useWebWorker();
 
   const applySubtraction = async (targetMesh: THREE.Mesh, convexMesh: THREE.Mesh) => {
     targetMesh.updateMatrixWorld(true);
@@ -217,6 +216,13 @@ export function useToolHandler() {
     return meshArr;
   };
 
+  return { applySubtraction, getSeparateMeshes };
+}
+
+export function useToolHandler() { // baseMesh引数で渡す？
+
+
+
   const pointerEventTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
 
   const getConvexMat = () => {
@@ -245,7 +251,7 @@ export function useToolHandler() {
     if (lastPoint) {
       const dist = Math.sqrt(
         Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) +
-          Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
+        Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
       );
       if (dist < 0.05) return;
     }

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { BarPos, OptionType, TOOL_MAP, ToolType } from './constants';
+import { Vector3Like } from 'three';
 
 export interface History {
   undo: () => void | Promise<void>;
@@ -164,10 +165,14 @@ export const useSetting = create<SettingState>((set, get) => ({
 
 type OtherState = {
   trigger: boolean;
+  defCamPos: Vector3Like;
   setTrigger: (t: boolean) => void;
+  setDefCamPos: (v: Vector3Like) => void;
 };
 
 export const useOther = create<OtherState>(set => ({
   trigger: false,
+  defCamPos: { x: 0, y: 0, z: 0 },
   setTrigger: trigger => set({ trigger }),
+  setDefCamPos: defCamPos => set({ defCamPos }),
 }));

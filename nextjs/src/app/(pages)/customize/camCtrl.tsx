@@ -2,6 +2,8 @@ import { useThree } from '@react-three/fiber';
 import { RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { CameraControls, PerspectiveCamera } from '@react-three/drei';
+import { useOther } from './store';
+import { useShallow } from 'zustand/react/shallow';
 
 const _box = new THREE.Box3();
 const _center = new THREE.Vector3();
@@ -67,12 +69,12 @@ function fitObject(camera: THREE.PerspectiveCamera, object: THREE.Object3D, offs
 
 type CamCtrlProps = {
   ref: RefObject<THREE.Group>;
-  pos: RefObject<THREE.Vector3>;
 }
 
-export function CamCtrl({ ref, pos }: CamCtrlProps) {
+export function CamCtrl({ ref }: CamCtrlProps) {
   const { camera } = useThree();
   const ctrlerRef = useRef<CameraControls>(null!);
+  const { setDefCamPos } = useOther(useShallow(s => ({ ...s })));
 
   useLayoutEffect(() => {
     const controls = ctrlerRef.current
@@ -94,7 +96,8 @@ export function CamCtrl({ ref, pos }: CamCtrlProps) {
     const cam = camera as THREE.PerspectiveCamera;
     fitObject(cam, ref.current, 1.1);
     cam.updateProjectionMatrix();
-    pos.current.copy(cam.position);
+    const { x, y, z } = cam.position;
+    setDefCamPos({ x, y, z });
   }, [camera, ref.current]);
 
   return (
