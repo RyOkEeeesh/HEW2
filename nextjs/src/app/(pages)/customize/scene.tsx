@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect, useLayoutEffect } from 'react';
+import { useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { PresentationControls } from '@react-three/drei';
@@ -27,7 +27,7 @@ const lathePoints = [
   new THREE.Vector2(0, THICKNESS - DENT - 0.1),
 ];
 
-function Manhole({ mat }: { mat: THREE.MeshStandardMaterial; }) {
+function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
   const exportGroupRef = useRef<THREE.Group>(null!);
 
   const editMeshRef = useRef<THREE.Mesh>(null!);
@@ -56,7 +56,7 @@ function Manhole({ mat }: { mat: THREE.MeshStandardMaterial; }) {
       >
         <group ref={exportGroupRef}>
 
-          <mesh position={[0, -THICKNESS / 2, 0]} material={mat}>
+          <mesh position={[0, -THICKNESS / 2, 0]} material={baseMat}>
             <latheGeometry args={[lathePoints, 128]} />
           </mesh>
           <mesh
@@ -67,11 +67,7 @@ function Manhole({ mat }: { mat: THREE.MeshStandardMaterial; }) {
             <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
             <meshStandardMaterial transparent opacity={0} />
           </mesh>
-          <group
-            ref={editGroupRef}
-          >
-
-          </group>
+          <group ref={editGroupRef} />
           <mesh
             ref={drawingMeshRef}
             visible={false}
@@ -94,13 +90,11 @@ type SceneProps = {
 export function Scene({
   material = 'metal'
 }: SceneProps) {
-  const baseMatRef = useRef<THREE.MeshStandardMaterial>(
-    new THREE.MeshStandardMaterial({ ...materialOfColor[material] })
-  );
+  const baseMat = useMemo<THREE.MeshStandardMaterial>(() => new THREE.MeshStandardMaterial({ ...materialOfColor[material] }), [material]);
   const { setColor, setBaseColor } = useTools.getState();
 
   useEffect(() => {
-    const hex = `#${baseMatRef.current.color.getHexString()}`;
+    const hex = `#${baseMat.color.getHexString()}`;
     setColor(hex);
     setBaseColor(hex);
   }, []);
@@ -111,7 +105,7 @@ export function Scene({
       <directionalLight position={[0, 5, 0]} intensity={1} />
       <color attach='background' args={['#f0f0f0']} />
       <fog attach='fog' args={['#f0f0f0', 20, 50]} />
-      <Manhole mat={baseMatRef.current} />
+      <Manhole baseMat={baseMat} />
     </>
   );
 }

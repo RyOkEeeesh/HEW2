@@ -97,3 +97,8 @@ export const TOOL_MAP: ToolMapType = {
     Icon: LuPaintBucket,
   },
 } as const;
+
+export enum MeshType {
+  concave,
+  pen
+}
