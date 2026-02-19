@@ -246,7 +246,7 @@ function OptionBar() {
   return (
     <div className={containerClasses}>
       <div className={clsx(
-        'flex justify-center gap-4 p-1',
+        'text-neutral-100 flex justify-center gap-4 p-1',
         isBeside ? 'h-full flex-row' : 'w-full flex-col',
         isStart ? 'items-start' : 'items-end',
       )}>
