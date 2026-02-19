@@ -73,6 +73,8 @@ export const useHistory = create<HistoryState>((set, get) => ({
 
 type ToolsState = {
   tool: ToolType;
+  lineChaikin: boolean;
+  lineSmooth: boolean;
   width: number;
   baseColor: string;
   color: string;
@@ -80,6 +82,8 @@ type ToolsState = {
   hue: number;
 
   setTool: (t: ToolType) => void;
+  setLineChaikin: (b: boolean) => void;
+  setLineSmooth: (b: boolean) => void;
   setWidth: (w: number | ((prev: number) => number)) => void;
   setBaseColor: (c: string) => void;
   setColor: (c: string) => void;
@@ -99,7 +103,8 @@ const getRandomColor = () => {
 
 export const useTools = create<ToolsState>((set, get) => ({
   tool: 'preview',
-
+  lineChaikin: false,
+  lineSmooth: false,
   width: 1,
   baseColor: null!,
   color: getRandomColor(),
@@ -107,6 +112,8 @@ export const useTools = create<ToolsState>((set, get) => ({
   colors: Array.from({ length: maxClrLen }, getRandomColor),
 
   setTool: tool => set({ tool }),
+  setLineChaikin: (lineChaikin: boolean) => set({ lineChaikin }),
+  setLineSmooth: (lineSmooth: boolean) => set({ lineSmooth }),
   setWidth: w => set(state => ({ width: typeof w === 'function' ? w(state.width) : w })),
   setBaseColor: baseColor => set({ baseColor }),
   setColor: color => set({ color }),

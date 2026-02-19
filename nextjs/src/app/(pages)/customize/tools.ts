@@ -7,6 +7,7 @@ import { useHistory, useTools } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { ThreeEvent } from '@react-three/fiber';
+import { useShallow } from 'zustand/react/shallow';
 
 const _BOX_1 = new THREE.Box3();
 const _BOX_2 = new THREE.Box3();
@@ -220,9 +221,7 @@ function useToolOps() {
   return { applySubtraction, getSeparateMeshes };
 }
 
-// {  
-
-
+// {
 
 //   const handlePaintPreBack = ({ object, stopPropagation }: ThreeEvent<PointerEvent>) => {
 //     stopPropagation();
@@ -251,23 +250,27 @@ function useToolOps() {
 //   };}
 
 type Handlers = {
-  onPointerDown: (e: ThreeEvent<PointerEvent>) => void;
-  onPointerUp: (e: ThreeEvent<PointerEvent>) => void;
-  onPointerEnter: (e: ThreeEvent<PointerEvent>) => void;
-  onPointerMove: (e: ThreeEvent<PointerEvent>) => void;
-  onPointerLeave: (e: ThreeEvent<PointerEvent>) => void;
-}
+  onPointerDown: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
+  onPointerUp: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
+  onPointerEnter: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
+  onPointerMove: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
+  onPointerLeave: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
+};
 
 type ToolHandlerReturn = {
   editMeshHandlers: Partial<Handlers>;
   editGroupHandlers: Partial<Handlers>;
-}
+};
 
-function usePen(baseMeshRef: RefObject<THREE.Mesh>, previewMeshRef: RefObject<THREE.Mesh>): ToolHandlerReturn {
+function usePen(
+  baseMeshRef: RefObject<THREE.Mesh>,
+  previewMeshRef: RefObject<THREE.Mesh>,
+): ToolHandlerReturn {
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const pointsRef = useRef<THREE.Vector2Like[]>(null!);
   const isPointsUpdateRef = useRef<boolean>(false);
 
+  const {} = useHistory(useShallow(s => ({ ...s })));
   const { applySubtraction, getSeparateMeshes } = useToolOps();
 
   const baseMat = baseMeshRef.current.material as THREE.MeshStandardMaterial;
@@ -277,6 +280,89 @@ function usePen(baseMeshRef: RefObject<THREE.Mesh>, previewMeshRef: RefObject<TH
     const mats = [baseMat.clone(), baseMat];
     mats[0].color.set(color);
     return mats;
+  };
+
+  const handleFinDrawing = async () => {
+    if (!isDrawing) return;
+    if (pointsRef.current.length < 2) {
+      if (previewMeshRef.current) {
+        previewMeshRef.current.geometry.deleteAttribute('position');
+        previewMeshRef.current.geometry.setIndex(null);
+      }
+      setIsDrawing(false);
+      return;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    console.log('do chaikin');
+    pointsRef.current = await postChaikinWorker(pointsRef.current); // 角を丸くするヘルパー
+    console.log('done chaikin');
+    console.log('do smooth');
+    pointsRef.current = await postSmoothWorker(pointsRef.current); // 線を滑らかにするヘルパー
+    console.log('done smooth');
+    updateGeometryFin(geo, pointsRef.current);
+    const convexMesh = new THREE.Mesh(geo, getConvexMat());
+    convexMesh.position.copy(previewMeshRef.current.position);
+    convexMesh.rotation.copy(previewMeshRef.current.rotation);
+    convexMesh.updateMatrixWorld(true);
+
+    const concaveParent = concaveGroupRef.current;
+
+    const currentMeshes = concaveParent.children.filter(
+      o => o instanceof THREE.Mesh,
+    ) as THREE.Mesh[];
+    const originalState = [...currentMeshes];
+
+    let anyChanged = false;
+    const nextMeshes: THREE.Mesh[] = [];
+    const targetsToRemove: THREE.Mesh[] = [];
+
+    for (const mesh of currentMeshes) {
+      if (checkCollision(mesh, convexMesh)) {
+        anyChanged = true;
+        targetsToRemove.push(mesh);
+
+        const subMesh = await applySubtraction(mesh, convexMesh);
+        if (subMesh) {
+          const separated = await getSeparateMeshes(subMesh);
+          if (separated && separated.length > 0) nextMeshes.push(...separated);
+          subMesh.geometry.dispose();
+        }
+      } else {
+        nextMeshes.push(mesh);
+      }
+    }
+
+    if (anyChanged) {
+      concaveParent.remove(...targetsToRemove);
+      concaveParent.add(...nextMeshes);
+      convexGroupRef.current.add(convexMesh);
+
+      const command: History = {
+        undo: () => {
+          convexGroupRef.current.remove(convexMesh);
+          concaveParent.remove(...nextMeshes);
+          concaveParent.add(...originalState);
+        },
+        redo: () => {
+          convexGroupRef.current.add(convexMesh);
+          concaveParent.remove(...originalState);
+          concaveParent.add(...nextMeshes);
+        },
+        dispose: () => {
+          nextMeshes.forEach(m => meshAttrDispose(m));
+          convexMesh.geometry.dispose();
+        },
+      };
+      pushHistory(command);
+    } else {
+      geo.dispose();
+    }
+
+    pointsRef.current = [];
+    previewMeshRef.current.geometry.deleteAttribute('position');
+    previewMeshRef.current.geometry.setIndex(null);
+    setIsDrawing(false);
   };
 
   const pointerEventTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
@@ -291,8 +377,8 @@ function usePen(baseMeshRef: RefObject<THREE.Mesh>, previewMeshRef: RefObject<TH
       pointsRef.current = [{ x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y }];
       isPointsUpdateRef.current = true;
     },
-    onPointerUp: (e: ThreeEvent<PointerEvent>) => { },
-    onPointerEnter: (e: ThreeEvent<PointerEvent>) => { },
+    onPointerUp: (e: ThreeEvent<PointerEvent>) => {},
+    onPointerEnter: (e: ThreeEvent<PointerEvent>) => {},
     onPointerMove: (e: ThreeEvent<PointerEvent>) => {
       if (!isDrawing) return;
       e.stopPropagation();
@@ -303,7 +389,7 @@ function usePen(baseMeshRef: RefObject<THREE.Mesh>, previewMeshRef: RefObject<TH
       if (lastPoint) {
         const dist = Math.sqrt(
           Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) +
-          Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
+            Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
         );
         if (dist < 0.05) return;
       }
@@ -314,13 +400,11 @@ function usePen(baseMeshRef: RefObject<THREE.Mesh>, previewMeshRef: RefObject<TH
       });
       isPointsUpdateRef.current = true;
     },
-    onPointerLeave: (e: ThreeEvent<PointerEvent>) => { },
-  }
+    onPointerLeave: (e: ThreeEvent<PointerEvent>) => {},
+  };
 
   return { editMeshHandlers, editGroupHandlers: {} };
 }
-
-
 
 export function useToolHandler(baseMat: THREE.MeshStandardMaterial) {
   const editMeshRef = useRef<THREE.Mesh>(null!);
@@ -330,13 +414,9 @@ export function useToolHandler(baseMat: THREE.MeshStandardMaterial) {
 
   useEffect(() => {
     if (!editMeshRef.current) return;
-    baseConcaveRef.current = new THREE.Mesh(
-      editMeshRef.current.geometry.clone(),
-      baseMat.clone()
-    );
+    baseConcaveRef.current = new THREE.Mesh(editMeshRef.current.geometry.clone(), baseMat.clone());
     baseConcaveRef.current.position.copy(editMeshRef.current.position);
-
-  }, [editMeshRef])
+  }, [editMeshRef]);
 
   return { editMeshRef, editGroupRef };
 }
