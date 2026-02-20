@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { DENT } from './constants';
 import useWebWorker from './worker';
-import { useHistory, useTools } from './store';
+import { useHistory, useTools, type History } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { ThreeEvent } from '@react-three/fiber';
@@ -265,13 +265,15 @@ type ToolHandlerReturn = {
 function usePen(
   baseMeshRef: RefObject<THREE.Mesh>,
   previewMeshRef: RefObject<THREE.Mesh>,
+  groupRef: RefObject<THREE.Mesh>
 ): ToolHandlerReturn {
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const pointsRef = useRef<THREE.Vector2Like[]>(null!);
   const isPointsUpdateRef = useRef<boolean>(false);
 
-  const {} = useHistory(useShallow(s => ({ ...s })));
+  const { pushHistory } = useHistory(useShallow(s => ({ ...s })));
   const { applySubtraction, getSeparateMeshes } = useToolOps();
+  const { postChaikinWorker, postSmoothWorker } = useWebWorker();
 
   const baseMat = baseMeshRef.current.material as THREE.MeshStandardMaterial;
 
@@ -306,7 +308,7 @@ function usePen(
     convexMesh.rotation.copy(previewMeshRef.current.rotation);
     convexMesh.updateMatrixWorld(true);
 
-    const concaveParent = concaveGroupRef.current;
+    const concaveParent = groupRef.current;
 
     const currentMeshes = concaveParent.children.filter(
       o => o instanceof THREE.Mesh,
@@ -336,16 +338,16 @@ function usePen(
     if (anyChanged) {
       concaveParent.remove(...targetsToRemove);
       concaveParent.add(...nextMeshes);
-      convexGroupRef.current.add(convexMesh);
+      groupRef.current.add(convexMesh);
 
-      const command: History = {
+      const history: History = {
         undo: () => {
-          convexGroupRef.current.remove(convexMesh);
+          groupRef.current.remove(convexMesh);
           concaveParent.remove(...nextMeshes);
           concaveParent.add(...originalState);
         },
         redo: () => {
-          convexGroupRef.current.add(convexMesh);
+          groupRef.current.add(convexMesh);
           concaveParent.remove(...originalState);
           concaveParent.add(...nextMeshes);
         },
@@ -354,7 +356,7 @@ function usePen(
           convexMesh.geometry.dispose();
         },
       };
-      pushHistory(command);
+      pushHistory(history);
     } else {
       geo.dispose();
     }
@@ -377,8 +379,8 @@ function usePen(
       pointsRef.current = [{ x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y }];
       isPointsUpdateRef.current = true;
     },
-    onPointerUp: (e: ThreeEvent<PointerEvent>) => {},
-    onPointerEnter: (e: ThreeEvent<PointerEvent>) => {},
+    onPointerUp: handleFinDrawing,
+    onPointerEnter: (e: ThreeEvent<PointerEvent>) => { },
     onPointerMove: (e: ThreeEvent<PointerEvent>) => {
       if (!isDrawing) return;
       e.stopPropagation();
@@ -389,7 +391,7 @@ function usePen(
       if (lastPoint) {
         const dist = Math.sqrt(
           Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) +
-            Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
+          Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
         );
         if (dist < 0.05) return;
       }
@@ -400,7 +402,7 @@ function usePen(
       });
       isPointsUpdateRef.current = true;
     },
-    onPointerLeave: (e: ThreeEvent<PointerEvent>) => {},
+    onPointerLeave: handleFinDrawing,
   };
 
   return { editMeshHandlers, editGroupHandlers: {} };

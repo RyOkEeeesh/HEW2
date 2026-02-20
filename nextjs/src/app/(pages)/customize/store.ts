@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { BarPos, OptionType, TOOL_MAP, ToolType } from './constants';
 import { Vector3Like } from 'three';
 
-export interface History {
+export type History = {
   undo: () => void | Promise<void>;
   redo: () => void | Promise<void>;
   dispose?: () => void;
