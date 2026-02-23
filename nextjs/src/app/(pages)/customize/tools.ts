@@ -1,9 +1,9 @@
 'use client';
 
 import * as THREE from 'three';
-import { DENT } from './constants';
+import { DENT, MeshType } from './constants';
 import useWebWorker from './worker';
-import { useHistory, useTools, type History } from './store';
+import { useHistory, useOther, useTools, type History } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { ThreeEvent } from '@react-three/fiber';
@@ -265,7 +265,8 @@ type ToolHandlerReturn = {
 function usePen(
   baseMeshRef: RefObject<THREE.Mesh>,
   previewMeshRef: RefObject<THREE.Mesh>,
-  groupRef: RefObject<THREE.Mesh>
+  groupRef: RefObject<THREE.Mesh>,
+
 ): ToolHandlerReturn {
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const pointsRef = useRef<THREE.Vector2Like[]>(null!);
@@ -274,6 +275,7 @@ function usePen(
   const { pushHistory } = useHistory(useShallow(s => ({ ...s })));
   const { applySubtraction, getSeparateMeshes } = useToolOps();
   const { postChaikinWorker, postSmoothWorker } = useWebWorker();
+  const { setWorking } = useOther.getState();
 
   const baseMat = baseMeshRef.current.material as THREE.MeshStandardMaterial;
 
@@ -295,22 +297,23 @@ function usePen(
       return;
     }
 
+    const { lineChaikin, lineSmooth } = useTools.getState();
+
     const geo = new THREE.BufferGeometry();
-    console.log('do chaikin');
-    pointsRef.current = await postChaikinWorker(pointsRef.current); // 角を丸くするヘルパー
-    console.log('done chaikin');
-    console.log('do smooth');
-    pointsRef.current = await postSmoothWorker(pointsRef.current); // 線を滑らかにするヘルパー
-    console.log('done smooth');
+    setWorking('線の角を丸くする');
+    if (lineChaikin) pointsRef.current = await postChaikinWorker(pointsRef.current);
+    setWorking('線をなめらかにする');
+    if (lineSmooth) pointsRef.current = await postSmoothWorker(pointsRef.current);
+    setWorking('ジオメトリを作成');
     updateGeometryFin(geo, pointsRef.current);
     const convexMesh = new THREE.Mesh(geo, getConvexMat());
     convexMesh.position.copy(previewMeshRef.current.position);
     convexMesh.rotation.copy(previewMeshRef.current.rotation);
     convexMesh.updateMatrixWorld(true);
 
-    const concaveParent = groupRef.current;
+    const parent = groupRef.current;
 
-    const currentMeshes = concaveParent.children.filter(
+    const currentMeshes = parent.children.filter(
       o => o instanceof THREE.Mesh,
     ) as THREE.Mesh[];
     const originalState = [...currentMeshes];
@@ -336,20 +339,21 @@ function usePen(
     }
 
     if (anyChanged) {
-      concaveParent.remove(...targetsToRemove);
-      concaveParent.add(...nextMeshes);
+      parent.remove(...targetsToRemove);
+      parent.add(...nextMeshes);
       groupRef.current.add(convexMesh);
+      setIsDrawing(false);
 
       const history: History = {
         undo: () => {
           groupRef.current.remove(convexMesh);
-          concaveParent.remove(...nextMeshes);
-          concaveParent.add(...originalState);
+          parent.remove(...nextMeshes);
+          parent.add(...originalState);
         },
         redo: () => {
           groupRef.current.add(convexMesh);
-          concaveParent.remove(...originalState);
-          concaveParent.add(...nextMeshes);
+          parent.remove(...originalState);
+          parent.add(...nextMeshes);
         },
         dispose: () => {
           nextMeshes.forEach(m => meshAttrDispose(m));
@@ -364,7 +368,7 @@ function usePen(
     pointsRef.current = [];
     previewMeshRef.current.geometry.deleteAttribute('position');
     previewMeshRef.current.geometry.setIndex(null);
-    setIsDrawing(false);
+    setWorking(null);
   };
 
   const pointerEventTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
@@ -408,17 +412,45 @@ function usePen(
   return { editMeshHandlers, editGroupHandlers: {} };
 }
 
+type SetMeshType = {
+
+}
+
+interface HistoryCommand {
+  type: MeshType;
+  data: {
+    id: string;
+    points?: THREE.Vector2Like[];
+    radius?: number;
+    position?: THREE.Vector3;
+    color?: string;
+  };
+}
+
 export function useToolHandler(baseMat: THREE.MeshStandardMaterial) {
   const editMeshRef = useRef<THREE.Mesh>(null!);
   const editGroupRef = useRef<THREE.Group>(null!);
-
+  const preMeshRef = useRef<THREE.Mesh>(null!);
   const baseConcaveRef = useRef<THREE.Mesh>(null!);
 
   useEffect(() => {
     if (!editMeshRef.current) return;
     baseConcaveRef.current = new THREE.Mesh(editMeshRef.current.geometry.clone(), baseMat.clone());
     baseConcaveRef.current.position.copy(editMeshRef.current.position);
+    baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
+    baseConcaveRef.current.updateMatrix();
+    baseConcaveRef.current.updateMatrixWorld();
+    editGroupRef.current.add(baseConcaveRef.current);
   }, [editMeshRef]);
 
-  return { editMeshRef, editGroupRef };
+  const [concaves, setConcaves] = useState<SetMeshType[]>([]);
+  const [history, setHistory] = useState<HistoryCommand | null>(null);
+
+  const { tool } = useTools(useShallow(s => ({ ...s })));
+
+
+
+
+
+  return { editMeshRef, editGroupRef, preMeshRef };
 }

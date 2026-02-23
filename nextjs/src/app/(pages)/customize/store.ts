@@ -173,13 +173,17 @@ export const useSetting = create<SettingState>((set, get) => ({
 type OtherState = {
   trigger: boolean;
   defCamPos: Vector3Like;
+  working: string | null;
   setTrigger: (t: boolean) => void;
   setDefCamPos: (v: Vector3Like) => void;
+  setWorking: (w: string | null) => void;
 };
 
 export const useOther = create<OtherState>(set => ({
   trigger: false,
   defCamPos: { x: 0, y: 0, z: 0 },
+  working: null,
   setTrigger: trigger => set({ trigger }),
   setDefCamPos: defCamPos => set({ defCamPos }),
+  setWorking: working => set({ working }),
 }));

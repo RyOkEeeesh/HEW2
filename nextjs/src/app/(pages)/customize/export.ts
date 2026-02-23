@@ -6,9 +6,9 @@ import { useOther } from './store';
 
 const _ex = new GLTFExporter();
 
-export default function useExporter(exportObj: Object3D, ignore: Object3D[]) {
+export default function useExporter(exportObj: Object3D) {
   const { gl, camera, scene } = useThree();
-  async function exporter() {
+  async function exporter(...ignore: Object3D[]) {
     exportObj.updateWorldMatrix(true, true);
     const { defCamPos } = useOther.getState();
 

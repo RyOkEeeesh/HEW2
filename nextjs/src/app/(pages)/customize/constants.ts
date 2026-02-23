@@ -99,6 +99,8 @@ export const TOOL_MAP: ToolMapType = {
 } as const;
 
 export enum MeshType {
-  concave,
-  pen
+  Concave,
+  Stroke,
+  Paint,
+  Erase
 }

@@ -9,6 +9,7 @@ import { CamCtrl } from './camCtrl';
 import { useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
+import { useToolHandler } from './tools';
 
 
 type Material = 'metal' | 'plastic';
@@ -30,16 +31,14 @@ const lathePoints = [
 function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
   const exportGroupRef = useRef<THREE.Group>(null!);
 
-  const editMeshRef = useRef<THREE.Mesh>(null!);
-  const editGroupRef = useRef<THREE.Group>(null!);
-  const drawingMeshRef = useRef<THREE.Mesh>(null!);
   const { tool, color } = useTools(useShallow(s => ({ ...s })));
   const { trigger, setTrigger } = useOther(useShallow(s => ({ ...s })));
-  const { exporter } = useExporter(exportGroupRef.current, [editMeshRef.current]);
+  const { exporter } = useExporter(exportGroupRef.current);
+  const { editMeshRef, editGroupRef, preMeshRef } = useToolHandler(baseMat);
 
   useEffect(() => {
     if (!trigger) return;
-    exporter()
+    exporter(editMeshRef.current, preMeshRef.current)
       .finally(() => setTrigger(false));
   }, [trigger]);
 
@@ -69,7 +68,7 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
           </mesh>
           <group ref={editGroupRef} />
           <mesh
-            ref={drawingMeshRef}
+            ref={preMeshRef}
             visible={false}
             position={[0, THICKNESS / 2 - DENT, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
