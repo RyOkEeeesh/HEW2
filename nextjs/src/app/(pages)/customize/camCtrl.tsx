@@ -1,5 +1,5 @@
 import { useThree } from '@react-three/fiber';
-import { RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+import { RefObject, useLayoutEffect } from 'react';
 import * as THREE from 'three';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import { useOther } from './store';
@@ -67,14 +67,13 @@ function fitObject(camera: THREE.PerspectiveCamera, object: THREE.Object3D, offs
 }
 
 type CamCtrlProps = {
-  ref: RefObject<THREE.Group>;
+  targetRef: RefObject<THREE.Group>;
 }
 
-export function CamCtrl({ ref: targetRef }: CamCtrlProps) {
+export function CamCtrl({ targetRef }: CamCtrlProps) {
   const { setDefCamPos } = useOther.getState();
   const { camera } = useThree();
 
-  // オブジェクトへのフィット処理
   useLayoutEffect(() => {
     if (!targetRef.current) return;
     fitObject(camera as THREE.PerspectiveCamera, targetRef.current, 1.1);

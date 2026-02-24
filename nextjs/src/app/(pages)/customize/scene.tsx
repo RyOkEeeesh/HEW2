@@ -44,7 +44,7 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
 
   return (
     <>
-      <CamCtrl ref={exportGroupRef} />
+      <CamCtrl targetRef={exportGroupRef} />
       <PresentationControls
         enabled={tool === 'preview'}
         global

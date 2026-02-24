@@ -61,74 +61,34 @@ function CircleColor({ color }: CircleColorProps) {
 
 function ColorPicker({ setDisabled }: ChildrenProps) {
   const { baseColor, color, hue, colors, setColor, setHue, pushColors } = useTools(useShallow(s => ({ ...s })));
+  const [sv, setSv] = useState({ s: colord(color).toHsv().s, v: colord(color).toHsv().v });
   const [query, setQuery] = useState<string>(colord(color).toHex().substring(0, 7));
   const hsv = colord(color).toHsv();
   const satRef = useRef<HTMLDivElement>(null);
-  const nowChangeRef = useRef<boolean>(false);
+  const nowSaturationChangeRef = useRef<boolean>(false);
+  const nowHexChangeRef = useRef<boolean>(false);
 
   useEffect(() => {
     pushColors(color);
-
-    if (!nowChangeRef.current) {
+    if (!nowSaturationChangeRef.current) {
       const newHsv = colord(color).toHsv();
-      if (newHsv.s !== 0 && newHsv.v !== 0) {
-        setHue(newHsv.h);
-      }
-      setQuery(color);
+      if (newHsv.s !== 0 && newHsv.v !== 0) setHue(newHsv.h);
     }
+    if (!nowHexChangeRef.current) setQuery(color);
   }, [color]);
 
   const updateSaturation = (e: React.PointerEvent | PointerEvent) => {
     if (!satRef.current) return;
-    nowChangeRef.current = true;
-
     const rect = satRef.current.getBoundingClientRect();
     const x = Math.min(rect.width, Math.max(0, e.clientX - rect.left));
     const y = Math.min(rect.height, Math.max(0, e.clientY - rect.top));
 
     const s = (x / rect.width) * 100;
     const v = 100 - (y / rect.height) * 100;
+    setSv({ s, v });
 
     const newColor = colord({ h: hue, s, v }).toHex().substring(0, 7);
     setColor(newColor);
-  };
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    e.stopPropagation();
-    setDisabled(true);
-    updateSaturation(e);
-
-    const handleMove = (moveEvent: PointerEvent) => updateSaturation(moveEvent);
-    const handleUp = () => {
-      setDisabled(false);
-      nowChangeRef.current = false; // ← 操作終了で解除
-      window.removeEventListener('pointermove', handleMove);
-      window.removeEventListener('pointerup', handleUp);
-    };
-
-    window.addEventListener('pointermove', handleMove);
-    window.addEventListener('pointerup', handleUp);
-  };
-
-  const handleHueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    nowChangeRef.current = true; // ← 追加
-    const newH = Number(e.target.value);
-    setHue(newH);
-
-    const newColor = colord({ ...colord(color).toHsv(), h: newH }).toHex().substring(0, 7);
-    setColor(newColor);
-  };
-
-  const handleHexChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    nowChangeRef.current = true;
-    const val = e.target.value;
-    setQuery(val);
-
-    const c = colord(val);
-    if (c.isValid()) {
-      const newColor = c.toHex().substring(0, 7)
-      setColor(newColor);
-    }
   };
 
   return (
@@ -136,10 +96,27 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
       <div className='w-full flex items-center justify-between flex-row-reverse'>{
         [baseColor, ...colors].map(c => <CircleColor key={c} color={c} />)
       }</div>
+      {/* Saturation */}
       <div className='w-50 bg-transparent font-sans overflow-hidden select-none mt-2'>
         <div
           ref={satRef}
-          onPointerDown={handlePointerDown}
+          onPointerDown={e => {
+            e.stopPropagation();
+            nowSaturationChangeRef.current = true;
+            setDisabled(true);
+            updateSaturation(e);
+
+            const handleMove = (moveEvent: PointerEvent) => updateSaturation(moveEvent);
+            const handleUp = () => {
+              nowSaturationChangeRef.current = false;
+              setDisabled(false);
+              window.removeEventListener('pointermove', handleMove);
+              window.removeEventListener('pointerup', handleUp);
+            };
+
+            window.addEventListener('pointermove', handleMove);
+            window.addEventListener('pointerup', handleUp);
+          }}
           className='h-36 rounded-2xl relative cursor-crosshair overflow-hidden touch-none'
           style={{ backgroundColor: `hsl(${hue}, 100%, 50%)` }}
         >
@@ -148,8 +125,8 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
           <div
             className='absolute w-3 h-3 border-2 border-white rounded-full -translate-x-1/2 -translate-y-1/2 shadow-sm pointer-events-none'
             style={{
-              left: `${hsv.s}%`,
-              top: `${100 - hsv.v}%`,
+              left: `${sv.s}%`,
+              top: `${100 - sv.v}%`,
             }}
           />
         </div>
@@ -161,6 +138,7 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
               style={{ background: colord(hsv).toHex().substring(0, 7) }}
             />
             <div className='relative w-full h-2.5'>
+              {/* Hue */}
               <input
                 type='range'
                 min='0'
@@ -170,11 +148,14 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
                   e.stopPropagation();
                   setDisabled(true);
                 }}
-                onPointerUp={() => {
-                  nowChangeRef.current = false
-                  setDisabled(false)
+                onPointerUp={() => setDisabled(false)}
+                onChange={e => {
+                  const newH = Number(e.target.value);
+                  setHue(newH);
+
+                  const newColor = colord({ ...colord(color).toHsv(), h: newH }).toHex().substring(0, 7);
+                  setColor(newColor);
                 }}
-                onChange={handleHueChange}
                 className={clsx('absolute inset-0 w-full h-full rounded-full appearance-none cursor-pointer outline-none',
                   `[&::-webkit-slider-thumb]:appearance-none 
                   [&::-webkit-slider-thumb]:w-4 
@@ -193,14 +174,30 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
 
           <div className='mt-2.5 flex gap-1'>
             <div className='flex-1'>
+              {/* Hex */}
               <input
                 className='w-full border border-gray-300 rounded py-0.5 text-[14px] text-center outline-none focus:border-blue-400'
                 value={query}
-                onChange={handleHexChange}
+                onChange={e => {
+                  const val = e.target.value;
+                  setQuery(val.includes('#') ? val : `#${val}`);
+
+                  const c = colord(val);
+                  if (c.isValid()) {
+                    const newColor = c.toHex().substring(0, 7)
+                    setColor(newColor);
+                  }
+                }}
+                onFocus={() => {
+                  nowHexChangeRef.current = true;
+                  setDisabled(true);
+                }}
                 onBlur={() => {
-                  nowChangeRef.current = false;
+                  setDisabled(false);
+                  nowHexChangeRef.current = false;
                   setQuery(colord(color).toHex().substring(0, 7));
                 }}
+                maxLength={7}
               />
               <span className='block text-[10px] text-gray-400 text-center mt-1 uppercase'>Hex</span>
             </div>

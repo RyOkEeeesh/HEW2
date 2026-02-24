@@ -45,17 +45,17 @@ export default function Taskbar() {
   }, [tool]);
 
   return (
-    <div className='h-5.5 w-full text-[12px] bg-bgclr text-txclr flex items-center justify-between px-4'>
-      <div className='h-full flex gap-2'>
+    <div className='h-task-h w-full text-[12px] bg-bgclr text-txclr flex items-center justify-between px-4 select-none'>
+      <div className='flex gap-2'>
         <p ref={toolDisRef} />
         {working && (
-          <div className='h-hull flex gap-1'>
+          <div className='flex items-center gap-1'>
             <div className='loader' />
             <p>{working}</p>
           </div>)
         }
       </div>
-      <div className='h-full flex flex-row-reverse gap-2'>
+      <div className='flex flex-row-reverse gap-2'>
         <p ref={FPSDisRef} />
         <p ref={memoryRef} />
       </div>

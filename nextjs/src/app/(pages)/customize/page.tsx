@@ -18,17 +18,19 @@ export default function Customize() {
     <MainNavgation IsSearch={false}>
       {/* {status === 'authenticated' ? ( */}
       <div className='relative nv w-full overflow-hidden bg-zinc-100'>
+        <div className='display'>
         <HtmlUI />
         <Canvas
           className='block'
           shadows
           style={{
             width: '100%',
-            height: 'calc(100% - 16px)',
+            height: '100%',
           }}
         >
           <Scene />
         </Canvas>
+        </div>
         <Taskbar />
         {trigger && (
           <div className='pointer-events-none absolute inset-0 z-50 center bg-black/20 backdrop-blur-sm'>

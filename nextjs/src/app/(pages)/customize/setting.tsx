@@ -187,7 +187,7 @@ export default function Setting() {
       <AnimatePresence>
         {isOpen && <motion.div
           key='setting'
-          className='absolute h-full w-full top-0 left-0 bg-bgclr/50 text-clr center z-250'
+          className='absolute h-full w-full top-0 left-0 bg-bgclr/50 text-txclr center z-250'
           initial={{ opacity: 0, transition: { duration: 0.05 } }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.05 } }}
