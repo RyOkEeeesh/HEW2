@@ -1,9 +1,8 @@
 import { useThree } from '@react-three/fiber';
 import { RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { CameraControls, PerspectiveCamera } from '@react-three/drei';
+import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import { useOther } from './store';
-import { useShallow } from 'zustand/react/shallow';
 
 const _box = new THREE.Box3();
 const _center = new THREE.Vector3();
@@ -71,39 +70,21 @@ type CamCtrlProps = {
   ref: RefObject<THREE.Group>;
 }
 
-export function CamCtrl({ ref }: CamCtrlProps) {
+export function CamCtrl({ ref: targetRef }: CamCtrlProps) {
+  const { setDefCamPos } = useOther.getState();
   const { camera } = useThree();
-  const ctrlerRef = useRef<CameraControls>(null!);
-  const { setDefCamPos } = useOther(useShallow(s => ({ ...s })));
 
+  // オブジェクトへのフィット処理
   useLayoutEffect(() => {
-    const controls = ctrlerRef.current
-    if (!controls) return;
-
-    const box = new THREE.Box3(
-      new THREE.Vector3(-5, -5, 0.5),
-      new THREE.Vector3(5, 5, 20)
-    );
-
-    controls.setBoundary(box);
-    controls.dampingFactor = 0.1;
-
-    controls.mouseButtons.left = 0; // 回転オフらしい
-  }, [])
-
-  useLayoutEffect(() => {
-    if (!ref.current) return;
-    const cam = camera as THREE.PerspectiveCamera;
-    fitObject(cam, ref.current, 1.1);
-    cam.updateProjectionMatrix();
-    const { x, y, z } = cam.position;
-    setDefCamPos({ x, y, z });
-  }, [camera, ref.current]);
+    if (!targetRef.current) return;
+    fitObject(camera as THREE.PerspectiveCamera, targetRef.current, 1.1);
+    setDefCamPos({ x: camera.position.x, y: camera.position.y, z: camera.position.z });
+  }, [targetRef, camera]);
 
   return (
     <>
       <PerspectiveCamera makeDefault position={[0, 20, 0]} fov={45} />
-      <CameraControls makeDefault ref={ctrlerRef} />
+      <OrbitControls makeDefault enableRotate={false} />
     </>
-  )
+  );
 }

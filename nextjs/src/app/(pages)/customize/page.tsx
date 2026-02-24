@@ -5,29 +5,31 @@ import { Scene } from './scene';
 import { Loader2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import MainNavgation from '@/app/lib/@MainNavgation/page';
-import { HtmlUI } from './html';
-import { useTools } from './store';
+import HtmlUI from './html';
+import Taskbar from './taskbar';
+import { useOther } from './store';
 import { useShallow } from 'zustand/react/shallow';
 
 export default function Customize() {
-  const { trigger } = useTools(useShallow(s => ({ ...s })));
+  const { trigger } = useOther(useShallow(s => ({ ...s })));
   const { data: session, status } = useSession();
 
   return (
     <MainNavgation IsSearch={false}>
       {/* {status === 'authenticated' ? ( */}
-      <div className='nv relative w-screen overflow-hidden bg-zinc-100'>
+      <div className='relative nv w-full overflow-hidden bg-zinc-100'>
         <HtmlUI />
         <Canvas
           className='block'
           shadows
           style={{
             width: '100%',
-            height: '100%',
+            height: 'calc(100% - 16px)',
           }}
         >
           <Scene />
         </Canvas>
+        <Taskbar />
         {trigger && (
           <div className='pointer-events-none absolute inset-0 z-50 center bg-black/20 backdrop-blur-sm'>
             <div className='flex flex-col items-center gap-2 rounded-xl bg-white p-4 shadow-2xl'>

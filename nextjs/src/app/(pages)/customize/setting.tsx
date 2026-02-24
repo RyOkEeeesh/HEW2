@@ -7,7 +7,6 @@ import { useSetting } from './store';
 import { clsx } from 'clsx';
 import { LuSettings2 } from 'react-icons/lu';
 import { motion, AnimatePresence } from 'framer-motion';
-
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select from '@mui/material/Select';

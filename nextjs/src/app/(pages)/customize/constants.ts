@@ -93,7 +93,7 @@ export const TOOL_MAP: ToolMapType = {
   },
   bucket: {
     option: ['color'],
-    title: '色',
+    title: 'ペイント',
     Icon: LuPaintBucket,
   },
 } as const;

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useSetting, useHistory, useTools, useOther } from './store';
-import { OptionType, TOOL_MAP, ToolType } from './constants';
+import { TOOL_MAP, type OptionType, type ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
 import { LuRedo2, LuUndo2, LuSave } from 'react-icons/lu';
@@ -271,7 +271,7 @@ function OptionBar() {
   );
 }
 
-export function HtmlUI() {
+export default function HtmlUI() {
   const { toolBarPos } = useSetting(useShallow(s => ({ ...s })));
   return (
     <IconContext.Provider value={{ color: '#fff', size: '24px' }}>
