@@ -257,11 +257,11 @@ function OptionBar() {
             setArray={e => setToolOptionsOrder(tool, e)}
             items={items}
           >
-            <AnimatePresence>
+            <AnimatePresence mode='popLayout'>
               {items.map(o => (
-                <SortableItem key={o} id={o} animation>{
-                  props => <OptionBtn op={o} {...props} />
-                }</SortableItem>
+                <SortableItem key={o} id={o} animation>
+                  {props => <OptionBtn op={o} {...props} />}
+                </SortableItem>
               ))}
             </AnimatePresence>
           </Dnd>

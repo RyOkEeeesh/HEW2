@@ -2,14 +2,12 @@
 
 import { useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { useThree } from '@react-three/fiber';
 import { PresentationControls } from '@react-three/drei';
-import { DENT, DIFFERENCE, EXTERNAL_SHAPE, THICKNESS } from './constants';
+import { DENT, DIFFERENCE, EXTERNAL_SHAPE, MeshType, THICKNESS } from './constants';
 import { CamCtrl } from './camCtrl';
 import { useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
-import { useToolHandler } from './tools';
 
 
 type Material = 'metal' | 'plastic';
@@ -30,11 +28,25 @@ const lathePoints = [
 
 function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
   const exportGroupRef = useRef<THREE.Group>(null!);
+  const editMeshRef = useRef<THREE.Mesh>(null!);
+  const editGroupRef = useRef<THREE.Group>(null!);
+  const preMeshRef = useRef<THREE.Mesh>(null!);
+  const baseConcaveRef = useRef<THREE.Mesh>(null!);
 
   const { tool, color } = useTools(useShallow(s => ({ ...s })));
   const { trigger, setTrigger } = useOther(useShallow(s => ({ ...s })));
   const { exporter } = useExporter(exportGroupRef.current);
-  const { editMeshRef, editGroupRef, preMeshRef } = useToolHandler(baseMat);
+
+  useEffect(() => {
+    if (!editMeshRef.current) return;
+    baseConcaveRef.current = new THREE.Mesh(editMeshRef.current.geometry.clone(), baseMat.clone());
+    baseConcaveRef.current.userData.type = MeshType.Concave;
+    baseConcaveRef.current.position.copy(editMeshRef.current.position);
+    baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
+    baseConcaveRef.current.updateMatrix();
+    baseConcaveRef.current.updateMatrixWorld();
+    editGroupRef.current.add(baseConcaveRef.current);
+  }, [editMeshRef]);
 
   useEffect(() => {
     if (!trigger) return;

@@ -1,11 +1,11 @@
 'use client';
 
-import { Dispatch, SetStateAction, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { DndContext, closestCenter, DragEndEvent, useSensors, useSensor, PointerSensor, KeyboardSensor, type DraggableAttributes } from '@dnd-kit/core';
 import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { restrictToHorizontalAxis, restrictToVerticalAxis, restrictToParentElement } from '@dnd-kit/modifiers';
 import { CSS } from '@dnd-kit/utilities';
-import { motion } from 'framer-motion';
+import { motion, useAnimate } from 'framer-motion';
 import { type SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
 import { OptionType } from './constants';
 
@@ -25,6 +25,7 @@ type SortableItemProps = {
 
 export function SortableItem({ id, animation = false, children }: SortableItemProps) {
   const [disabled, setDisabled] = useState<boolean>(false);
+  const [scope, animate] = useAnimate();
 
   const {
     attributes,
@@ -41,24 +42,32 @@ export function SortableItem({ id, animation = false, children }: SortableItemPr
     zIndex: isDragging ? 100 : 'auto',
   };
 
+  useEffect(() => {
+    if (!scope.current) return;
+    animate(scope.current,
+      { opacity: [0, 1], width: [0, 'auto'], height: [0, 'auto'] },
+      { duration: 0.2 }
+    );
+  }, []);
+
+
   return (
     <div
       ref={setNodeRef}
       style={style}
       className='pointer-events-auto'
-
     >
       {animation ? (
         <motion.div
-          initial={{ opacity: 0, width: 0, height: 0, transition: { duration: 0.2 } }}
-          animate={{ opacity: 1, width: 'auto', height: 'auto' }}
-          exit={{
-            opacity: 0,
+          ref={scope}
+          className='center'
+          exit={{ opacity: 0, width: 0, height: 0 }}
+          transition={{ duration: 0.2 }}
+          style={{
             width: 0,
             height: 0,
-            transition: { duration: 0.2 }
+            opacity: 0,
           }}
-          className='center'
         >
           {children({ isDragging, attributes, listeners, disabled, setDisabled })}
         </motion.div>

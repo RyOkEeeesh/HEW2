@@ -244,11 +244,10 @@ type ToolHandlerReturn = {
   editGroupHandlers: Partial<Handlers>;
 };
 
-function usePen(
+export function usePen(
   baseMeshRef: RefObject<THREE.Mesh>,
   previewMeshRef: RefObject<THREE.Mesh>,
   groupRef: RefObject<THREE.Mesh>,
-
 ): ToolHandlerReturn {
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const pointsRef = useRef<THREE.Vector2Like[]>(null!);
@@ -295,9 +294,7 @@ function usePen(
 
     const parent = groupRef.current;
 
-    const currentMeshes = parent.children.filter(
-      o => o instanceof THREE.Mesh,
-    ) as THREE.Mesh[];
+    const currentMeshes = parent.children.filter(o => o instanceof THREE.Mesh) as THREE.Mesh[];
     const originalState = [...currentMeshes];
 
     let anyChanged = false;
@@ -366,7 +363,7 @@ function usePen(
       isPointsUpdateRef.current = true;
     },
     onPointerUp: handleFinDrawing,
-    onPointerEnter: (e: ThreeEvent<PointerEvent>) => { },
+    onPointerEnter: (e: ThreeEvent<PointerEvent>) => {},
     onPointerMove: (e: ThreeEvent<PointerEvent>) => {
       if (!isDrawing) return;
       e.stopPropagation();
@@ -377,7 +374,7 @@ function usePen(
       if (lastPoint) {
         const dist = Math.sqrt(
           Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) +
-          Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
+            Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
         );
         if (dist < 0.05) return;
       }
@@ -394,11 +391,9 @@ function usePen(
   return { editMeshHandlers, editGroupHandlers: {} };
 }
 
-function usePaint(): ToolHandlerReturn {
+export function useBucket(): ToolHandlerReturn {
   const getMatForPaint = (m: THREE.Mesh) =>
-    (Array.isArray(m.material)
-      ? m.material[0]
-      : m.material) as THREE.MeshStandardMaterial;
+    (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial;
   const beforeMatClrMapRef = useRef<Map<string, THREE.Color>>(new Map());
   const { pushHistory } = useHistory.getState();
 
@@ -410,7 +405,6 @@ function usePaint(): ToolHandlerReturn {
       beforeMatClrMapRef.current.set(mesh.uuid, mat.color.clone());
     mat.color.set(color);
   };
-
 
   const handlePaintPreBack = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
@@ -433,21 +427,22 @@ function usePaint(): ToolHandlerReturn {
     if (oldColor.equals(newColor)) return;
 
     const command: History = {
-      undo: () => { getMatForPaint(mesh).color.copy(oldColor) },
-      redo: () => { getMatForPaint(mesh).color.copy(newColor) },
+      undo: () => {
+        getMatForPaint(mesh).color.copy(oldColor);
+      },
+      redo: () => {
+        getMatForPaint(mesh).color.copy(newColor);
+      },
     };
     pushHistory(command);
     beforeMatClrMapRef.current.delete(mesh.uuid);
   };
-  const editGroupHandlers = {
+  const editGroupHandlers = {};
 
-  }
-  return { editMeshHandlers: {}, editGroupHandlers }
+  return { editMeshHandlers: {}, editGroupHandlers };
 }
 
-type SetMeshType = {
-
-}
+type SetMeshType = {};
 
 interface HistoryCommand {
   type: MeshType;
@@ -463,7 +458,7 @@ interface HistoryCommand {
 type ClrMapType = {
   center: THREE.Vector2Like;
   color: string;
-}
+};
 
 export function useToolHandler(baseMat: THREE.MeshStandardMaterial) {
   const editMeshRef = useRef<THREE.Mesh>(null!);
@@ -474,7 +469,7 @@ export function useToolHandler(baseMat: THREE.MeshStandardMaterial) {
   useEffect(() => {
     if (!editMeshRef.current) return;
     baseConcaveRef.current = new THREE.Mesh(editMeshRef.current.geometry.clone(), baseMat.clone());
-    baseConcaveRef.current.userData.type = MeshType.Concave
+    baseConcaveRef.current.userData.type = MeshType.Concave;
     baseConcaveRef.current.position.copy(editMeshRef.current.position);
     baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
     baseConcaveRef.current.updateMatrix();
@@ -485,11 +480,6 @@ export function useToolHandler(baseMat: THREE.MeshStandardMaterial) {
   const [concaves, setConcaves] = useState<SetMeshType[]>([]);
   const [history, setHistory] = useState<HistoryCommand | null>(null);
   const [clrMap, setClrMap] = useState<ClrMapType[]>([]);
-
-  const { tool } = useTools(useShallow(s => ({ ...s })));
-
-
-
 
 
   return { editMeshRef, editGroupRef, preMeshRef };

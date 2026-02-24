@@ -87,7 +87,7 @@ export const TOOL_MAP: ToolMapType = {
     Icon: FaRegHand,
   },
   pen: {
-    option: ['width', 'color'],
+    option: ['width', 'color', 'lineHelper'],
     title: 'ペン',
     Icon: LuPen,
   },
