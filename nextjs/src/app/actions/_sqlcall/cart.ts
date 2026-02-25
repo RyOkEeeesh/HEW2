@@ -45,7 +45,8 @@ export async function getCart(params: { userID: number }) {
       .innerJoin(object, eq(productDetails.object, object.itemID))
       .innerJoin(material, eq(object.materialID, material.materialID))
       .innerJoin(size, eq(object.sizeID, size.sizeID))
-      .where(and(eq(sales.userID, params.userID), eq(sales.isCart, true)));
+      .where(and(eq(sales.userID, params.userID), eq(sales.isCart, true)))
+      .orderBy(salesDetails.detailsID);
     return { success: true, data: cartItems };
   } catch (error) {
     console.error("カート取得エラー:", error);

@@ -12,9 +12,7 @@ export default async function Home({ params }: Props) {
   const t = await params;
   return (
     <MainNavgation>
-      <div className="h-auto w-full bg-white">
-        <ClientRendering userName={t.userName}></ClientRendering>
-      </div>
+      <ClientRendering userName={t.userName}></ClientRendering>
     </MainNavgation>
   );
 }

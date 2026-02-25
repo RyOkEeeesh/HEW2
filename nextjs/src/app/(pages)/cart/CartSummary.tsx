@@ -4,9 +4,10 @@ import {
   getDeliveryCompanyServerAction,
   getLikeDeliveryServerAction,
   setLikeDeliveryServerAction,
-  ItemInfo,
 } from "./action";
+import { ItemInfo } from "@/app/types/item";
 import Link from "next/link";
+import { Box, Flex, Text } from "@chakra-ui/react";
 
 export function CartSummary({
   cartItems,
@@ -72,44 +73,44 @@ export function CartSummary({
   }, [delvSelect, cartItems, delv]);
 
   return (
-    <div className="flex h-auto min-h-96 w-full flex-col justify-between rounded-xl border-gray-200 bg-[#F5F6F2] shadow-sm transition-all duration-300 lg:sticky lg:top-24 lg:w-80">
-      <div className="flex flex-col gap-2 px-5 pt-5">
-        <p className="mb-2 text-2xl text-black">
+    <Flex h="auto" minH={96} w={{ base: "full", lg: "80" }} direction="column" justify="space-between" borderRadius="xl" borderColor="gray.200" bg="#F5F6F2" boxShadow="sm" transition="all 0.3s" position={{ lg: "sticky" }} top={{ lg: 24 }}>
+      <Flex direction="column" gap={2} px={5} pt={5}>
+        <Text mb={2} fontSize="2xl" color="black">
           ￥ {total.toLocaleString()} 円
-        </p>
-        <div className="flex items-center gap-2">
+        </Text>
+        <Flex alignItems="center" gap={2}>
           {delv?.map((e, k) => (
-            <div
-              className="cursor-pointer rounded-2xl bg-orange-200 p-2"
+            <Box
+              cursor="pointer" borderRadius="2xl" bg="orange.200" p={2}
               key={k}
               onClick={() => {
                 setdelvSelect(k);
                 setLikeDeliveryServerAction({ deliveryID: e.companyID });
               }}
             >
-              <p className="text-nowrap">{e.companyName}</p>
-              <p className="">{e.value}</p>
-            </div>
+              <Text whiteSpace="nowrap">{e.companyName}</Text>
+              <Text>{e.value}</Text>
+            </Box>
           ))}
-        </div>
-        <p className="mt-1 text-black">
+        </Flex>
+        <Text mt={1} color="black">
           配送業者: {delv?.[delvSelect]?.companyName || "????"}
-        </p>
-        <p className="text-black">
+        </Text>
+        <Text color="black">
           送料: ￥{delv?.[delvSelect]?.value || "????"}
-        </p>
-        <div className="mt-3">
-          <p className="text-black">お届け先: </p>
-          <p className="text-black">到着日: </p>
-        </div>
-      </div>
+        </Text>
+        <Box mt={3}>
+          <Text color="black">お届け先: </Text>
+          <Text color="black">到着日: </Text>
+        </Box>
+      </Flex>
 
-      <Link
-        href="/payment"
-        className="block w-full rounded-xl bg-orange-400 py-3 text-center font-medium text-black hover:bg-orange-500"
+      <Box
+        asChild
+        display="block" w="full" borderRadius="xl" bg="orange.400" py={3} textAlign="center" fontWeight="medium" color="black" _hover={{ bg: "orange.500" }}
       >
-        お支払い
-      </Link>
-    </div>
+        <Link href="/payment">お支払い</Link>
+      </Box>
+    </Flex>
   );
 }

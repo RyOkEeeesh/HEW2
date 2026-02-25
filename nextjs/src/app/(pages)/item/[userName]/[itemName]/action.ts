@@ -15,31 +15,8 @@ import { addOrUpdateCartItem } from "@/app/actions/_sqlcall/cart";
 import { readDatabase } from "@/app/lib/_sql/sqlConnect";
 import { count, desc } from "drizzle-orm";
 import { favorite } from "@/app/lib/_sql/_schema";
+import { DetailedItemInfo } from "@/app/types/item";
 
-export type itemInfoType = {
-  productID: number;
-  title: string;
-  explanation: string;
-  tag: string[];
-  amount: number;
-  itemImage: string[];
-  material: {
-    materialID: number;
-    size: {
-      width: number;
-      height: number;
-      depth: number;
-    };
-    materialName: string;
-    amount: number;
-    stock: number;
-  }[];
-  user: {
-    userName: string;
-    userImage: string;
-  };
-  star: number;
-};
 const getFavorite = async (productID: number) => {
   const [i, all] = await Promise.all([
     readDatabase.query.favorite.findMany({
@@ -73,7 +50,7 @@ const getFavorite = async (productID: number) => {
 export async function itemInfo(params: {
   userName: string;
   productName: string;
-}): Promise<itemInfoType | null> {
+}): Promise<DetailedItemInfo | null> {
   // 1. アイテム情報取得と初期バリデーション
   const items = await getItemByUserAndProductName({
     name: params.userName,

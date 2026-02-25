@@ -12,32 +12,19 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
-type chNMI = {
-  NMI: boolean;
-  pref: null;
-  paym: null;
-};
-type chPref = {
-  NMI: null;
-  pref: boolean;
-  paym: null;
-};
-type chPaym = {
-  NMI: null;
-  pref: null;
-  paym: boolean;
-};
-type chenge = chNMI | chPref | chPaym;
+import { useRouter } from 'next/navigation';
+import { ProfileChange } from "@/app/types/user";
+import { Box, Flex, Text, Input, Textarea, Button, Heading } from '@chakra-ui/react';
 
 export default function Info() {
   const { data: session, status } = useSession();
-  const [chAMI, setChAMI] = useState<chenge>();
+  const [chAMI, setChAMI] = useState<ProfileChange>();
 
   return (
     <MainNavgation isLoginWindow={true}>
       {status === 'authenticated' ? (
-        <div className="nv w-full bg-gray-100 px-4 py-8">
-          <div className="mx-auto max-w-2xl rounded-lg bg-white shadow-sm">
+        <Box w="full" bg="gray.100" px={4} py={8} className="nv">
+          <Box mx="auto" maxW="2xl" borderRadius="lg" bg="white" boxShadow="sm">
             <Prof
               session={session}
               status={status}
@@ -47,8 +34,8 @@ export default function Info() {
             <Pref />
             <Paym />
             <Hist session={session} status={status} />
-          </div>
-        </div>
+          </Box>
+        </Box>
       ) : (
         <></>
       )}
@@ -64,9 +51,10 @@ function Prof({
 }: {
   session: Session;
   status: string;
-  setChAMI: Dispatch<SetStateAction<chenge | undefined>>;
-  chAMI: chenge | undefined;
+  setChAMI: Dispatch<SetStateAction<ProfileChange | undefined>>;
+  chAMI: ProfileChange | undefined;
 }) {
+  const router = useRouter();
   const [image, setImage] = useState<string | undefined>();
   const [intr, setIntr] = useState<{
     p: string | undefined;
@@ -103,59 +91,58 @@ function Prof({
       const result = await chengeProfile(updates);
       if (result && result.success === false) {
         alert('更新に失敗しました: ' + result.error);
-        window.location.reload();
-      } else {
-        window.location.reload();
       }
+      router.refresh();
+      setChAMI(undefined);
     }
   };
 
   return (
-    <div className="flex items-start gap-4 border-b border-gray-200 p-6">
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-gray-300">
+    <Flex alignItems="flex-start" gap={4} borderBottomWidth={1} borderColor="gray.200" p={6}>
+      <Box position="relative" boxSize={16} flexShrink={0} overflow="hidden" borderRadius="full" bg="gray.300">
         {image ? (
           <Image
             src={image}
             alt="アバター"
             fill
-            className="object-cover object-center"
+            style={{ objectFit: 'cover', objectPosition: 'center' }}
             unoptimized
           />
         ) : (
           <></>
         )}
-      </div>
-      <div className="flex-1">
-        <div>
-          <div className="mb-1 text-sm text-gray-600">アカウント名</div>
+      </Box>
+      <Box flex={1}>
+        <Box>
+          <Box mb={1} fontSize="sm" color="gray.600">アカウント名</Box>
           {chAMI?.NMI ? (
-            <input
+            <Input
               type="text"
               value={user || ''}
               onChange={e => setUser(e.target.value)}
-              className="w-full rounded border p-2"
+              w="full"
             />
           ) : (
-            <div className="font-medium">{user || session?.user?.name}</div>
+            <Box fontWeight="medium">{user || session?.user?.name}</Box>
           )}
-        </div>
-        <div className="mb-3">
-          <div className="mb-1 text-sm text-gray-600">メールアドレス</div>
+        </Box>
+        <Box mb={3}>
+          <Box mb={1} fontSize="sm" color="gray.600">メールアドレス</Box>
           {chAMI?.NMI ? (
-            <input
+            <Input
               type="email"
               value={emal || ''}
               onChange={e => setEmal(e.target.value)}
-              className="w-full rounded border p-2"
+              w="full"
             />
           ) : (
-            <div className="text-gray-800">{emal || session?.user?.email}</div>
+            <Box color="gray.800">{emal || session?.user?.email}</Box>
           )}
-        </div>
-        <div>
-          <div className="mb-1 text-sm text-gray-600">自己紹介</div>
+        </Box>
+        <Box>
+          <Box mb={1} fontSize="sm" color="gray.600">自己紹介</Box>
           {chAMI?.NMI ? (
-            <textarea
+            <Textarea
               value={intr?.d || ''}
               onChange={e =>
                 setIntr(prev => {
@@ -163,26 +150,26 @@ function Prof({
                   return { ...prev, d: e.target.value };
                 })
               }
-              className="w-full rounded border p-2"
+              w="full"
             />
           ) : (
-            <div className="text-gray-800">
+            <Box color="gray.800">
               {intr?.d || '自己紹介文がここに表示されます'}
-            </div>
+            </Box>
           )}
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       {chAMI?.NMI == true ? (
-        <button
+        <Button
           onClick={submit}
-          className="rounded bg-gray-50 px-4 py-2 text-sm font-medium text-[#FF6868] drop-shadow-xl drop-shadow-gray-300"
+          bg="gray.50" color="#FF6868" size="sm" css={{ filter: "drop-shadow(0 20px 13px rgba(0,0,0,0.03)) drop-shadow(0 8px 5px rgba(0,0,0,0.08))" }}
         >
           完了
-        </button>
+        </Button>
       ) : null}
-      <button
-        className="rounded bg-gray-200 px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-300"
+      <Button
+        bg="gray.200" size="sm" transition="colors 0.2s" _hover={{ bg: 'gray.300' }}
         onClick={() =>
           setChAMI(prev => ({
             NMI: prev?.NMI ? false : true,
@@ -192,34 +179,34 @@ function Prof({
         }
       >
         {chAMI?.NMI == true ? 'キャンセル' : '変更'}
-      </button>
-    </div>
+      </Button>
+    </Flex>
   );
 }
 function Pref() {
   return (
-    <div className="flex items-center gap-4 border-b border-gray-200 p-6">
-      <div className="flex-1">
-        <div className="mb-2 text-sm font-medium">住所</div>
-        <div className="text-gray-600">〒000-0001　東京都千代区</div>
-      </div>
-      <button className="rounded bg-gray-200 px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-300">
+    <Flex alignItems="center" gap={4} borderBottomWidth={1} borderColor="gray.200" p={6}>
+      <Box flex={1}>
+        <Box mb={2} fontSize="sm" fontWeight="medium">住所</Box>
+        <Box color="gray.600">〒000-0001　東京都千代区</Box>
+      </Box>
+      <Button bg="gray.200" size="sm" transition="colors 0.2s" _hover={{ bg: 'gray.300' }}>
         変更
-      </button>
-    </div>
+      </Button>
+    </Flex>
   );
 }
 function Paym() {
   return (
-    <div className="flex items-center gap-4 border-b border-gray-200 p-6">
-      <div className="flex-1">
-        <div className="mb-2 text-sm font-medium">支払方法</div>
-        <div className="text-gray-600">************</div>
-      </div>
-      <button className="rounded bg-gray-200 px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-300">
+    <Flex alignItems="center" gap={4} borderBottomWidth={1} borderColor="gray.200" p={6}>
+      <Box flex={1}>
+        <Box mb={2} fontSize="sm" fontWeight="medium">支払方法</Box>
+        <Box color="gray.600">************</Box>
+      </Box>
+      <Button bg="gray.200" size="sm" transition="colors 0.2s" _hover={{ bg: 'gray.300' }}>
         変更
-      </button>
-    </div>
+      </Button>
+    </Flex>
   );
 }
 function Hist({ status }: { session: Session; status: string }) {
@@ -243,43 +230,45 @@ function Hist({ status }: { session: Session; status: string }) {
   }, [status]);
 
   return (
-    <div className="p-6">
-      <h2 className="mb-4 text-lg font-bold">注文履歴</h2>
+    <Box p={6}>
+      <Heading as="h2" mb={4} fontSize="lg" fontWeight="bold">注文履歴</Heading>
 
-      <div className="space-y-4">
+      <Flex flexDir="column" gap={4}>
         {his?.map((order, key) => (
-          <Link
+          <Flex
+            asChild
             key={key}
-            href={`/history/${order.deliveryID}`}
-            className="flex cursor-pointer gap-4 rounded border border-gray-200 p-4 transition-colors hover:bg-gray-50"
+            cursor="pointer" gap={4} borderRadius="md" borderWidth={1} borderColor="gray.200" p={4} transition="colors 0.2s" _hover={{ bg: 'gray.50' }}
           >
-            {/* 商品画像プレースホルダー */}
-            <div className="relative h-20 w-20 shrink-0 rounded bg-gray-300">
-              <Image
-                fill
-                className="object-contain"
-                src={order.img}
-                alt=""
-                unoptimized
-              />
-            </div>
+            <Link href={`/history/${order.deliveryID}`}>
+              {/* 商品画像プレースホルダー */}
+              <Box position="relative" boxSize={20} flexShrink={0} borderRadius="md" bg="gray.300">
+                <Image
+                  fill
+                  style={{ objectFit: 'contain' }}
+                  src={order.img}
+                  alt=""
+                  unoptimized
+                />
+              </Box>
 
-            {/* 注文情報 */}
-            <div className="flex-1">
-              <div className="mb-2 flex gap-5 text-sm text-gray-600">
-                <p>{order.saleDate}</p>
-                <p>注文ID:{order.deliveryID}</p>
-              </div>
-              <div className="mb-1 font-medium">{order.status}</div>
-              <div className="font-medium">{order.deliveryCompany}</div>
-              <div className="flex items-end-safe text-gray-600">
-                <JapaneseYen />
-                {order.totalAmount}
-              </div>
-            </div>
-          </Link>
+              {/* 注文情報 */}
+              <Box flex={1}>
+                <Flex mb={2} gap={5} fontSize="sm" color="gray.600">
+                  <Text as="p">{order.saleDate}</Text>
+                  <Text as="p">注文ID:{order.deliveryID}</Text>
+                </Flex>
+                <Box mb={1} fontWeight="medium">{order.status}</Box>
+                <Box fontWeight="medium">{order.deliveryCompany}</Box>
+                <Flex alignItems="flex-end" color="gray.600">
+                  <JapaneseYen />
+                  {order.totalAmount}
+                </Flex>
+              </Box>
+            </Link>
+          </Flex>
         ))}
-      </div>
-    </div>
+      </Flex>
+    </Box>
   );
 }

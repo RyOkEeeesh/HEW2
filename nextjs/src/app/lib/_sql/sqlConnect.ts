@@ -8,7 +8,7 @@ const readPool = new Pool({
   port: process.env.DB_PORT_R ? Number(process.env.DB_PORT_R) : 5433,
   user: process.env.POSTGRES_USER_R || 'postgres',
   password: process.env.POSTGRES_PASSWORD_R || 'qqq',
-  database: process.env.POSTGRES_DB_R || 'hew2_db',
+  database: process.env.POSTGRES_DB_R || 'hew2db',
   ssl: false,
   max: 10,
 });

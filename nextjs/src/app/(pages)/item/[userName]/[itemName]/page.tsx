@@ -3,11 +3,14 @@ import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { PiStarFill } from 'react-icons/pi';
 import { FaStarHalf } from 'react-icons/fa';
 import LeftImage from './ItemClient';
-import { itemInfo, itemInfoType } from './action';
+import { itemInfo } from './action';
+import { DetailedItemInfo } from '@/app/types/item';
 import AddCart from './addCartClient';
 import ItemsLists from './listImtes';
 import { getAuth } from '@/app/actions/user/utilities/authentication';
 import { isFavorite } from '@/app/actions/itemActions/favorite';
+import { Box, Flex, Text } from '@chakra-ui/react';
+
 type Props = {
   params: Promise<{
     userName: string;
@@ -32,7 +35,7 @@ export default async function ItemPage({ params }: Props) {
 
   return (
     <MainNavgation>
-      <div className="mt-5 flex w-full items-center justify-center gap-5">
+      <Flex mt={5} w="full" alignItems="center" justify="center" gap={5}>
         {item ? (
           <LeftImage
             bottomImage={item.itemImage}
@@ -47,27 +50,27 @@ export default async function ItemPage({ params }: Props) {
           />
         ) : null}
         <RightInfo item={item} />
-      </div>
+      </Flex>
       <ItemsLists />
     </MainNavgation>
   );
 }
 
-function RightInfo({ item }: { item: itemInfoType | null }) {
+function RightInfo({ item }: { item: DetailedItemInfo | null }) {
   return (
-    <div className="w-fit max-w-lg rounded-2xl bg-white text-wrap wrap-anywhere">
-      <p className="mb-4 text-2xl font-bold text-gray-900">{item?.title}</p>
+    <Box w="fit-content" maxW="lg" borderRadius="2xl" bg="white" textWrap="wrap" css={{ wordBreak: "break-all" }}>
+      <Text mb={4} fontSize="2xl" fontWeight="bold" color="gray.900">{item?.title}</Text>
       <Tag tag={item?.tag ?? []} rating={item?.star ?? 0} />
-      <div className="flex"></div>
+      <Flex></Flex>
       <AddCart item={item} />
 
-      <div className="mt-6 space-y-2 leading-relaxed text-gray-700">
-        <p className="text-lg font-bold text-gray-900">商品説明</p>
-        <div className="h-40 w-full overflow-hidden rounded-md border border-gray-200 bg-gray-50 p-3">
-          <p className="line-clamp-6">{item?.explanation}</p>
-        </div>
-      </div>
-    </div>
+      <Box mt={6} css={{ "& > *": { marginTop: "0.5rem", marginBottom: "0.5rem" } }} lineHeight="relaxed" color="gray.700">
+        <Text fontSize="lg" fontWeight="bold" color="gray.900">商品説明</Text>
+        <Box h={40} w="full" overflow="hidden" borderRadius="md" borderWidth={1} borderColor="gray.200" bg="gray.50" p={3}>
+          <Text css={{ display: "-webkit-box", WebkitLineClamp: 6, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{item?.explanation}</Text>
+        </Box>
+      </Box>
+    </Box>
   );
 }
 
@@ -76,38 +79,45 @@ function StarRating({ rating }: { rating: number }) {
   const fullStars = Math.floor(rating);
   const hasHalfStar = rating % 1 >= 0.5;
   const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-  const deStar = (num: number, className: string) =>
+  const deStar = (num: number, color: string) =>
     [...Array(num)].map((_, i) => (
-      <PiStarFill key={i} className={className + ' text-xl'} />
+      <Box key={i} color={color} fontSize="xl">
+        <PiStarFill />
+      </Box>
     ));
   return (
-    <div className="flex items-center">
-      {deStar(fullStars, 'text-yellow-400')}
+    <Flex alignItems="center">
+      {deStar(fullStars, 'yellow.400')}
       {hasHalfStar && (
-        <span className="relative">
-          <PiStarFill className="text-xl text-gray-300" />
-          <FaStarHalf className="absolute top-0 z-10 overflow-hidden indent-0 text-xl text-yellow-400" />
-        </span>
+        <Box as="span" position="relative">
+          <Box fontSize="xl" color="gray.300">
+            <PiStarFill />
+          </Box>
+          <Box position="absolute" top={0} zIndex={10} overflow="hidden" textIndent={0} fontSize="xl" color="yellow.400">
+            <FaStarHalf />
+          </Box>
+        </Box>
       )}
-      {deStar(emptyStars, 'text-gray-300')}
-    </div>
+      {deStar(emptyStars, 'gray.300')}
+    </Flex>
   );
 }
 const Tag = ({ tag, rating }: { tag: string[]; rating: number }) => {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-4">
+    <Flex mb={4} wrap="wrap" alignItems="center" gap={4}>
       <StarRating rating={rating} />
-      <span className="text-sm text-gray-600">({rating})</span>
-      <div className="flex flex-wrap items-center gap-2">
+      <Text as="span" fontSize="sm" color="gray.600">({rating})</Text>
+      <Flex wrap="wrap" alignItems="center" gap={2}>
         {tag.map((e, k) => (
-          <span
+          <Box
+            as="span"
             key={k}
-            className="rounded-full bg-gray-300 px-2 py-1 text-sm font-medium text-gray-800 shadow-sm"
+            borderRadius="full" bg="gray.300" px={2} py={1} fontSize="sm" fontWeight="medium" color="gray.800" boxShadow="sm"
           >
             {e}
-          </span>
+          </Box>
         ))}
-      </div>
-    </div>
+      </Flex>
+    </Flex>
   );
 };

@@ -4,6 +4,8 @@ import ItemViewPoint from "@/app/lib/@ItemViewStyle/page";
 import { ItemView } from "@/app/types/item";
 import { getItemServerAction } from "@/app/actions/itemActions/getItemServerAction";
 import { useEffect, useState } from "react";
+import { Box, Flex } from "@chakra-ui/react";
+
 export default function ItemsLists() {
   const [items, setItems] = useState<ItemView[]>();
   useEffect(() => {
@@ -14,10 +16,10 @@ export default function ItemsLists() {
   }, []);
 
   return (
-    <div className="flex w-full items-center justify-center">
-      <div className="w-[80%]">
+    <Flex w="full" alignItems="center" justify="center">
+      <Box w="80%">
         <ItemViewPoint items={items}></ItemViewPoint>
-      </div>
-    </div>
+      </Box>
+    </Flex>
   );
 }

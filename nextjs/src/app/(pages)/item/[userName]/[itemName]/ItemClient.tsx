@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import LikeButton from "@/app/components/LikeButton";
+import { Box, Flex, Text } from "@chakra-ui/react";
 export default function LeftImage({
   bottomImage,
   title,
@@ -24,7 +25,7 @@ export default function LeftImage({
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   return (
-    <div>
+    <Box>
       <TopImage
         image={bottomImage[currentIndex]}
         title={title}
@@ -38,7 +39,7 @@ export default function LeftImage({
         setCurrentIndex={setCurrentIndex}
       /> */}
       <User user={user} />
-    </div>
+    </Box>
   );
 }
 const TopImage = ({
@@ -55,16 +56,16 @@ const TopImage = ({
   initialLiked: boolean;
 }) => {
   return (
-    <div className="relative flex w-96 flex-col items-center rounded-lg bg-white">
-      <div className="relative flex size-96 items-center justify-center overflow-clip bg-white">
+    <Flex position="relative" w={96} flexDir="column" alignItems="center" borderRadius="lg" bg="white">
+      <Flex position="relative" boxSize={96} alignItems="center" justify="center" overflow="clip" bg="white">
         <Image
           src={image}
           alt={title}
           fill
-          className="object-contain"
+          style={{ objectFit: 'contain' }}
           unoptimized
         />
-      </div>
+      </Flex>
       {userId && (
         <LikeButton
           productId={productId}
@@ -74,7 +75,7 @@ const TopImage = ({
           iconSize="size-10"
         />
       )}
-    </div>
+    </Flex>
   );
 };
 const BottmIcons = ({
@@ -131,26 +132,28 @@ const User = ({
   };
 }) => {
   return (
-    <div className="flex w-full items-center justify-center pt-5">
-      <Link
-        href={`/item/${user.userName}`}
-        className="flex w-fit items-center justify-center gap-5 rounded-2xl bg-white px-5 py-1 drop-shadow-2xl"
+    <Flex w="full" alignItems="center" justify="center" pt={5}>
+      <Flex
+        asChild
+        w="fit-content" alignItems="center" justify="center" gap={5} borderRadius="2xl" bg="white" px={5} py={1} css={{ filter: 'drop-shadow(0 25px 25px rgba(0,0,0,0.15))' }}
       >
-        <div className="relative size-15">
-          {user.userImage ? (
-            <Image
-              src={user.userImage}
-              alt=""
-              fill
-              className="object-cover"
-              unoptimized
-            />
-          ) : (
-            <></>
-          )}
-        </div>
-        <p className="text-gray-500">出品者: {user.userName}</p>
-      </Link>
-    </div>
+        <Link href={`/item/${user.userName}`}>
+          <Box position="relative" boxSize={15}>
+            {user.userImage ? (
+              <Image
+                src={user.userImage}
+                alt=""
+                fill
+                style={{ objectFit: 'cover' }}
+                unoptimized
+              />
+            ) : (
+              <></>
+            )}
+          </Box>
+          <Text color="gray.500">出品者: {user.userName}</Text>
+        </Link>
+      </Flex>
+    </Flex>
   );
 };

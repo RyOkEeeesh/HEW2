@@ -2,6 +2,7 @@
 import {
   addOrUpdateCartItem,
   getCart as getCartFromDb,
+  changeCartItemVariant,
 } from '@/app/actions/_sqlcall/cart';
 import {
   getDeliveryCompany,
@@ -14,7 +15,6 @@ import { getImage } from '@/app/actions/user/utilities/getImage';
 import { ItemView } from '@/app/types/item';
 import {
   updateCartItemPrice,
-  changeCartItemVariant,
 } from '@/app/actions/_sqlcall/cart';
 
 import { signOut } from '@/auth';
@@ -25,19 +25,7 @@ import {
   findProductDetails,
   getItemByUserAndProductName,
 } from '@/app/actions/_sqlcall/item';
-export interface ItemInfo extends ItemView {
-  amount: number;
-  userid: number;
-  productDetailID: number;
-  material: string;
-  size: {
-    wid: number;
-    hed: number;
-    dep: number;
-  };
-  productAmount: number;
-  objectAmount: number;
-}
+import { ItemInfo } from "@/app/types/item";
 
 export async function getCart() {
   const au = await getAuth();
@@ -154,17 +142,35 @@ export async function changeCartMaterial(params: {
   if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
   if (au.error != null) return { success: false, error: 'Auth failed' };
 
-  await addOrUpdateCartItem({
-    userID: au.data,
-    productDetailID: params.currentProductDetailID,
-    action: { remove: true },
-  });
-  await addCartServerAction({
-    userID: au.data,
+  // First, find the new productDetailID based on the selected material (itemID)
+  const isProd = await findProductDetails({
     productID: params.productID,
-    itemID: params.newMaterial,
+    objectID: params.newMaterial,
+  });
+
+  if (isProd.error) return { success: false, error: 'Material not found' };
+  let newProductDetailID: number;
+
+  if (isProd.data && isProd.data.length > 0) {
+    newProductDetailID = isProd.data[0].productDetailID;
+  } else {
+    const generate = await createProductDetails({
+      productID: params.productID,
+      objectID: params.newMaterial,
+    });
+
+    if (generate.error || !generate.data) return { success: false, error: 'Failed to create material variant' };
+    newProductDetailID = generate.data.productDetailID;
+  }
+
+  // Use changeCartItemVariant instead of remove/add to preserve order sorting (detailsID)
+  return await changeCartItemVariant({
+    userID: au.data,
+    currentProductDetailID: params.currentProductDetailID,
+    newProductDetailID: newProductDetailID,
   });
 }
+
 
 export async function getMaterialsField() {
   return await getAllMaterials();

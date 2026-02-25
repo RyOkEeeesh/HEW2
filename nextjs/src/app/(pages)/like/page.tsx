@@ -7,6 +7,8 @@ import { getFavorites } from "@/app/actions/itemActions/favorite";
 import { useSession } from "next-auth/react";
 import { ItemView } from "@/app/types/item";
 
+import { Box, Text, Heading } from "@chakra-ui/react";
+
 export default function FavoriteListPage() {
   const { status: session } = useSession();
   const [items, setItems] = useState<ItemView[]>([]);
@@ -36,21 +38,21 @@ export default function FavoriteListPage() {
     }
   }, [session]);
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <Box>Loading...</Box>;
 
   return (
     <MainNavgation>
-      <div className="w-full px-10 pt-10">
-        <h1 className="text-3xl font-bold mb-6">お気に入り一覧</h1>
+      <Box w="full" px={10} pt={10}>
+        <Heading as="h1" fontSize="3xl" fontWeight="bold" mb={6}>お気に入り一覧</Heading>
         {items.length === 0 ? (
-          <p>お気に入りの商品はありません。</p>
+          <Text>お気に入りの商品はありません。</Text>
         ) : (
           <ItemViewPoint 
             items={items} 
             likedItems={likedItems}
           />
         )}
-      </div>
+      </Box>
     </MainNavgation>
   );
 }

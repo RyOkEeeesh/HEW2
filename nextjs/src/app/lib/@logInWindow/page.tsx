@@ -4,6 +4,7 @@ import { Dispatch, SetStateAction, useState } from "react";
 import { useForm } from "react-hook-form";
 import { signIn as nextAuthSignIn } from "next-auth/react";
 import { signUp } from "@/app/actions/auth/signup";
+import { Box, Flex, Text, Button } from "@chakra-ui/react";
 
 interface login {
   email: string;
@@ -41,36 +42,56 @@ export default function SignInWindow({
   };
 
   return (
-    <div
-      className="absolute top-0 z-50 flex h-screen w-full flex-col items-center justify-center bg-gray-500/25 backdrop-blur-xs"
+    <Box
+      position="absolute"
+      top={0}
+      zIndex={50}
+      display="flex"
+      h="100vh"
+      w="full"
+      flexDir="column"
+      alignItems="center"
+      justifyContent="center"
+      bg="blackAlpha.300"
+      backdropFilter="blur(4px)"
       onClick={() => {
         isClose(false);
       }}
     >
-      <div
-        className="min-size-96 relative flex flex-col justify-between rounded-2xl bg-[#F5F6F2] drop-shadow-2xl"
+      <Flex
+        position="relative"
+        direction="column"
+        justify="space-between"
+        borderRadius="2xl"
+        bg="#F5F6F2"
+        filter="drop-shadow(0 25px 25px rgb(0 0 0 / 0.15))"
+        minW="96"
+        minH="96"
         onClick={(e) => {
           e.stopPropagation();
         }}
       >
-        <X
-          size={40}
-          className="absolute top-1 right-1"
-          color="#FF6868"
+        <Box
+          position="absolute"
+          top={1}
+          right={1}
+          cursor="pointer"
           onClick={() => {
             isClose(false);
           }}
-        ></X>
-        <div className="flex w-full flex-col items-center justify-center pt-10">
-          <h2 className="text-xl">ログインまたはサインアップ</h2>
+        >
+          <X size={40} color="#FF6868" />
+        </Box>
+        <Flex w="full" flexDir="column" alignItems="center" justifyContent="center" pt={10}>
+          <Text fontSize="xl">ログインまたはサインアップ</Text>
           {
             // Error message
             resError == undefined ? null : (
-              <p className="px-5 text-[#fc4f4f]">{resError}</p>
+              <Text px={5} color="#fc4f4f">{resError}</Text>
             )
           }
-        </div>
-        <form className="loginText" onSubmit={(e) => e.preventDefault()}>
+        </Flex>
+        <Box as="form" className="loginText" onSubmit={(e: React.FormEvent) => e.preventDefault()}>
           <input
             type="email"
             placeholder="メールアドレス"
@@ -81,24 +102,36 @@ export default function SignInWindow({
             placeholder="パスワード"
             {...register("password")}
           />
-          <div className="flex w-[90%] gap-5">
-            <button
+          <Flex w="90%" gap={5}>
+            <Button
               type="button"
-              className="h-10 w-[90%] rounded-full bg-[#FFAE46] text-[#F5F6F2] duration-200 ease-in-out hover:bg-[#814800]"
+              h={10}
+              w="90%"
+              borderRadius="full"
+              bg="#FFAE46"
+              color="#F5F6F2"
+              transition="all 0.2s ease-in-out"
+              _hover={{ bg: "#814800" }}
               onClick={handleSubmit(onSignUp)}
             >
               新規登録
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="h-10 w-[90%] rounded-full bg-[#FFAE46] text-[#F5F6F2] duration-200 ease-in-out hover:bg-[#814800]"
+              h={10}
+              w="90%"
+              borderRadius="full"
+              bg="#FFAE46"
+              color="#F5F6F2"
+              transition="all 0.2s ease-in-out"
+              _hover={{ bg: "#814800" }}
               onClick={handleSubmit(onLogin)}
             >
               ログイン
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+            </Button>
+          </Flex>
+        </Box>
+      </Flex>
+    </Box>
   );
 }

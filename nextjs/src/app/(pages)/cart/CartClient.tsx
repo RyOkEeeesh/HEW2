@@ -10,10 +10,11 @@ import {
   changeCartMaterial,
   getCart,
   getMaterialsField,
-  ItemInfo,
   updateCart,
   updateCartPrice,
 } from './action';
+import { ItemInfo } from '@/app/types/item';
+import { Box, Flex, Text } from '@chakra-ui/react';
 
 export default function CartClient({
   initialCartItems,
@@ -43,36 +44,48 @@ export default function CartClient({
     });
   };
 
+  const optimisticQuantityChange = (productDetailID: number, action: { quantity: number } | { remove: boolean }) => {
+    if ('quantity' in action) {
+      setCartItems(prev => prev?.map(i => 
+        i.productDetailID === productDetailID 
+          ? { ...i, amount: Math.max(1, i.amount + action.quantity) } 
+          : i
+      ));
+    } else if ('remove' in action && action.remove) {
+      setCartItems(prev => prev?.filter(i => i.productDetailID !== productDetailID));
+    }
+  };
+
   return (
     <MainNavgation isLoginWindow={true}>
-      <div className="nv flex flex-col items-center pt-10">
-        <div className="flex w-full flex-col items-center justify-center gap-10 lg:flex-row lg:items-start">
-          <div className="flex h-full w-full flex-col gap-5 rounded-lg lg:w-auto">
+      <Flex direction="column" alignItems="center" pt={10} className="nv">
+        <Flex w="full" direction={{ base: "column", lg: "row" }} alignItems={{ base: "center", lg: "flex-start" }} justifyContent="center" gap={10}>
+          <Flex h="full" w={{ base: "full", lg: "auto" }} direction="column" gap={5} borderRadius="lg">
             {cartItems?.length ? (
               cartItems.map((item, i) => (
-                <ItemList key={i} item={item} funcUpdate={updateC} />
+                <ItemList key={i} item={item} funcUpdate={updateC} optimisticQuantityChange={optimisticQuantityChange} />
               ))
             ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center">
-                <p className="text-2xl">カートには何も入っていません</p>
-              </div>
+              <Flex h="full" w="full" direction="column" alignItems="center" justifyContent="center">
+                <Text fontSize="2xl">カートには何も入っていません</Text>
+              </Flex>
             )}
-          </div>
+          </Flex>
           <CartSummary
             cartItems={cartItems}
             initialDeliveryCompanies={initialDeliveryCompanies}
             initialLikeDelivery={initialLikeDelivery}
           />
-        </div>
+        </Flex>
 
-        <div className="mx-5 mt-8 w-[65%] rounded-xl border-0 bg-white p-4">
-          <h2 className="mb-3 text-2xl font-semibold text-black">おすすめ</h2>
+        <Box mx={5} mt={8} w="65%" borderRadius="xl" borderWidth={0} bg="white" p={4}>
+          <Text as="h2" mb={3} fontSize="2xl" fontWeight="semibold" color="black">おすすめ</Text>
 
-          <div className="mb-5 h-1 w-full bg-amber-300"></div>
+          <Box mb={5} h={1} w="full" bg="amber.300"></Box>
 
           <ItemViewPoint items={item} isValue={false} isExplanation={false} />
-        </div>
-      </div>
+        </Box>
+      </Flex>
     </MainNavgation>
   );
 }
@@ -80,9 +93,11 @@ export default function CartClient({
 function ItemList({
   item,
   funcUpdate,
+  optimisticQuantityChange,
 }: {
   item: ItemInfo;
   funcUpdate: () => void;
+  optimisticQuantityChange?: (productDetailID: number, action: { quantity: number } | { remove: boolean }) => void;
 }) {
   const [isSupporting, setIsSupporting] = useState(false);
   const [supportPrice, setSupportPrice] = useState(0);
@@ -99,8 +114,11 @@ function ItemList({
   const basePrice = item.productAmount + item.objectAmount;
   const currentSupport = item.price - basePrice;
 
-  const apF = (action: { quantity: number } | { remove: boolean }) => {
-    updateCart({ productDetailID: item.productDetailID, action });
+  const apF = async (action: { quantity: number } | { remove: boolean }) => {
+    if (optimisticQuantityChange) {
+      optimisticQuantityChange(item.productDetailID, action);
+    }
+    await updateCart({ productDetailID: item.productDetailID, action });
     funcUpdate();
   };
 
@@ -173,111 +191,125 @@ function ItemList({
 
   return (
     <>
-      <div className="flex min-h-30 items-center justify-between gap-5 rounded-xl bg-[#F5F6F2] px-2 py-3 md:w-full lg:w-full">
-        <div className="relative size-24 rounded-full">
+      <Flex minH={30} alignItems="center" justifyContent="space-between" gap={5} borderRadius="xl" bg="#F5F6F2" px={2} py={3} w={{ md: "full", lg: "full" }}>
+        <Box position="relative" boxSize="24" borderRadius="full">
           <Image
             src={item.image}
             alt={`${item.title}の画像`}
             fill
-            className="rounded-full object-cover"
+            className="rounded-full"
+            style={{ objectFit: 'cover' }}
             unoptimized
           />
-        </div>
-        <div className="flex h-fit flex-col gap-1">
-          <p className="max-w-52 truncate text-2xl text-black">{item.title}</p>
-          <div className="relative">
-            <div
-              className="size-full cursor-pointer rounded-2xl bg-gray-400 p-2 text-[#F5F6F2] hover:bg-gray-500"
+        </Box>
+        <Flex h="fit-content" flexDir="column" gap={1}>
+          <Text maxW="52" truncate fontSize="2xl" color="black">{item.title}</Text>
+          <Box position="relative">
+            <Box
+              boxSize="full" cursor="pointer" borderRadius="2xl" bg="gray.400" p={2} color="#F5F6F2" _hover={{ bg: "gray.500" }}
               onClick={handleMaterialClick}
             >
-              <p className="flex items-start gap-2">{`素材:${item.material}`}</p>
-              <div className="flex w-full gap-1">
-                <p>{item.size.wid}</p>
+              <Flex alignItems="flex-start" gap={2}>{`素材:${item.material}`}</Flex>
+              <Flex w="full" gap={1}>
+                <Text>{item.size.wid}</Text>
                 <X />
-                <p>{item.size.hed}</p>
+                <Text>{item.size.hed}</Text>
                 <X />
-                <p>{item.size.dep}</p>
-              </div>
-            </div>
+                <Text>{item.size.dep}</Text>
+              </Flex>
+            </Box>
             {/* Inline Material List */}
             {showMaterials && (
-              <div className="ring-opacity-5 absolute top-full left-0 z-10 mt-1 max-h-60 w-80 overflow-y-auto rounded-lg bg-white p-2 shadow-lg ring-1 ring-black">
+              <Box position="absolute" top="100%" left={0} zIndex={10} mt={1} maxH="60" w="80" overflowY="auto" borderRadius="lg" bg="white" p={2} boxShadow="lg" ring={1} ringColor="black" outlineColor="black" outlineWidth={1} outlineStyle={"solid"}>
                 {materialList.map((mat, k) => (
-                  <button
+                  <Box
+                    as="button"
                     key={k}
                     onClick={() => selectMaterial(mat.itemID)}
-                    className={`flex w-full flex-col gap-1 rounded p-2 text-left text-sm ${
+                    display="flex" w="full" flexDir="column" gap={1} borderRadius="md" p={2} textAlign="left" fontSize="sm"
+                    bg={
                       mat.materialName === item.material &&
                       Math.abs(Number(mat.size.wid) - item.size.wid) < 0.01 &&
                       Math.abs(Number(mat.size.hed) - item.size.hed) < 0.01 &&
                       Math.abs(Number(mat.size.dep) - item.size.dep) < 0.01
-                        ? 'bg-amber-100 font-bold'
-                        : 'hover:bg-gray-100'
-                    }`}
+                        ? 'amber.100'
+                        : 'transparent'
+                    }
+                    fontWeight={
+                      mat.materialName === item.material &&
+                      Math.abs(Number(mat.size.wid) - item.size.wid) < 0.01 &&
+                      Math.abs(Number(mat.size.hed) - item.size.hed) < 0.01 &&
+                      Math.abs(Number(mat.size.dep) - item.size.dep) < 0.01
+                        ? 'bold'
+                        : 'normal'
+                    }
+                    _hover={{ bg: 'gray.100' }}
                   >
-                    <div className="flex justify-between">
-                      <span>{mat.materialName}</span>
-                      <span className="text-gray-600">
+                    <Flex justifyContent="space-between" w="full">
+                      <Text>{mat.materialName}</Text>
+                      <Text color="gray.600">
                         <JapaneseYen className="inline size-3" />
                         {mat.price}
-                      </span>
-                    </div>
-                    <div className="text-xs text-gray-500">
+                      </Text>
+                    </Flex>
+                    <Text fontSize="xs" color="gray.500">
                       Size: {mat.size.wid} x {mat.size.hed} x {mat.size.dep}
-                    </div>
-                  </button>
+                    </Text>
+                  </Box>
                 ))}
-              </div>
+              </Box>
             )}
-          </div>
+          </Box>
 
           {item.userName !== 'offical' ? (
             isSupporting ? (
-              <div className="flex items-center gap-2">
-                <span>+</span>
+              <Flex alignItems="center" gap={2}>
+                <Text as="span">+</Text>
                 <input
                   type="number"
-                  className="w-20 rounded border p-1"
+                  className="w-20 rounded-md border p-1"
                   value={supportPrice}
-                  onChange={e => handleSupportChange(Number(e.target.value))}
+                  onChange={(e: any) => handleSupportChange(Number(e.target.value))}
                   onBlur={saveSupportPrice}
                   min={0}
                 />
                 {/* No Determine button */}
-                <button
+                <Box
+                  as="button"
                   onClick={closeSupport}
-                  className="rounded bg-gray-400 px-2 py-1 text-white"
+                  borderRadius="md" bg="gray.400" px={2} py={1} color="white"
                 >
                   X
-                </button>
-              </div>
+                </Box>
+              </Flex>
             ) : (
-              <button
+              <Box
+                as="button"
                 onClick={handleSupportClick}
-                className="mt-1 w-fit rounded-4xl bg-orange-400 px-2 py-1 text-center font-sans text-sm text-white hover:bg-orange-500"
+                mt={1} w="fit-content" borderRadius="4xl" bg="orange.400" px={2} py={1} textAlign="center" fontFamily="sans" fontSize="sm" color="white" _hover={{ bg: 'orange.500' }}
               >
                 クリエイターを支援
-              </button>
+              </Box>
             )
           ) : (
-            <p className="w-36" />
+            <Text w={36} />
           )}
 
-          <div className="flex w-fit border-b-2 border-gray-400 px-2 pt-2 text-2xl font-medium text-black">
+          <Flex w="fit-content" borderBottomWidth={2} borderColor="gray.400" px={2} pt={2} fontSize="2xl" fontWeight="medium" color="black">
             <JapaneseYen />
-            <p className="flex items-center">
+            <Flex alignItems="center">
               {basePrice}
               {currentSupport > 0 && (
-                <span className="ml-1 text-base text-gray-600">
+                <Text as="span" ml={1} fontSize="base" color="gray.600">
                   {` + ${currentSupport}`}
-                </span>
+                </Text>
               )}
-            </p>
-          </div>
-        </div>
+            </Flex>
+          </Flex>
+        </Flex>
 
-        <div className="flex flex-col items-center">
-          <div className="flex items-center rounded-lg px-3 py-1 text-lg text-gray-700">
+        <Flex flexDir="column" alignItems="center">
+          <Flex alignItems="center" borderRadius="lg" px={3} py={1} fontSize="lg" color="gray.700">
             <button
               onClick={() => apF({ quantity: -1 })}
               className={`px-2 text-xl ${item.amount === 1 ? 'cursor-not-allowed text-gray-400' : 'text-red-600 hover:text-red-800'}`}
@@ -285,24 +317,26 @@ function ItemList({
             >
               -
             </button>
-            <span className="mx-2 font-medium text-gray-800">
+            <Text mx={2} fontWeight="medium" color="gray.800">
               {item.amount}
-            </span>
-            <button
+            </Text>
+            <Box
+              as="button"
               onClick={() => apF({ quantity: 1 })}
-              className="px-2 text-xl text-black"
+              px={2} fontSize="xl" color="black"
             >
               +
-            </button>
-          </div>
-          <button
-            className="mt-1 text-sm text-red-400 hover:text-red-600"
+            </Box>
+          </Flex>
+          <Box
+            as="button"
+            mt={1} fontSize="sm" color="red.400" _hover={{ color: 'red.600' }}
             onClick={() => apF({ remove: true })}
           >
             <Trash2 />
-          </button>
-        </div>
-      </div>
+          </Box>
+        </Flex>
+      </Flex>
     </>
   );
 }

@@ -9,6 +9,7 @@ import { getItemServerAction } from './actions/itemActions/getItemServerAction';
 import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { getFavorites } from './actions/itemActions/favorite';
+import { Box } from '@chakra-ui/react';
 
 function HomeContent() {
   const { data: session } = useSession();
@@ -35,7 +36,7 @@ function HomeContent() {
   }, [session]);
 
   return (
-    <div className="h-fit w-full">
+    <Box h="fit-content" w="full">
       <Slider
         className="h-96 w-full"
         time={2}
@@ -44,11 +45,11 @@ function HomeContent() {
           createSlider({ url: '/ad2.png' }),
         ]}
       />
-      <div className="pt-2">
+      <Box pt={2}>
         {item && item.length === 0 ? (
-          <div className="mt-10 w-full text-center text-gray-500">
+          <Box mt={10} w="full" textAlign="center" color="gray.500">
             検索結果が見つかりませんでした
-          </div>
+          </Box>
         ) : (
           <ItemViewPoint
             items={item}
@@ -56,8 +57,8 @@ function HomeContent() {
             likedItems={likedItems}
           />
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }
 
@@ -66,7 +67,7 @@ export default function Home() {
   return (
     <MainNavgation>
       <Suspense
-        fallback={<div className="w-full py-10 text-center">Loading...</div>}
+        fallback={<Box w="full" py={10} textAlign="center">Loading...</Box>}
       >
         <HomeContent />
       </Suspense>

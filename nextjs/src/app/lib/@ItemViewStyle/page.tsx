@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ReactNode } from "react";
 import LikeButton from "@/app/components/LikeButton";
+import { Grid, Box, Text } from "@chakra-ui/react";
 
 export default function ItemViewPoint({
   items,
@@ -22,32 +23,52 @@ export default function ItemViewPoint({
   if (items == null) return null;
 
   return (
-    <div className="grid size-full grid-cols-[repeat(auto-fill,250px)] items-center justify-center justify-items-center pr-4">
+    <Grid
+      w="full"
+      h="full"
+      gridTemplateColumns="repeat(auto-fill, 250px)"
+      alignItems="center"
+      justifyContent="center"
+      justifyItems="center"
+      pr={4}
+    >
       {items.map((item) => (
-        <div key={item.id} className="relative">
-          <Link
-            href={`/item/${item.userName}/${item.title}`}
-            className="flex h-fit w-52 flex-col items-center justify-center pt-5"
+        <Box key={item.id} position="relative">
+          <Box
+            asChild
+            display="flex"
+            h="fit-content"
+            w="52"
+            flexDir="column"
+            alignItems="center"
+            justifyContent="center"
+            pt={5}
           >
-            <div className="relative aspect-square w-full">
-              <Image
-                src={item.image}
-                alt={item.title}
-                fill
-                className="object-cover"
-                unoptimized
-              />
-            </div>
-            <div className="w-full py-px">
-              {isTitle ? (
-                <p className="w-fit max-w-52 truncate text-xl">{item.title}</p>
-              ) : null}
-              {isExplanation ? (
-                <p className="w-fit max-w-52 truncate text-xl">{item.text}</p>
-              ) : null}
-              {isValue ? <p>￥{item.price}</p> : null}
-            </div>
-          </Link>
+            <Link href={`/item/${item.userName}/${item.title}`}>
+              <Box position="relative" w="full" aspectRatio="1">
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  style={{ objectFit: 'cover' }}
+                  unoptimized
+                />
+              </Box>
+              <Box w="full" py="1px">
+                {isTitle ? (
+                  <Text w="fit-content" maxW="52" truncate fontSize="xl">
+                    {item.title}
+                  </Text>
+                ) : null}
+                {isExplanation ? (
+                  <Text w="fit-content" maxW="52" truncate fontSize="xl">
+                    {item.text}
+                  </Text>
+                ) : null}
+                {isValue ? <Text>￥{item.price}</Text> : null}
+              </Box>
+            </Link>
+          </Box>
           {userId && (
             <LikeButton
               productId={item.id}
@@ -55,8 +76,8 @@ export default function ItemViewPoint({
               initialLiked={likedItems?.has(item.id) ?? false}
             />
           )}
-        </div>
+        </Box>
       ))}
-    </div>
+    </Grid>
   );
 }

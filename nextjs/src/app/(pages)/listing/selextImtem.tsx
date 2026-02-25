@@ -2,6 +2,7 @@
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { getMyItems } from "./action";
 import Image from "next/image";
+import { Box, Flex, Button } from "@chakra-ui/react";
 
 export default function SelectItem({
   isSelect,
@@ -29,56 +30,56 @@ export default function SelectItem({
     });
   }, []);
   return (
-    <div
-      className="nv absolute inset-0 z-10 flex w-full flex-col items-center justify-center bg-gray-500/25 backdrop-blur-lg"
+    <Flex
+      position="absolute" inset={0} zIndex={10} w="full" flexDir="column" alignItems="center" justify="center" bg="blackAlpha.400" css={{ backdropFilter: "blur(16px)" }} className="nv"
       onClick={() => setIsSelect({ selectItem: def, isActiveWindow: false })}
     >
-      <div
-        className="h-[70vh] w-[90vw] rounded-2xl bg-white p-5 drop-shadow-2xl backdrop-blur-3xl"
-        onClick={(e) => {
+      <Box
+        h="70vh" w="90vw" borderRadius="2xl" bg="white" p={5} css={{ filter: "drop-shadow(0 25px 25px rgba(0,0,0,0.15))", backdropFilter: "blur(64px)" }}
+        onClick={(e: React.MouseEvent) => {
           e.stopPropagation();
         }}
       >
-        <div className="flex size-[95%] flex-wrap gap-5">
+        <Flex boxSize="95%" wrap="wrap" gap={5}>
           {items?.map((item, key) => (
-            <div
+            <Box
               onClick={() =>
                 setIsSelect((e) => ({ ...e, selectItem: item.id }))
               }
               key={key}
-              className={`relative z-20 h-52 w-52 rounded-3xl drop-shadow-2xl ${isSelect.selectItem == item.id ? "border-4 border-amber-400" : null}`}
+              position="relative" zIndex={20} h={52} w={52} borderRadius="3xl" css={{ filter: "drop-shadow(0 25px 25px rgba(0,0,0,0.15))" }} border={isSelect.selectItem == item.id ? "4px solid" : "none"} borderColor="amber.400"
             >
               <Image
                 src={item.image}
                 alt={item.id}
                 fill
-                className="-z-10 rounded-2xl object-cover"
+                style={{ zIndex: -10, borderRadius: "1rem", objectFit: "cover" }}
                 unoptimized
               />
-            </div>
+            </Box>
           ))}
-        </div>
-        <div className="h-10 w-full">
-          <div className="h-2 w-full rounded-full bg-[#D9D9D9]"></div>
-          <div className="flex h-10 items-center justify-center gap-5">
-            <button
-              className="h-10"
+        </Flex>
+        <Box h={10} w="full">
+          <Box h={2} w="full" borderRadius="full" bg="#D9D9D9"></Box>
+          <Flex h={10} alignItems="center" justify="center" gap={5}>
+            <Button
+              h={10}
               onClick={() =>
                 setIsSelect({ isActiveWindow: false, selectItem: def })
               }
             >
               戻る
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() =>
                 setIsSelect((e) => ({ ...e, isActiveWindow: false }))
               }
             >
               決定
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+            </Button>
+          </Flex>
+        </Box>
+      </Box>
+    </Flex>
   );
 }

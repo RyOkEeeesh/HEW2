@@ -8,6 +8,7 @@ import { descriptionZod, priceZod, tagType, tagZod, titleZod } from "./types";
 import { AlertCircle, Plus, TagIcon, X } from "lucide-react";
 import Image from "next/image";
 import z from "zod";
+import { Box, Flex, Text, Input, Textarea, Button } from "@chakra-ui/react";
 
 export default function OpenStorePage({ publicID }: { publicID?: string }) {
   const [name, setName] = useState<string>("");
@@ -66,74 +67,78 @@ export default function OpenStorePage({ publicID }: { publicID?: string }) {
 
   return (
     <MainNavigation>
-      <div className="nv relative w-full">
+      <Box position="relative" w="full" className="nv">
         {isSelect.isActiveWindow ? (
           <SelectItem
             isSelect={isSelect}
             setIsSelect={setIsSelect}
           ></SelectItem>
         ) : null}
-        <div className="nv -z-10 flex w-full items-center justify-center gap-10">
-          <button
-            className="flex size-96 cursor-pointer flex-col items-center justify-center gap-5 rounded-4xl border-4 border-[#B1B1B1] bg-[#F5F6F2] p-5"
+        <Flex position="relative" zIndex={-10} w="full" alignItems="center" justify="center" gap={10} className="nv">
+          <Flex
+            as="button"
+            boxSize={96} cursor="pointer" flexDir="column" alignItems="center" justify="center" gap={5} borderRadius="4xl" borderWidth={4} borderColor="#B1B1B1" bg="#F5F6F2" p={5}
             onClick={() => setIsSelect((e) => ({ ...e, isActiveWindow: true }))}
           >
             {isSelect.selectItem && image ? (
-              <div className="relative size-full">
+              <Box position="relative" boxSize="full">
                 <Image
                   src={image}
                   alt="selected design"
                   unoptimized
                   fill
-                  className="rounded-4xl object-cover"
+                  style={{ borderRadius: '2rem', objectFit: 'cover' }}
                 />
-              </div>
+              </Box>
             ) : (
               <>
-                <Plus className="size-20 text-[#B1B1B1]" strokeWidth={1} />
-                <p className="text-xl text-balance text-gray-500">
+                <Box as={Plus} boxSize={20} color="#B1B1B1" strokeWidth={1} />
+                <Text fontSize="xl" textWrap="balance" color="gray.500">
                   出品するデザインを選択してください
-                </p>
+                </Text>
               </>
             )}
-          </button>
-          <div className="flex flex-col gap-5 rounded-3xl bg-[#D9D9D9]/24 p-5 drop-shadow-2xl">
-            <div>
-              <input
+          </Flex>
+          <Flex flexDir="column" gap={5} borderRadius="3xl" p={5} css={{ filter: 'drop-shadow(0 25px 25px rgba(0,0,0,0.15))', backgroundColor: 'rgba(217, 217, 217, 0.24)' }}>
+            <Box>
+              <Input
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e: any) => setName(e.target.value)}
                 placeholder="商品名"
-                className="relative h-full w-full border-[#FFAE46] bg-transparent caret-[#FFAE46] outline-none hover:border-b-2 focus:border-b-2 active:border-b-2"
+                position="relative" h="full" w="full" borderBottomWidth={2} borderColor="transparent" bg="transparent" outline="none" transition="all 0.2s" _hover={{ borderColor: "#FFAE46" }} _focus={{ borderColor: "#FFAE46" }} _active={{ borderColor: "#FFAE46" }} css={{ caretColor: "#FFAE46" }}
               />
-            </div>
-            <div>
-              <textarea
+            </Box>
+            <Box>
+              <Textarea
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e: any) => setDescription(e.target.value)}
                 placeholder="商品詳細"
-                className="relative z-20 h-full w-full resize-none border-[#FFAE46] bg-transparent caret-[#FFAE46] outline-none hover:border-b-2 focus:border-b-2 active:border-b-2"
+                position="relative" zIndex={20} h="full" w="full" resize="none" borderBottomWidth={2} borderColor="transparent" bg="transparent" outline="none" transition="all 0.2s" _hover={{ borderColor: "#FFAE46" }} _focus={{ borderColor: "#FFAE46" }} _active={{ borderColor: "#FFAE46" }} css={{ caretColor: "#FFAE46" }}
               />
-            </div>
-            <div>
+            </Box>
+            <Box>
               <Tag tags={category} setTags={setCategory}></Tag>
-            </div>
-            <div className="flex gap-5">
-              <label>価格</label>
-              <input
+            </Box>
+            <Flex gap={5} alignItems="center">
+              <Text as="label">価格</Text>
+              <Input
                 type="number"
                 value={value}
-                onChange={(e) => setValue(Number(e.target.value))}
-                className="border-b-2 border-[#FFAE46] outline-none"
+                onChange={(e: any) => setValue(Number(e.target.value))}
+                borderBottomWidth={2} borderColor="#FFAE46" outline="none"
               />
-            </div>
-            <p className="text-center text-red-400">{errMessage}</p>
-            <button onClick={submit} disabled={!isActiveSentButton}>
+            </Flex>
+            <Text textAlign="center" color="red.400">{errMessage}</Text>
+            <Button
+              onClick={submit} disabled={!isActiveSentButton}
+              borderRadius="full" bg="#FFAE46" py={2} fontWeight="bold" color="white" transition="background-color 0.2s" _hover={{ bg: "#e59c3a" }} _disabled={{ bg: "gray.300", cursor: "not-allowed" }}
+            >
               出品
-            </button>
-          </div>
-        </div>
-      </div>
+            </Button>
+          </Flex>
+        </Flex>
+      </Box>
     </MainNavigation>
   );
 }
@@ -168,14 +173,14 @@ function Tag({
     }
   };
   return (
-    <div className="group relative">
-      <div className="flex h-10 w-full items-center justify-start gap-2 text-center">
-        <TagIcon size={18} className="min-h-7 min-w-7" strokeWidth={1.5} />
-        <input
+    <Box position="relative" role="group">
+      <Flex h={10} w="full" alignItems="center" justify="flex-start" gap={2} textAlign="center">
+        <Box as={TagIcon} boxSize="18px" minH={7} minW={7} strokeWidth={1.5} />
+        <Input
           type="text"
           value={currentTag}
           onChange={(e) => handleSearchTags(e.target.value)}
-          className="relative w-full border-[#FFAE46] bg-transparent caret-[#FFAE46] outline-none hover:border-b-2 focus:border-b-2 active:border-b-2"
+          position="relative" w="full" borderBottomWidth={2} borderColor="transparent" bg="transparent" outline="none" transition="all 0.2s" _hover={{ borderColor: "#FFAE46" }} _focus={{ borderColor: "#FFAE46" }} _active={{ borderColor: "#FFAE46" }} css={{ caretColor: "#FFAE46" }}
           placeholder="タグ"
           onKeyDown={(e) => {
             if (e.key === "Enter") {
@@ -185,53 +190,54 @@ function Tag({
           }}
           onBlur={() => setTimeout(() => setSuggestions([]), 200)}
         />
-        <button
-          type="button"
-          className="flex min-h-10 min-w-10 flex-col items-center justify-center rounded-full bg-blue-100"
+        <Flex
+          as="button"
+          minH={10} minW={10} flexDir="column" alignItems="center" justify="center" borderRadius="full" bg="blue.100"
           onClick={() => handleAddTag(currentTag)}
         >
-          <Plus size={18} className="text-blue-400" />
-        </button>
-      </div>
+          <Box as={Plus} boxSize="18px" color="blue.400" />
+        </Flex>
+      </Flex>
 
       {/* サジェスト */}
       {suggestions.length > 0 && (
-        <ul className="animate-in fade-in zoom-in-95 absolute z-50 mt-2 max-h-48 w-full overflow-y-auto rounded-xl border border-gray-100 bg-white py-2 shadow-xl duration-200">
+        <Box as="ul" position="absolute" zIndex={50} mt={2} maxH={48} w="full" overflowY="auto" borderRadius="xl" borderWidth={1} borderColor="gray.100" bg="white" py={2} boxShadow="xl">
           {suggestions.map((suggestion) => (
-            <li
+            <Flex
+              as="li"
               key={suggestion}
               onClick={() => handleAddTag(suggestion)}
-              className="flex cursor-pointer items-center gap-2 px-4 py-2 text-gray-700 transition-colors hover:bg-blue-50"
+              cursor="pointer" alignItems="center" gap={2} px={4} py={2} color="gray.700" transition="colors 0.2s" _hover={{ bg: "blue.50" }}
             >
-              <TagIcon size={14} className="text-gray-400" />
+              <Box as={TagIcon} boxSize="14px" color="gray.400" />
               {suggestion}
-            </li>
+            </Flex>
           ))}
-        </ul>
+        </Box>
       )}
 
-      <div className="mt-3 flex w-full max-w-96 flex-wrap gap-2">
+      <Flex mt={3} w="full" maxW={96} wrap="wrap" gap={2}>
         {tags?.map((tag) => (
-          <div
+          <Flex
             key={tag}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#D9D9D9] px-3 py-1 text-sm font-medium"
+            display="inline-flex" alignItems="center" gap={1.5} borderRadius="full" bg="#D9D9D9" px={3} py={1} fontSize="sm" fontWeight="medium"
           >
             {tag}
-            <button
-              type="button"
+            <Box
+              as="button"
               onClick={() => setTags(tags?.filter((t) => t !== tag))}
-              className="cursor-pointer transition-colors hover:text-red-400"
+              cursor="pointer" transition="colors 0.2s" _hover={{ color: "red.400" }}
             >
               <X size={16} />
-            </button>
-          </div>
+            </Box>
+          </Flex>
         ))}
         {tags?.length === 0 && (
-          <span className="py-1 text-sm text-gray-400 italic">
+          <Text as="span" py={1} fontSize="sm" fontStyle="italic" color="gray.400">
             No tags selected
-          </span>
+          </Text>
         )}
-      </div>
-    </div>
+      </Flex>
+    </Box>
   );
 }

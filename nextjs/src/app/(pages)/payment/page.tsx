@@ -5,14 +5,15 @@ import {
   getCart,
   getDeliveryCompanyServerAction,
   getLikeDeliveryServerAction,
-  ItemInfo,
   setLikeDeliveryServerAction,
 } from "../cart/action";
+import { ItemInfo } from "@/app/types/item";
 import { useRouter } from "next/navigation";
 import { SetCheckoutCart } from "./actions";
 import { useForm } from "react-hook-form";
 import { PaymentForm, paymentSchema } from "./schema";
 import Image from "next/image";
+import { Box, Flex, Text, Heading, Input, Button, Grid } from "@chakra-ui/react";
 
 const paymentResolver = async (data: PaymentForm) => {
   const result = paymentSchema.safeParse(data);
@@ -68,115 +69,111 @@ export default function PaymentPage() {
 
   return (
     <MainNavgation>
-      <div className="flex size-full flex-col items-center justify-center py-10">
-        <h1 className="mb-8 text-3xl font-bold text-gray-800">お支払い</h1>
-        <div className="flex w-full max-w-5xl flex-col gap-10 px-5 lg:flex-row">
+      <Flex boxSize="full" flexDir="column" alignItems="center" justify="center" py={10}>
+        <Heading as="h1" mb={8} fontSize="3xl" fontWeight="bold" color="gray.800">お支払い</Heading>
+        <Flex w="full" maxW="5xl" flexDir={{ base: "column", lg: "row" }} gap={10} px={5}>
           {/* Payment & Shipping Form */}
-          <div className="flex-1 rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-            <h2 className="mb-5 text-xl font-semibold text-gray-700">
+          <Box flex={1} borderRadius="xl" borderWidth={1} borderColor="gray.200" bg="white" p={8} boxShadow="sm">
+            <Heading as="h2" mb={5} fontSize="xl" fontWeight="semibold" color="gray.700">
               配送先住所
-            </h2>
-            <div className="mb-8 grid grid-cols-1 gap-4">
-              <div>
-                <input
+            </Heading>
+            <Grid mb={8} templateColumns="repeat(1, 1fr)" gap={4}>
+              <Box>
+                <Input
                   type="text"
                   placeholder="氏名"
-                  className={`w-full rounded-lg border p-3 ${
-                    errors.postName ? "border-red-500" : ""
-                  }`}
+                  w="full"
+                  borderColor={errors.postName ? "red.500" : "inherit"}
                   {...register("postName")}
                 />
                 {errors.postName && (
-                  <p className="mt-1 text-sm text-red-500">
+                  <Text mt={1} fontSize="sm" color="red.500">
                     {errors.postName.message}
-                  </p>
+                  </Text>
                 )}
-              </div>
-              <div>
-                <input
+              </Box>
+              <Box>
+                <Input
                   type="text"
                   placeholder="郵便番号"
-                  className={`w-full rounded-lg border p-3 ${
-                    errors.postNumber ? "border-red-500" : ""
-                  }`}
+                  w="full"
+                  borderColor={errors.postNumber ? "red.500" : "inherit"}
                   {...register("postNumber")}
                 />
                 {errors.postNumber && (
-                  <p className="mt-1 text-sm text-red-500">
+                  <Text mt={1} fontSize="sm" color="red.500">
                     {errors.postNumber.message}
-                  </p>
+                  </Text>
                 )}
-              </div>
-              <div>
-                <input
+              </Box>
+              <Box>
+                <Input
                   type="text"
                   placeholder="住所"
-                  className={`w-full rounded-lg border p-3 ${
-                    errors.address ? "border-red-500" : ""
-                  }`}
+                  w="full"
+                  borderColor={errors.address ? "red.500" : "inherit"}
                   {...register("address")}
                 />
                 {errors.address && (
-                  <p className="mt-1 text-sm text-red-500">
+                  <Text mt={1} fontSize="sm" color="red.500">
                     {errors.address.message}
-                  </p>
+                  </Text>
                 )}
-              </div>
-              <div>
-                <input
+              </Box>
+              <Box>
+                <Input
                   type="text"
                   placeholder="電話番号"
-                  className={`w-full rounded-lg border p-3 ${
-                    errors.phoneNumber ? "border-red-500" : ""
-                  }`}
+                  w="full"
+                  borderColor={errors.phoneNumber ? "red.500" : "inherit"}
                   {...register("phoneNumber")}
                 />
                 {errors.phoneNumber && (
-                  <p className="mt-1 text-sm text-red-500">
+                  <Text mt={1} fontSize="sm" color="red.500">
                     {errors.phoneNumber.message}
-                  </p>
+                  </Text>
                 )}
-              </div>
-            </div>
+              </Box>
+            </Grid>
 
-            <h2 className="mb-5 text-xl font-semibold text-gray-700">
+            <Heading as="h2" mb={5} fontSize="xl" fontWeight="semibold" color="gray.700">
               お支払い情報
-            </h2>
-            <div className="grid grid-cols-1 gap-4">
-              <input
+            </Heading>
+            <Grid templateColumns="repeat(1, 1fr)" gap={4}>
+              <Input
                 type="text"
                 placeholder="カード番号"
-                className="w-full rounded-lg border p-3"
+                w="full"
               />
-              <div className="flex gap-4">
-                <input
+              <Flex gap={4}>
+                <Input
                   type="text"
                   placeholder="有効期限 (MM/YY)"
-                  className="w-1/2 rounded-lg border p-3"
+                  flex={1}
                 />
-                <input
+                <Input
                   type="text"
                   placeholder="CVC"
-                  className="w-1/2 rounded-lg border p-3"
+                  flex={1}
                 />
-              </div>
-              <input
+              </Flex>
+              <Input
                 type="text"
                 placeholder="カード名義人"
-                className="w-full rounded-lg border p-3"
+                w="full"
               />
-            </div>
-          </div>
+            </Grid>
+          </Box>
 
           {/* Order Summary */}
-          <div className="w-full lg:w-96">
+          <Box w={{ base: "full", lg: 96 }}>
             <CartSummary
               cartItems={cartItems}
               onPlaceOrder={handleSubmit(onSubmit)}
             />
-          </div>
-        </div>
-      </div>
+          </Box>
+        </Flex>
+      </Flex>
     </MainNavgation>
   );
 }
@@ -227,68 +224,68 @@ function CartSummary({
   }, [delvSelect, cartItems, delv, subtotal]);
 
   return (
-    <div className="sticky top-24 w-full rounded-xl border border-gray-200 bg-[#F5F6F2] shadow-sm">
-      <h3 className="mb-4 text-lg font-bold text-gray-800">注文内容</h3>
+    <Box position="sticky" top={24} w="full" borderRadius="xl" borderWidth={1} borderColor="gray.200" bg="#F5F6F2" p={5} boxShadow="sm">
+      <Heading as="h3" mb={4} fontSize="lg" fontWeight="bold" color="gray.800">注文内容</Heading>
 
-      <div className="mb-6 flex flex-col gap-4">
+      <Flex mb={6} flexDir="column" gap={4}>
         {cartItems?.map((item) => (
-          <div
+          <Flex
             key={item.productDetailID}
-            className="flex gap-4 border-b border-gray-200 pb-4 last:border-0"
+            gap={4} borderBottomWidth={1} borderColor="gray.200" pb={4} _last={{ borderBottomWidth: 0 }}
           >
-            <div className="relative h-16 w-16 shrink-0">
+            <Box position="relative" boxSize={16} flexShrink={0}>
               <Image
                 src={item.image}
                 alt={item.title}
                 fill
-                className="rounded-md object-cover"
+                style={{ borderRadius: "0.375rem", objectFit: "cover" }}
                 unoptimized
               />
-            </div>
-            <div className="flex-1">
-              <p className="line-clamp-1 max-w-52 truncate font-medium text-gray-900">
+            </Box>
+            <Box flex={1}>
+              <Text maxW={52} lineClamp={1} fontWeight="medium" color="gray.900" title={item.title}>
                 {item.title}
-              </p>
-              <p className="text-sm text-gray-600">素材: {item.text}</p>
+              </Text>
+              <Text fontSize="sm" color="gray.600">素材: {item.text}</Text>
               {item.size && (
-                <p className="text-sm text-gray-600">
+                <Text fontSize="sm" color="gray.600">
                   サイズ: {item.size.wid}x{item.size.hed}x{item.size.dep}
-                </p>
+                </Text>
               )}
-              <div className="mt-1 flex justify-between">
-                <p className="text-sm text-gray-500">数量: {item.amount}</p>
-                <p className="font-medium text-gray-900">
+              <Flex mt={1} justify="space-between">
+                <Text fontSize="sm" color="gray.500">数量: {item.amount}</Text>
+                <Text fontWeight="medium" color="gray.900">
                   ￥{item.price.toLocaleString()}
-                </p>
-              </div>
-            </div>
-          </div>
+                </Text>
+              </Flex>
+            </Box>
+          </Flex>
         ))}
-      </div>
+      </Flex>
 
-      <div className="mb-6 flex flex-col gap-2 border-t border-gray-300 pt-4">
-        <div className="flex justify-between text-gray-600">
-          <span>小計</span>
-          <span>￥{subtotal}</span>
-        </div>
-        <div className="flex justify-between text-gray-600">
-          <span>送料</span>
-          <span>{delv?.[delvSelect].companyName}</span>
-          <span>￥{delv?.[delvSelect].value}</span>
-        </div>
-        <div className="my-2 border-t border-gray-300"></div>
-        <div className="flex justify-between text-xl font-bold text-gray-900">
-          <span>合計</span>
-          <span>￥{total}</span>
-        </div>
-      </div>
+      <Flex mb={6} flexDir="column" gap={2} borderTopWidth={1} borderColor="gray.300" pt={4}>
+        <Flex justify="space-between" color="gray.600">
+          <Text as="span">小計</Text>
+          <Text as="span">￥{subtotal}</Text>
+        </Flex>
+        <Flex justify="space-between" color="gray.600">
+          <Text as="span">送料</Text>
+          <Text as="span">{delv?.[delvSelect]?.companyName}</Text>
+          <Text as="span">￥{delv?.[delvSelect]?.value}</Text>
+        </Flex>
+        <Box my={2} borderTopWidth={1} borderColor="gray.300"></Box>
+        <Flex justify="space-between" fontSize="xl" fontWeight="bold" color="gray.900">
+          <Text as="span">合計</Text>
+          <Text as="span">￥{total}</Text>
+        </Flex>
+      </Flex>
 
-      <button
+      <Button
         onClick={onPlaceOrder}
-        className="w-full rounded-xl bg-orange-400 py-3 font-bold text-white shadow-md transition hover:bg-orange-500"
+        w="full" borderRadius="xl" bg="orange.400" py={6} fontWeight="bold" color="white" boxShadow="md" transition="background-color 0.2s" _hover={{ bg: "orange.500" }}
       >
         注文を確定する
-      </button>
-    </div>
+      </Button>
+    </Box>
   );
 }

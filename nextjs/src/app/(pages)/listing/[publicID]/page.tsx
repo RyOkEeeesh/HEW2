@@ -7,9 +7,9 @@ type Props = {
   }>;
 };
 export default async function Listing({ params }: Props) {
-  const t = await (await params).publicID;
-  const q = await isMyManhole({ publicID: t });
+  const { publicID } = await params;
+  const q = await isMyManhole({ publicID });
   if (q) {
-    return <OpenStorePage publicID={t}></OpenStorePage>;
+    return <OpenStorePage publicID={publicID}></OpenStorePage>;
   } else return <OpenStorePage></OpenStorePage>;
 }

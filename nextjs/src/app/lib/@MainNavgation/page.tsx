@@ -9,6 +9,7 @@ import HoverMenu from './hoverMenu';
 import { getAvatarAndAuth } from '@/app/actions/user/utilities/getavator';
 import SearchInput from './SearchInput';
 import Image from 'next/image';
+import { Box, Flex, Text } from '@chakra-ui/react';
 
 export default function MainNavgation({
   children,
@@ -66,20 +67,22 @@ export default function MainNavgation({
     };
   }, []);
   return (
-    <div className="relative size-full">
-      <div className="flex h-20 w-full items-center justify-between bg-[#9B9B9B] p-2 px-10">
-        <Link href="/" className="flex items-center gap-2">
-          <p className="w-fit text-center text-nowrap text-white">マンホール</p>
-          <div className="logo size-15" />
-        </Link>
+    <Box position="relative" boxSize="full">
+      <Flex h="20" w="full" alignItems="center" justifyContent="space-between" bg="#9B9B9B" p={2} px={10}>
+        <Flex asChild alignItems="center" gap={2}>
+          <Link href="/">
+            <Text w="fit-content" textAlign="center" whiteSpace="nowrap" color="white">マンホール</Text>
+            <Box className="logo" boxSize="15" />
+          </Link>
+        </Flex>
         <Suspense
           fallback={
-            <div className="h-[50%] w-[50%] animate-pulse rounded-2xl bg-white/20" />
+            <Box h="50%" w="50%" animation="pulse" borderRadius="2xl" bg="whiteAlpha.200" />
           }
         >
           {IsSearch ? <SearchInput onSearch={onSearch} /> : null}
         </Suspense>
-        <div className="flex items-center justify-center gap-5">
+        <Flex alignItems="center" justifyContent="center" gap={5}>
           <Link href="/cart">
             <ShoppingCart
               size={40}
@@ -88,36 +91,36 @@ export default function MainNavgation({
             ></ShoppingCart>
           </Link>
           {status === 'authenticated' ? (
-            <div
-              className="relative"
+            <Box
+              position="relative"
               onMouseLeave={handleMouseLeave}
               onMouseEnter={handleMouseEnter}
             >
               {image ? (
-                <div className="relative size-10 overflow-hidden rounded-full">
+                <Box position="relative" boxSize="10" overflow="hidden" borderRadius="full">
                   <Image
                     src={image}
                     alt=""
                     fill
-                    className="object-cover"
+                    style={{ objectFit: 'cover' }}
                     unoptimized
                   />
-                </div>
+                </Box>
               ) : (
                 <></>
               )}
 
               {isHover ? <HoverMenu /> : null}
-            </div>
+            </Box>
           ) : (
-            <button className="text-white" onClick={() => setloginBtn(true)}>
+            <Box as="button" color="white" onClick={() => setloginBtn(true)}>
               ログイン
-            </button>
+            </Box>
           )}
-        </div>
-      </div>
-      <main>{children}</main>
+        </Flex>
+      </Flex>
+      <Box as="main">{children}</Box>
       {loginBtn ? <SignInWindow isClose={setloginBtn} /> : null}
-    </div>
+    </Box>
   );
 }

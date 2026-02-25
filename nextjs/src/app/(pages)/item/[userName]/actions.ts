@@ -4,11 +4,8 @@ import "server-only";
 import { getAvatar } from "@/app/actions/user/utilities/getavator";
 import { findUserByNickname, getUserByUserName } from "@/app/actions/_sqlcall/user";
 
-export interface UserProfile {
-  avatar: string;
-  name: string;
-  bio: string;
-}
+import { UserProfile } from "@/app/types/user";
+
 export async function getProfile(params: {
   userName: string;
 }): Promise<UserProfile | undefined> {

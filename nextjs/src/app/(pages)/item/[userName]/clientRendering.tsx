@@ -4,29 +4,31 @@ import { getItemServerAction } from "@/app/actions/itemActions/getItemServerActi
 import ItemViewPoint from "@/app/lib/@ItemViewStyle/page";
 import { useEffect, useState } from "react";
 import { ItemView } from "@/app/types/item";
-import { getProfile, UserProfile } from "./actions";
+import { getProfile } from "./actions";
+import { UserProfile } from "@/app/types/user";
 import Image from "next/image";
+import { Box, Flex, Text } from "@chakra-ui/react";
 
 function ProfileHeader({ data }: { data: UserProfile | undefined }) {
   return (
-    <div className="mt-0 mb-14 flex flex-col items-center">
+    <Flex mt={0} mb={14} direction="column" alignItems="center">
       {data ? (
-        <div className="relative size-24 shrink-0 overflow-hidden rounded-full bg-gray-300">
+        <Box position="relative" boxSize="24" flexShrink={0} overflow="hidden" borderRadius="full" bg="gray.300">
           <Image
             src={data.avatar}
             alt="avatar"
             fill
-            className="object-cover"
+            style={{ objectFit: 'cover' }}
             unoptimized
           />
-        </div>
+        </Box>
       ) : (
-        <div className="size-24 rounded-full bg-gray-300"></div>
+        <Box boxSize="24" borderRadius="full" bg="gray.300"></Box>
       )}
 
-      <p className="mt-3 text-xl font-medium text-black">{data?.name}</p>
-      <p className="mt-1 text-sm text-gray-600">{data?.bio}</p>
-    </div>
+      <Text mt={3} fontSize="xl" fontWeight="medium" color="black">{data?.name}</Text>
+      <Text mt={1} fontSize="sm" color="gray.600">{data?.bio}</Text>
+    </Flex>
   );
 }
 
@@ -45,9 +47,9 @@ export default function ClientRendering({ userName }: { userName: string }) {
     t();
   }, [userName]);
   return (
-    <div>
+    <Box h="auto" w="full" bg="white">
       <ProfileHeader data={data} />
       <ItemViewPoint items={view} />
-    </div>
+    </Box>
   );
 }

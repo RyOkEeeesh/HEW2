@@ -1,10 +1,12 @@
 'use client';
 import { redirect } from 'next/navigation';
-import { addCartServerAction, itemInfoType } from './action';
+import { addCartServerAction } from './action';
+import { DetailedItemInfo } from '@/app/types/item';
 import { useState } from 'react';
 import { JapaneseYen } from 'lucide-react';
+import { Box, Flex, Text } from '@chakra-ui/react';
 
-export default function AddCart({ item }: { item: itemInfoType | null }) {
+export default function AddCart({ item }: { item: DetailedItemInfo | null }) {
   const [material, setMaterial] = useState(0);
   const [login, setLogin] = useState<boolean>(false);
   const click = async () => {
@@ -30,41 +32,42 @@ export default function AddCart({ item }: { item: itemInfoType | null }) {
     });
   };
   return (
-    <div className="flex w-fit flex-col gap-5">
-      <div className="flex">
+    <Flex w="fit-content" direction="column" gap={5}>
+      <Flex>
         <JapaneseYen />
-        <p className="mb-3 text-xl font-bold text-gray-900">
+        <Text mb={3} fontSize="xl" fontWeight="bold" color="gray.900">
           {(item?.amount ?? 0) + (item?.material[material]?.amount ?? 0)}
-        </p>
-      </div>
-      <div className="flex w-fit gap-2">
+        </Text>
+      </Flex>
+      <Flex w="fit-content" gap={2}>
         {item?.material.map((e, k) => (
-          <div
+          <Flex
             key={k}
-            className={`flex min-h-15 w-30 flex-col rounded-2xl border-2 p-2 text-center ${material == k ? 'border-yellow-400' : 'border-gray-500'}`}
+            direction="column" minH={15} w={30} borderRadius="2xl" borderWidth={2} p={2} textAlign="center" borderColor={material == k ? 'yellow.400' : 'gray.500'}
             onClick={() => setMaterial(k)}
           >
-            <div className="flex flex-col">
-              <p className="text-start">{e.materialName}</p>
-              <p> 高さ:{e.size.height}</p>
-              <p>横幅:{e.size.width}</p>
-              <p>奥行き:{e.size.depth}</p>
-            </div>
-            <div className="flex w-full justify-end">
-              <p className="w-fit border-b-2 px-2">{e.amount}円</p>
-            </div>
-          </div>
+            <Flex direction="column">
+              <Text textAlign="start">{e.materialName}</Text>
+              <Text> 高さ:{e.size.height}</Text>
+              <Text>横幅:{e.size.width}</Text>
+              <Text>奥行き:{e.size.depth}</Text>
+            </Flex>
+            <Flex w="full" justify="flex-end">
+              <Text w="fit-content" borderBottomWidth={2} px={2}>{e.amount}円</Text>
+            </Flex>
+          </Flex>
         ))}
-      </div>
-      <button
+      </Flex>
+      <Box
+        as="button"
         onClick={() => click()}
-        className="mb-3 rounded-full bg-amber-400 px-8 py-2 text-2xl font-semibold text-white shadow-md transition hover:bg-amber-500"
+        mb={3} borderRadius="full" bg="amber.400" px={8} py={2} fontSize="2xl" fontWeight="semibold" color="white" boxShadow="md" transition="all 0.2s" _hover={{ bg: 'amber.500' }}
       >
         カートに入れる
         {login ? (
-          <span className="block text-sm text-red-400">ログインしてください</span>
+          <Text as="span" display="block" fontSize="sm" color="red.400">ログインしてください</Text>
         ) : null}
-      </button>
-    </div>
+      </Box>
+    </Flex>
   );
 }
