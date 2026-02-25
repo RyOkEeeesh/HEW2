@@ -7,7 +7,7 @@ import { TOOL_MAP, type OptionType, type ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
 import { LuRedo2, LuUndo2, LuSave } from 'react-icons/lu';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Reorder } from 'framer-motion';
 import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';
 import Setting from './setting';
@@ -118,6 +118,31 @@ function ToolBtn({ t, isDragging, attributes, listeners }: ToolBtnProps) {
     >
       <Icon />
     </button>
+  )
+}
+
+function ToolItem({ item }: { item: ToolType; }) {
+  const [isDragging, setIsDragging] = useState(false);
+  const { tool, setTool } = useTools(useShallow(s => ({ ...s })));
+  const { title, Icon } = TOOL_MAP[item];
+  const isTool = tool === item;
+
+  return (
+    <Reorder.Item
+      value={item}
+      id={item}
+      onDragStart={() => setIsDragging(true)}
+      onDragEnd={() => setIsDragging(false)}
+    >
+      <motion.button
+        className={clsx(BTN, 'transform transition-transform duration-150', isTool ? 'scale-120' : !isDragging && 'hover:scale-110 cursor-pointer', isDragging && 'cursor-grabbing')}
+        onClick={() => setTool(item)}
+        disabled={isTool}
+        title={title}
+      >
+        <Icon />
+      </motion.button>
+    </Reorder.Item>
   )
 }
 
