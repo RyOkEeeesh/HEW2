@@ -8,7 +8,6 @@ import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
 import { LuRedo2, LuUndo2, LuSave } from 'react-icons/lu';
 import { motion, AnimatePresence, Reorder, type Transition } from 'framer-motion';
-import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';
 import Setting from './setting';
 
@@ -17,7 +16,7 @@ const OTHER_BTN = clsx(BTN, 'transform transition-all duration-100');
 const OTHER_BTN_ABLE = 'cursor-pointer active:scale-90 pointer-events-auto';
 
 const TRANSITION: Transition<any> = {
-  layout: { duration: 0.2, ease: "easeOut" }
+  layout: { duration: 0.2, ease: 'easeOut' }
 }
 
 
@@ -106,6 +105,7 @@ function useElementSize<T extends HTMLElement>() {
 
 type ReorderItemProps = {
   itemProps: {
+    layout: true | 'position' | undefined;
     className: string;
     transition: Transition<any>;
     onDragStart: () => void;
@@ -120,6 +120,7 @@ function useReorderGroup() {
   const [isDragging, setIsDragging] = useState(false);
   const groupRef = useRef<HTMLUListElement>(null!);
   const itemProps = {
+    layout: true as true,
     className: clsx('pointer-events-auto', isDragging && 'cursor-grabbing z-50'),
     transition: isDragging ? TRANSITION : { layout: { duration: 0 } },
     onDragStart: () => setIsDragging(true),
@@ -169,7 +170,7 @@ function Toolbar() {
       <Reorder.Group
         ref={groupRef}
         className={clsx(isBeside ? 'h-full' : 'w-full', 'center gap-4', !isBeside && 'flex-col')}
-        as="ul"
+        as='ul'
         id='toolbar'
         axis={isBeside ? 'x' : 'y'}
         values={toolsOrder}
@@ -181,6 +182,7 @@ function Toolbar() {
     </div>
   );
 }
+
 
 function OptionFade({ children }: {
   children: React.JSX.Element;
@@ -227,6 +229,7 @@ function OptionBtn({ itemProps, item, isDragging }: OptionBtn) {
       id={item}
       value={item}
       {...itemProps}
+      layoutDependency={isOpen}
     >
       <div
         onPointerEnter={() => {
@@ -299,12 +302,12 @@ function OptionBar() {
             isBeside ? 'h-full flex-row' : 'w-full flex-col',
             isStart ? 'items-start' : 'items-end',
           )}
-          as="ul"
+          as='ul'
           axis={isBeside ? 'x' : 'y'}
           values={items}
           onReorder={op => setToolOptionsOrder(tool, op)}
         >
-          <AnimatePresence mode='popLayout'>
+          <AnimatePresence mode='wait'>
             {items.map(item => <OptionBtn key={item} item={item} itemProps={itemProps} isDragging={isDragging} />)}
           </AnimatePresence>
         </Reorder.Group>
