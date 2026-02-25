@@ -9,7 +9,7 @@ import AddCart from './addCartClient';
 import ItemsLists from './listImtes';
 import { getAuth } from '@/app/actions/user/utilities/authentication';
 import { isFavorite } from '@/app/actions/itemActions/favorite';
-import { Box, Flex, Text } from '@chakra-ui/react';
+import { Box, Flex, Text, Container } from '@chakra-ui/react';
 
 type Props = {
   params: Promise<{
@@ -35,7 +35,15 @@ export default async function ItemPage({ params }: Props) {
 
   return (
     <MainNavgation>
-      <Flex mt={5} w="full" alignItems="center" justify="center" gap={5}>
+      <Flex
+        justifyContent="center"
+        alignItems="flex-start"
+        gap={8}
+        pt={10}
+        maxW="container.xl"
+        mx="auto"
+        px={4}
+      >
         {item ? (
           <LeftImage
             bottomImage={item.itemImage}
@@ -58,17 +66,33 @@ export default async function ItemPage({ params }: Props) {
 
 function RightInfo({ item }: { item: DetailedItemInfo | null }) {
   return (
-    <Box w="fit-content" maxW="lg" borderRadius="2xl" bg="white" textWrap="wrap" css={{ wordBreak: "break-all" }}>
-      <Text mb={4} fontSize="2xl" fontWeight="bold" color="gray.900">{item?.title}</Text>
+    <Box maxW={'80vh'} w="full">
+      <Text mb={4} fontSize="2xl" fontWeight="bold" color="gray.900">
+        {item?.title}
+      </Text>
       <Tag tag={item?.tag ?? []} rating={item?.star ?? 0} />
-      <Flex></Flex>
       <AddCart item={item} />
 
-      <Box mt={6} css={{ "& > *": { marginTop: "0.5rem", marginBottom: "0.5rem" } }} lineHeight="relaxed" color="gray.700">
-        <Text fontSize="lg" fontWeight="bold" color="gray.900">商品説明</Text>
-        <Box h={40} w="full" overflow="hidden" borderRadius="md" borderWidth={1} borderColor="gray.200" bg="gray.50" p={3}>
-          <Text css={{ display: "-webkit-box", WebkitLineClamp: 6, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{item?.explanation}</Text>
-        </Box>
+      <Box
+        mt={6}
+        css={{ '& > *': { marginTop: '0.5rem', marginBottom: '0.5rem' } }}
+        lineHeight="relaxed"
+        color="gray.700"
+      >
+        <Text fontSize="lg" fontWeight="bold" color="gray.900">
+          商品説明
+        </Text>
+
+        <Text
+          css={{
+            display: '-webkit-box',
+            WebkitLineClamp: 6,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
+        >
+          {item?.explanation}
+        </Text>
       </Box>
     </Box>
   );
@@ -93,7 +117,15 @@ function StarRating({ rating }: { rating: number }) {
           <Box fontSize="xl" color="gray.300">
             <PiStarFill />
           </Box>
-          <Box position="absolute" top={0} zIndex={10} overflow="hidden" textIndent={0} fontSize="xl" color="yellow.400">
+          <Box
+            position="absolute"
+            top={0}
+            zIndex={10}
+            overflow="hidden"
+            textIndent={0}
+            fontSize="xl"
+            color="yellow.400"
+          >
             <FaStarHalf />
           </Box>
         </Box>
@@ -106,13 +138,22 @@ const Tag = ({ tag, rating }: { tag: string[]; rating: number }) => {
   return (
     <Flex mb={4} wrap="wrap" alignItems="center" gap={4}>
       <StarRating rating={rating} />
-      <Text as="span" fontSize="sm" color="gray.600">({rating})</Text>
+      <Text as="span" fontSize="sm" color="gray.600">
+        ({rating})
+      </Text>
       <Flex wrap="wrap" alignItems="center" gap={2}>
         {tag.map((e, k) => (
           <Box
             as="span"
             key={k}
-            borderRadius="full" bg="gray.300" px={2} py={1} fontSize="sm" fontWeight="medium" color="gray.800" boxShadow="sm"
+            borderRadius="full"
+            bg="gray.300"
+            px={2}
+            py={1}
+            fontSize="sm"
+            fontWeight="medium"
+            color="gray.800"
+            boxShadow="sm"
           >
             {e}
           </Box>
