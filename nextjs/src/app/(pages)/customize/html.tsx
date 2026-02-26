@@ -105,7 +105,6 @@ function useElementSize<T extends HTMLElement>() {
 
 type ReorderItemProps = {
   itemProps: {
-    layout: true | 'position' | undefined;
     className: string;
     transition: Transition<any>;
     onDragStart: () => void;
@@ -120,7 +119,6 @@ function useReorderGroup() {
   const [isDragging, setIsDragging] = useState(false);
   const groupRef = useRef<HTMLDivElement>(null!);
   const itemProps = {
-    layout: 'position' as 'position',
     className: clsx('pointer-events-auto', isDragging && 'cursor-grabbing z-50'),
     transition: isDragging ? TRANSITION : { layout: { duration: 0 } },
     onDragStart: () => setIsDragging(true),
@@ -130,8 +128,6 @@ function useReorderGroup() {
   }
   return { itemProps, isDragging, groupRef };
 }
-
-
 
 interface ToolBtnProps extends ReorderItemProps {
   item: ToolType;
@@ -147,6 +143,7 @@ function ToolBtn({ itemProps, item, isDragging }: ToolBtnProps) {
       id={item}
       value={item}
       {...itemProps}
+      layout='position'
       as='div'
     >
       <motion.button
@@ -212,17 +209,12 @@ function OptionBtn({ itemProps, item, isDragging }: OptionBtn) {
   const [isHovering, setIsHovering] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!disabled && !isHovering) {
-      setIsOpen(false);
-    }
-  }, [disabled, isHovering]);
-
-  useEffect(() => {
     if (isDragging) {
-      setIsOpen(false);
       setIsHovering(false);
+    } else if (!disabled && !isHovering) {
+      setIsOpen(false);
     }
-  }, [isDragging]);
+  }, [disabled, isHovering, isDragging]);
 
   return (
     <Reorder.Item
@@ -231,14 +223,17 @@ function OptionBtn({ itemProps, item, isDragging }: OptionBtn) {
       value={item}
       {...itemProps}
       layoutDependency={isOpen}
+      layout
       as='div'
     >
       <div
         onPointerEnter={() => {
+          if (isDragging) return;
           setIsHovering(true);
-          if (!isDragging) setIsOpen(true);
+          setIsOpen(true);
         }}
         onPointerLeave={() => {
+          if (isDragging) return;
           setIsHovering(false);
           if (!disabled) setIsOpen(false);
         }}
@@ -247,7 +242,7 @@ function OptionBtn({ itemProps, item, isDragging }: OptionBtn) {
           'px-0 overflow-hidden',
           !isDragging && 'transition-all duration-300'
         )}
-        style={isOpen && !isDragging
+        style={isOpen
           ? { width: size.width, height: size.height }
           : { width: undefined, height: undefined }
         }
@@ -266,7 +261,7 @@ function OptionBtn({ itemProps, item, isDragging }: OptionBtn) {
           </AnimatePresence>
         </div>
       </div>
-    </Reorder.Item>
+    </Reorder.Item >
   );
 }
 
