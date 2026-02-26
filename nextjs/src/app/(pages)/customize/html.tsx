@@ -110,7 +110,7 @@ type ReorderItemProps = {
     transition: Transition<any>;
     onDragStart: () => void;
     onDragEnd: () => void;
-    dragConstraints: RefObject<HTMLUListElement>;
+    dragConstraints: RefObject<HTMLDivElement>;
     dragElastic: number;
   };
   isDragging: boolean;
@@ -118,9 +118,9 @@ type ReorderItemProps = {
 
 function useReorderGroup() {
   const [isDragging, setIsDragging] = useState(false);
-  const groupRef = useRef<HTMLUListElement>(null!);
+  const groupRef = useRef<HTMLDivElement>(null!);
   const itemProps = {
-    layout: true as true,
+    layout: 'position' as 'position',
     className: clsx('pointer-events-auto', isDragging && 'cursor-grabbing z-50'),
     transition: isDragging ? TRANSITION : { layout: { duration: 0 } },
     onDragStart: () => setIsDragging(true),
@@ -147,6 +147,7 @@ function ToolBtn({ itemProps, item, isDragging }: ToolBtnProps) {
       id={item}
       value={item}
       {...itemProps}
+      as='div'
     >
       <motion.button
         className={clsx(BTN, 'transform transition-transform duration-150', isTool ? 'scale-120' : !isDragging && 'hover:scale-110 cursor-pointer')}
@@ -170,7 +171,7 @@ function Toolbar() {
       <Reorder.Group
         ref={groupRef}
         className={clsx(isBeside ? 'h-full' : 'w-full', 'center gap-4', !isBeside && 'flex-col')}
-        as='ul'
+        as='div'
         id='toolbar'
         axis={isBeside ? 'x' : 'y'}
         values={toolsOrder}
@@ -230,6 +231,7 @@ function OptionBtn({ itemProps, item, isDragging }: OptionBtn) {
       value={item}
       {...itemProps}
       layoutDependency={isOpen}
+      as='div'
     >
       <div
         onPointerEnter={() => {
@@ -296,18 +298,18 @@ function OptionBar() {
       <div >
         <Reorder.Group
           ref={groupRef}
+          as='div'
           id='optionbar'
           className={clsx(
             'text-neutral-100 flex justify-center gap-4 p-1',
             isBeside ? 'h-full flex-row' : 'w-full flex-col',
             isStart ? 'items-start' : 'items-end',
           )}
-          as='ul'
           axis={isBeside ? 'x' : 'y'}
           values={items}
           onReorder={op => setToolOptionsOrder(tool, op)}
         >
-          <AnimatePresence mode='wait'>
+          <AnimatePresence initial={false}>
             {items.map(item => <OptionBtn key={item} item={item} itemProps={itemProps} isDragging={isDragging} />)}
           </AnimatePresence>
         </Reorder.Group>
