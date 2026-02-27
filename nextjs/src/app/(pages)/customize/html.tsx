@@ -1,24 +1,20 @@
 'use client';
 
-import { Dispatch, RefObject, SetStateAction, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useSetting, useHistory, useTools, useOther } from './store';
 import { TOOL_MAP, type OptionType, type ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
 import { LuRedo2, LuUndo2, LuSave } from 'react-icons/lu';
-import { motion, AnimatePresence, Reorder, type Transition } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';
 import Setting from './setting';
 
 const BTN = 'w-10 h-10 min-w-10 min-h-10 2xl:w-12 2xl:h-12 2xl:min-w-12 2xl:min-h-12 center bg-zinc-700 rounded-3xl';
 const OTHER_BTN = clsx(BTN, 'transform transition-all duration-100');
 const OTHER_BTN_ABLE = 'cursor-pointer active:scale-90 pointer-events-auto';
-
-const TRANSITION: Transition<any> = {
-  layout: { duration: 0.2, ease: 'easeOut' }
-}
-
 
 function OtherTools() {
   const { trigger, setTrigger } = useOther.getState();
@@ -103,172 +99,109 @@ function useElementSize<T extends HTMLElement>() {
   return { ref, size };
 }
 
-type ReorderItemProps = {
-  itemProps: {
-    className: string;
-    transition: Transition<any>;
-    onDragStart: () => void;
-    onDragEnd: () => void;
-    dragConstraints: RefObject<HTMLDivElement>;
-    dragElastic: number;
-  };
-  isDragging: boolean;
+interface ToolBtnProps extends SortableRenderProps {
+  t: ToolType;
 }
 
-function useReorderGroup() {
-  const [isDragging, setIsDragging] = useState(false);
-  const groupRef = useRef<HTMLDivElement>(null!);
-  const itemProps = {
-    className: clsx('pointer-events-auto', isDragging && 'cursor-grabbing z-50'),
-    transition: isDragging ? TRANSITION : { layout: { duration: 0 } },
-    onDragStart: () => setIsDragging(true),
-    onDragEnd: () => setIsDragging(false),
-    dragConstraints: groupRef,
-    dragElastic: 0.03,
-  }
-  return { itemProps, isDragging, groupRef };
-}
-
-interface ToolBtnProps extends ReorderItemProps {
-  item: ToolType;
-}
-
-function ToolBtn({ itemProps, item, isDragging }: ToolBtnProps) {
+function ToolBtn({ t, isDragging, attributes, listeners }: ToolBtnProps) {
   const { tool, setTool } = useTools(useShallow(s => ({ ...s })));
-  const { title, Icon } = TOOL_MAP[item];
-  const isTool = tool === item;
-
+  const { title, Icon } = TOOL_MAP[t];
+  const isTool = tool === t;
   return (
-    <Reorder.Item
-      id={item}
-      value={item}
-      {...itemProps}
-      layout='position'
-      as='div'
+    <button
+      {...attributes}
+      {...listeners}
+      className={clsx(BTN, 'transform transition-transform duration-150', isTool ? 'scale-120' : !isDragging && 'hover:scale-110 cursor-pointer', isDragging && 'cursor-grabbing')}
+      onClick={() => setTool(t)}
+      disabled={isTool}
+      title={title}
     >
-      <motion.button
-        className={clsx(BTN, 'transform transition-transform duration-150', isTool ? 'scale-120' : !isDragging && 'hover:scale-110 cursor-pointer')}
-        onClick={() => setTool(item)}
-        disabled={isTool}
-        title={title}
-      >
-        <Icon />
-      </motion.button>
-    </Reorder.Item>
+      <Icon />
+    </button>
   )
 }
 
 function Toolbar() {
-  const { itemProps, isDragging, groupRef } = useReorderGroup();
   const { toolBarPos, toolsOrder, setToolsOrder } = useSetting(useShallow(s => ({ ...s })));
   const isBeside = toolBarPos === 't' || toolBarPos === 'b';
 
   return (
     <div className={clsx(isBeside ? 'w-full h-13 2xl:h-16' : 'h-full w-13 2xl:w-16', 'center gap-4', !isBeside && 'flex-col')}>
-      <Reorder.Group
-        ref={groupRef}
-        className={clsx(isBeside ? 'h-full' : 'w-full', 'center gap-4', !isBeside && 'flex-col')}
-        as='div'
-        id='toolbar'
-        axis={isBeside ? 'x' : 'y'}
-        values={toolsOrder}
-        onReorder={setToolsOrder}
-      >
-        {toolsOrder.map(item => <ToolBtn key={item} item={item} itemProps={itemProps} isDragging={isDragging} />)}
-      </Reorder.Group>
+      <div className={clsx(isBeside ? 'h-full' : 'w-full', 'center gap-4', !isBeside && 'flex-col')}>
+        <Dnd
+          id='toolbar'
+          isBeside={isBeside}
+          setItems={setToolsOrder}
+          items={toolsOrder}
+        >
+          {toolsOrder.map(t => (
+            <SortableItem key={t} id={t} >{
+              props => <ToolBtn t={t} {...props} />
+            }</SortableItem>
+          ))}
+        </Dnd>
+      </div>
       <OtherTools />
     </div>
   );
 }
 
-
-function OptionFade({ children }: {
-  children: React.JSX.Element;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, transition: { duration: 0.05 } }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.05 } }}
-    >
-      {children}
-    </motion.div>
-  )
+interface OptionBtnProps extends SortableRenderProps {
+  op: OptionType;
 }
 
-interface OptionBtn extends ReorderItemProps {
-  item: OptionType;
-}
-
-function OptionBtn({ itemProps, item, isDragging }: OptionBtn) {
+function OptionBtn({ op, isDragging, attributes, listeners, disabled, setDisabled }: OptionBtnProps) {
   const { ref, size } = useElementSize<HTMLDivElement>();
-  const { Icon, Children } = OPTIONS_MAP[item];
-
-  const [disabled, setDisabled] = useState<boolean>(false);
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isHovering, setIsHovering] = useState<boolean>(false);
+  const { Icon, Children } = OPTIONS_MAP[op];
+
+  useEffect(() => {
+    if (!disabled && !isHovering) {
+      setIsOpen(false);
+    }
+  }, [disabled, isHovering]);
 
   useEffect(() => {
     if (isDragging) {
-      setIsHovering(false);
-    } else if (!disabled && !isHovering) {
       setIsOpen(false);
+      setIsHovering(false);
     }
-  }, [disabled, isHovering, isDragging]);
+  }, [isDragging]);
 
   return (
-    <Reorder.Item
-      dragListener={!disabled}
-      id={item}
-      value={item}
-      {...itemProps}
-      layoutDependency={isOpen}
-      layout
-      as='div'
+    <div
+      {...attributes}
+      {...listeners}
+      onPointerEnter={() => {
+        setIsHovering(true);
+        if (!isDragging) setIsOpen(true);
+      }}
+      onPointerLeave={() => {
+        setIsHovering(false);
+        if (!disabled) setIsOpen(false);
+      }}
+      className={clsx(
+        BTN,
+        'px-0 overflow-hidden',
+        !isDragging && 'transition-all duration-300'
+      )}
+      style={isOpen && !isDragging
+        ? { width: size.width, height: size.height }
+        : { width: undefined, height: undefined }
+      }
     >
-      <div
-        onPointerEnter={() => {
-          if (isDragging) return;
-          setIsHovering(true);
-          setIsOpen(true);
-        }}
-        onPointerLeave={() => {
-          if (isDragging) return;
-          setIsHovering(false);
-          if (!disabled) setIsOpen(false);
-        }}
-        className={clsx(
-          BTN,
-          'px-0 overflow-hidden',
-          !isDragging && 'transition-all duration-300'
-        )}
-        style={isOpen
-          ? { width: size.width, height: size.height }
-          : { width: undefined, height: undefined }
-        }
-      >
-        <div ref={ref} className='p-3'>
-          <AnimatePresence mode='wait'>
-            {isOpen ? (
-              <OptionFade key='children'>
-                <Children setDisabled={setDisabled} />
-              </OptionFade>
-            ) : (
-              <OptionFade key='icon'>
-                <Icon />
-              </OptionFade>
-            )}
-          </AnimatePresence>
-        </div>
+      <div ref={ref} className='p-3'>
+        <AnimatePresence mode='wait'>
+          {isOpen ? <Children setDisabled={setDisabled} /> : <Icon />}
+        </AnimatePresence>
       </div>
-    </Reorder.Item >
+    </div>
   );
 }
-
 function OptionBar() {
   const { tool } = useTools(useShallow(s => ({ ...s })));
   const { toolBarPos, optionBarPos, optionsOrder, setToolOptionsOrder } = useSetting(useShallow(s => ({ ...s })));
-  const { itemProps, isDragging, groupRef } = useReorderGroup();
   const items = optionsOrder[tool];
   const isBeside = optionBarPos === 't' || optionBarPos === 'b';
   const isStart = optionBarPos === 't' || optionBarPos === 'l';
@@ -290,24 +223,27 @@ function OptionBar() {
 
   return (
     <div className={containerClasses}>
-      <div >
-        <Reorder.Group
-          ref={groupRef}
-          as='div'
-          id='optionbar'
-          className={clsx(
-            'text-neutral-100 flex justify-center gap-4 p-1',
-            isBeside ? 'h-full flex-row' : 'w-full flex-col',
-            isStart ? 'items-start' : 'items-end',
-          )}
-          axis={isBeside ? 'x' : 'y'}
-          values={items}
-          onReorder={op => setToolOptionsOrder(tool, op)}
-        >
-          <AnimatePresence initial={false}>
-            {items.map(item => <OptionBtn key={item} item={item} itemProps={itemProps} isDragging={isDragging} />)}
-          </AnimatePresence>
-        </Reorder.Group>
+      <div className={clsx(
+        'text-neutral-100 flex justify-center gap-4 p-1',
+        isBeside ? 'h-full flex-row' : 'w-full flex-col',
+        isStart ? 'items-start' : 'items-end',
+      )}>
+        <AnimatePresence>
+          <Dnd
+            id='optionbar'
+            isBeside={isBeside}
+            setItems={e => setToolOptionsOrder(tool, e)}
+            items={items}
+          >
+            <AnimatePresence>
+              {items.map(o => (
+                <SortableItem key={o} id={o}>
+                  {props => <OptionBtn op={o} {...props} />}
+                </SortableItem>
+              ))}
+            </AnimatePresence>
+          </Dnd>
+        </AnimatePresence>
       </div>
     </div>
   );
