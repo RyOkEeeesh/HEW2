@@ -21,10 +21,10 @@ export async function info() {
 
   const userByIdResult = await getUserByUserId({ userId: au.data });
   const [avatar, userResult] = await Promise.all([
-    getAvatar(userByIdResult?.data?.avatorImage ?? undefined),
+    getAvatar(userByIdResult?.avatorImage ?? undefined),
     getUserNameByUserId({ userId: au.data }),
   ]);
-  const user = userResult.data;
+  const user = userResult;
 
   return {
     avatar: avatar,
@@ -56,7 +56,7 @@ export async function getBuyHistory(min: number, limit: number) {
   }[] = [];
 
   await Promise.all(
-    t.map(async (e) => {
+    t.map(async e => {
       const im = await getImage([
         'user',
         String(e.imageUrl.userid ?? ''),

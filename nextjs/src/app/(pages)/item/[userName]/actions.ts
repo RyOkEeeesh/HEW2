@@ -1,25 +1,23 @@
-"use server";
-import "server-only";
+'use server';
+import 'server-only';
 
-import { getAvatar } from "@/app/actions/user/utilities/getavator";
-import { findUserByNickname, getUserByUserName } from "@/app/actions/_sqlcall/user";
+import { getAvatar } from '@/app/actions/user/utilities/getavator';
+import { findUserByNickname, getUserByUserName } from '@/app/actions/_sqlcall/user';
 
 export interface UserProfile {
   avatar: string;
   name: string;
   bio: string;
 }
-export async function getProfile(params: {
-  userName: string;
-}): Promise<UserProfile | undefined> {
+export async function getProfile(params: { userName: string }): Promise<UserProfile | undefined> {
   const [av, user] = await Promise.all([
-    getAvatar((await getUserByUserName({nickName: params.userName}))?.data?.avatorImage ?? undefined),
+    getAvatar((await getUserByUserName({ nickName: params.userName }))?.avatorImage ?? undefined),
     findUserByNickname(params.userName),
   ]);
   if (!av || !user) return undefined;
   return {
     avatar: av,
     name: user.nickName,
-    bio: user.introduction ?? "",
+    bio: user.introduction ?? '',
   };
 }

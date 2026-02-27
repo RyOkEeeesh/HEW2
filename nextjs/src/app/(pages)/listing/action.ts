@@ -1,19 +1,16 @@
-"use server";
-import { getItem, getItemsByUserId } from "@/app/actions/_sqlcall/item";
-import { getAuth } from "@/app/actions/user/utilities/authentication";
-import { ItemView } from "@/app/types/item";
-import { getImage } from "@/app/actions/user/utilities/getImage";
-import { getUserNameByUserId } from "@/app/actions/_sqlcall/user";
-import "server-only";
-import { readDatabase, writeDatabase } from "@/app/lib/_sql/sqlConnect";
-import { categories, products, tags } from "@/app/lib/_sql/_schema";
-import { eq } from "drizzle-orm";
-import { redirect } from "next/navigation";
-import { like } from "drizzle-orm";
+'use server';
+import 'server-only';
+import { getItemsByUserId } from '@/app/actions/_sqlcall/item';
+import { getAuth } from '@/app/actions/user/utilities/authentication';
+import { getImage } from '@/app/actions/user/utilities/getImage';
 
-export async function getMyItems(): Promise<
-  { image: string; id: string }[] | undefined
-> {
+import { readDatabase, writeDatabase } from '@/app/lib/_sql/sqlConnect';
+import { categories, products, tags } from '@/app/lib/_sql/_schema';
+import { eq } from 'drizzle-orm';
+import { redirect } from 'next/navigation';
+import { like } from 'drizzle-orm';
+
+export async function getMyItems(): Promise<{ image: string; id: string }[] | undefined> {
   const auth = await getAuth();
   if (!auth.data) return undefined;
 
@@ -25,25 +22,19 @@ export async function getMyItems(): Promise<
     id: auth.data,
     isShare: { isShare: true, userid: auth.data },
   });
-  const getAll = [get?.data, getd?.data];
+  const getAll = [get, getd];
   if (!getAll || getAll.length == 0) return undefined;
 
   const re = await Promise.all(
     getAll.flatMap(
-      (arr) =>
-        arr?.map(async (e) => {
-          const igResult = await getImage([
-            "user",
-            `${e.creatorID}`,
-            `${e.productID}`,
-            "main.png",
-          ]);
-          let image: string = "null";
-          if (igResult && igResult.error == null && igResult.data)
-            image = igResult.data;
+      arr =>
+        arr?.map(async e => {
+          const igResult = await getImage(['user', `${e.creatorID}`, `${e.productID}`, 'main.png']);
+          let image: string = 'null';
+          if (igResult && igResult.error == null && igResult.data) image = igResult.data;
           return {
             image: image,
-            id: e.publicID || "",
+            id: e.publicID || '',
           };
         }) || [],
     ),
@@ -59,15 +50,14 @@ export async function openStore(params: {
   publicID: string;
 }) {
   const auth = await getAuth();
-  if (!auth.data) return { errMessage: "ログインしてください" };
+  if (!auth.data) return { errMessage: 'ログインしてください' };
   const getProduct = await readDatabase.query.products.findFirst({
     where: (e, { eq }) => eq(e.publicID, params.publicID),
   });
-  if (!getProduct) return { errMessage: "商品が見つかりません" };
-  if (getProduct.creatorID !== auth.data)
-    return { errMessage: "権限がありません" };
+  if (!getProduct) return { errMessage: '商品が見つかりません' };
+  if (getProduct.creatorID !== auth.data) return { errMessage: '権限がありません' };
 
-  let redirectPath = "";
+  let redirectPath = '';
   try {
     await writeDatabase
       .update(products)
@@ -80,9 +70,7 @@ export async function openStore(params: {
       .where(eq(products.publicID, params.publicID));
     // タグの処理
     // 既存のタグを削除
-    await writeDatabase
-      .delete(tags)
-      .where(eq(tags.productID, getProduct.productID));
+    await writeDatabase.delete(tags).where(eq(tags.productID, getProduct.productID));
     // 新しいタグを追加
     for (const tag of params.tagsString) {
       const getCategory = await readDatabase.query.categories.findFirst({
@@ -106,20 +94,20 @@ export async function openStore(params: {
     });
     // Set redirect path (encode to avoid invalid header characters)
     if (userName && getProduct) {
-      const encodedNick = encodeURIComponent(userName.nickName || "");
-      const encodedName = encodeURIComponent(params.name || "");
+      const encodedNick = encodeURIComponent(userName.nickName || '');
+      const encodedName = encodeURIComponent(params.name || '');
       redirectPath = `/item/${encodedNick}/${encodedName}`;
     }
   } catch (e) {
     console.log(e);
-    return { errMessage: "エラーが発生しました" };
+    return { errMessage: 'エラーが発生しました' };
   }
 
   // Perform redirect outside of try-catch
   if (redirectPath) {
     redirect(redirectPath);
   }
-  return { errMessage: "" };
+  return { errMessage: '' };
 }
 
 export async function getImageByPublicId(params: { id: string }) {
@@ -132,12 +120,9 @@ export async function getImageByPublicId(params: { id: string }) {
       where: (e, { eq }) => eq(e.publicID, params.id),
     });
     if (!e) return;
-    return await getImage([
-      "user",
-      `${e.creatorID}`,
-      `${e.productID}`,
-      "main.png",
-    ]).then((e) => e.data);
+    return await getImage(['user', `${e.creatorID}`, `${e.productID}`, 'main.png']).then(
+      e => e.data,
+    );
   } catch (e) {
     console.log(e);
     return;
@@ -153,9 +138,9 @@ export async function searchTagsAction(query: string) {
       .where(like(categories.name, `%${query}%`))
       .limit(10);
 
-    return results.map((r) => r.name);
+    return results.map(r => r.name);
   } catch (error) {
-    console.error("Error searching tags:", error);
+    console.error('Error searching tags:', error);
     return [];
   }
 }

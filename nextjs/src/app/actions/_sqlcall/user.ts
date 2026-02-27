@@ -29,11 +29,7 @@ export async function getAllUsers() {
     })
     .from(users);
 }
-export async function getPurchaseHistory(params: {
-  id: number;
-  min: number;
-  max: number;
-}) {
+export async function getPurchaseHistory(params: { id: number; min: number; max: number }) {
   const result = await readDatabase
     .select({
       imageUrl: {
@@ -56,15 +52,9 @@ export async function getPurchaseHistory(params: {
     .innerJoin(delivery, eq(sales.salesID, delivery.salesID))
     .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
     .innerJoin(deliveryStatus, eq(delivery.status, deliveryStatus.statusID))
-    .innerJoin(
-      productDetails,
-      eq(salesDetails.productDetailID, productDetails.productDetailID),
-    )
+    .innerJoin(productDetails, eq(salesDetails.productDetailID, productDetails.productDetailID))
     .innerJoin(products, eq(productDetails.productID, products.productID))
-    .innerJoin(
-      deliveryCompany,
-      eq(delivery.companyID, deliveryCompany.companyID),
-    )
+    .innerJoin(deliveryCompany, eq(delivery.companyID, deliveryCompany.companyID))
     .where(and(eq(sales.userID, params.id), eq(sales.isCart, false)))
     .groupBy(
       sales.salesID,
@@ -83,19 +73,15 @@ export async function getPurchaseHistory(params: {
 }
 
 export async function findUserByEmail(email: string) {
-  const result = await readDatabase
-    .select()
-    .from(users)
-    .where(eq(users.email, email));
-  return result.length > 0 ? result[0] : null;
+  const result = await readDatabase.select().from(users).where(eq(users.email, email));
+  if (result.length > 1) return null;
+  return result.length == 0 ? undefined : result[0];
 }
 
 export async function findUserByNickname(nickname: string) {
-  const result = await readDatabase
-    .select()
-    .from(users)
-    .where(eq(users.nickName, nickname));
-  return result.length > 0 ? result[0] : null;
+  const result = await readDatabase.select().from(users).where(eq(users.nickName, nickname));
+  if (result.length > 1) return null;
+  return result.length == 0 ? undefined : result[0];
 }
 
 /**
@@ -151,23 +137,14 @@ export async function createUser(params: { password: string; email: string }) {
   }
 }
 
-export async function validateUserLogin(params: {
-  email: string;
-  password: string;
-}) {
-  const result = await readDatabase
-    .select()
-    .from(users)
-    .where(eq(users.email, params.email));
+export async function validateUserLogin(params: { email: string; password: string }) {
+  const result = await readDatabase.select().from(users).where(eq(users.email, params.email));
 
   if (result.length === 0) {
     return false;
   }
 
-  const isPasswordValid = await bcrypt.compare(
-    params.password,
-    result[0].password,
-  );
+  const isPasswordValid = await bcrypt.compare(params.password, result[0].password);
   return isPasswordValid;
 }
 
@@ -175,10 +152,7 @@ export async function validateUserLogin(params: {
  * ニックネームを更新する関数
  * 新しいニックネームが既に使用されていないかチェックし、更新する
  */
-export async function updateNickname(params: {
-  userId: number;
-  newNickname: string;
-}) {
+export async function updateNickname(params: { userId: number; newNickname: string }) {
   // 新しいニックネームが既に使用されていないかチェック
   const existing = await findUserByNickname(params.newNickname);
 
@@ -196,30 +170,17 @@ export async function updateNickname(params: {
   return result.length > 0 ? result[0] : null;
 }
 
-type getUserIdByEmailreqOk = {
-  data: number;
-  error: null;
-};
-type getUserIdByEmailreqEr = {
-  data: null | number[];
-  error: string;
-};
-type getUserIdByEmailType = getUserIdByEmailreqOk | getUserIdByEmailreqEr;
-
-export async function getUserIdByEmail(params: {
-  email: string;
-}): Promise<getUserIdByEmailType> {
+export async function getUserIdByEmail(params: { email: string }) {
   try {
     const result = await readDatabase
       .select({ id: users.id })
       .from(users)
       .where(eq(users.email, params.email));
-    if (result.length > 1 || !result[0]) {
-      return { data: result.map(e => e.id), error: 'Multiple IDs' };
-    }
-    return { data: result[0].id, error: null };
+    if (result.length > 1 || !result[0]) throw new Error('Multiple IDs');
+    return result.length == 0 ? undefined : result[0].id;
   } catch (err) {
-    return { data: null, error: `${err}` };
+    console.log(err);
+    return null;
   }
 }
 export async function getUserByUserId(params: { userId: number }) {
@@ -228,9 +189,10 @@ export async function getUserByUserId(params: { userId: number }) {
     const result = await readDatabase.query.users.findFirst({
       where: (e, { eq }) => eq(e.id, r),
     });
-    return { data: result, error: null };
+    return result;
   } catch (err) {
-    return { data: null, error: err };
+    console.log(err);
+    return null;
   }
 }
 export async function getUserByUserName(params: { nickName: string }) {
@@ -239,24 +201,22 @@ export async function getUserByUserName(params: { nickName: string }) {
     const result = await readDatabase.query.users.findFirst({
       where: (e, { eq }) => eq(e.nickName, r),
     });
-    return { data: result, error: null };
+    return result;
   } catch (err) {
-    return { data: null, error: err };
+    console.log(err);
+    return null;
   }
 }
 export async function getUserNameByUserId(params: { userId: number }) {
   try {
-    const result = await readDatabase
-      .select()
-      .from(users)
-      .where(eq(users.id, params.userId));
+    const result = await readDatabase.select().from(users).where(eq(users.id, params.userId));
     if (result.length >= 2) {
-      return { data: null, error: 'multipleUsers' };
+      throw new Error('multipleUsers');
     }
-    return { data: result[0], error: null };
+    return result[0];
   } catch (err) {
     console.log(err);
-    return { data: null, error: err };
+    return null;
   }
 }
 export async function getUserIntroduction(params: { id: number }) {
@@ -264,23 +224,28 @@ export async function getUserIntroduction(params: { id: number }) {
     .select({ introduction: users.introduction })
     .from(users)
     .where(eq(users.id, params.id));
-  if (result.length > 1 || !result[0]) {
+  const t = result.filter((e): e is { introduction: string } => e.introduction != null);
+  if (t.length > 1) {
+    console.log('err:introduction');
     return null;
   }
-  return result[0];
+  return t.length == 0 ? undefined : t;
 }
-export async function getUserPrefecture(params: { id: number }) {
+export async function getUserPrefecture(params: { id: number }): Promise<
+  | {
+      pref: number;
+    }[]
+  | undefined
+> {
   const result = await readDatabase
     .select({ pref: users.prefecture })
     .from(users)
     .where(eq(users.id, params.id));
-  return result;
+  const t = result.filter((e): e is { pref: number } => e.pref != null);
+  return t.length === 0 ? undefined : t;
 }
 
-export async function updateEmail(params: {
-  userId: number;
-  newEmail: string;
-}) {
+export async function updateEmail(params: { userId: number; newEmail: string }) {
   const existing = await findUserByEmail(params.newEmail);
   if (existing && existing.id !== params.userId) {
     throw new Error('このメールアドレスは既に使用されています');
@@ -295,10 +260,7 @@ export async function updateEmail(params: {
   return result.length > 0 ? result[0] : null;
 }
 
-export async function updateIntroduction(params: {
-  userId: number;
-  newIntroduction: string;
-}) {
+export async function updateIntroduction(params: { userId: number; newIntroduction: string }) {
   const result = await writeDatabase
     .update(users)
     .set({ introduction: params.newIntroduction })

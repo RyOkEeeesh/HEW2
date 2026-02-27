@@ -1,45 +1,22 @@
-"use server";
-import "server-only";
+'use server';
+import 'server-only';
 import {
   getItemByUserAndProductName,
   findProductDetails,
   getItemTags,
   createProductDetails,
-} from "@/app/actions/_sqlcall/item";
-import { getAvatar } from "@/app/actions/user/utilities/getavator";
-import { getImage } from "@/app/actions/user/utilities/getImage";
-import { getAuth } from "@/app/actions/user/utilities/authentication";
-import { signOut } from "@/auth";
-import { getAllMaterials } from "@/app/actions/_sqlcall/material";
-import { addOrUpdateCartItem } from "@/app/actions/_sqlcall/cart";
-import { readDatabase } from "@/app/lib/_sql/sqlConnect";
-import { count, desc } from "drizzle-orm";
-import { favorite } from "@/app/lib/_sql/_schema";
+} from '@/app/actions/_sqlcall/item';
+import { getAvatar } from '@/app/actions/user/utilities/getavator';
+import { getImage } from '@/app/actions/user/utilities/getImage';
+import { getAuth } from '@/app/actions/user/utilities/authentication';
+import { signOut } from '@/auth';
+import { getAllMaterials } from '@/app/actions/_sqlcall/material';
+import { addOrUpdateCartItem } from '@/app/actions/_sqlcall/cart';
+import { readDatabase } from '@/app/lib/_sql/sqlConnect';
+import { count, desc } from 'drizzle-orm';
+import { favorite } from '@/app/lib/_sql/_schema';
+import { ItemInfoType } from './type';
 
-export type itemInfoType = {
-  productID: number;
-  title: string;
-  explanation: string;
-  tag: string[];
-  amount: number;
-  itemImage: string[];
-  material: {
-    materialID: number;
-    size: {
-      width: number;
-      height: number;
-      depth: number;
-    };
-    materialName: string;
-    amount: number;
-    stock: number;
-  }[];
-  user: {
-    userName: string;
-    userImage: string;
-  };
-  star: number;
-};
 const getFavorite = async (productID: number) => {
   const [i, all] = await Promise.all([
     readDatabase.query.favorite.findMany({
@@ -73,51 +50,35 @@ const getFavorite = async (productID: number) => {
 export async function itemInfo(params: {
   userName: string;
   productName: string;
-}): Promise<itemInfoType | null> {
+}): Promise<ItemInfoType | null> {
   // 1. アイテム情報取得と初期バリデーション
   const items = await getItemByUserAndProductName({
     name: params.userName,
     productName: params.productName,
   });
-  console.log(items.data);
-  if (items.error || !items.data || items.data.length === 0) {
-    console.log(items.error);
-    return null;
-  }
-  if (items.data.length > 1) {
-    console.error(`複数のアイテムが見つかりました:`, items.data);
-    return null;
-  }
 
-  const item = items.data[0];
-  const { T_products: product, T_users: user } = item;
+  if (!items) return null;
+  const { T_products: product, T_users: user } = items;
 
   if (!product || !user) return null;
 
   // 2. 並列処理で複数のデータを同時取得
-  const [tagResult, imageResult, userImage, material, star] = await Promise.all(
-    [
-      getItemTags({ productID: product.productID }),
-      getImage([
-        "user/",
-        user.id.toString(),
-        product.productID.toString(),
-        "main.png",
-      ]),
-      getAvatar(user.avatorImage ?? undefined),
-      getAllMaterials(),
-      getFavorite(product.productID),
-    ],
-  );
+  const [tagResult, imageResult, userImage, material, star] = await Promise.all([
+    getItemTags({ productID: product.productID }),
+    getImage(['user/', user.id.toString(), product.productID.toString(), 'main.png']),
+    getAvatar(user.avatorImage ?? undefined),
+    getAllMaterials(),
+    getFavorite(product.productID),
+  ]);
 
   // 3. エラーチェック
   if (
-    tagResult.error ||
+    !tagResult ||
     imageResult.error ||
     !imageResult.data ||
     !userImage ||
     !material ||
-    material.error
+    !material
   ) {
     return null;
   }
@@ -129,13 +90,12 @@ export async function itemInfo(params: {
     title: product.name,
     explanation: product.description,
     tag:
-      tagResult.data
-        ?.map((e) => e.T_categories?.name)
-        .filter((name): name is string => name != null) ?? [],
+      tagResult?.map(e => e.T_categories?.name).filter((name): name is string => name != null) ??
+      [],
     amount: product.amount ?? 0,
     itemImage: [imageResult.data],
     material:
-      material.data?.map((m) => ({
+      material?.map(m => ({
         materialID: m.T_items.itemID,
         size: {
           width: Number(m.T_size.width),
@@ -159,32 +119,31 @@ export async function addCartServerAction(params: {
   itemID: number;
 }) {
   const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: "/" });
+  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
   if (au.error != null) return null;
-  const prd = await getItemByUserAndProductName({
+  const oprd = await getItemByUserAndProductName({
     name: params.userName,
     productName: params.productName,
   });
-  if (prd.error || prd.data == null || prd.data.length != 1) return;
-  const oprd = prd.data[0];
+  if (!oprd) return;
+
   const isProd = await findProductDetails({
     productID: oprd.T_products.productID,
     objectID: params.itemID,
   });
 
-  if (isProd.error) return;
+  if (isProd == null) return;
   let productDetailID: number;
 
-  if (isProd.data && isProd.data.length > 0) {
-    productDetailID = isProd.data[0].productDetailID;
+  if (isProd != undefined) {
+    productDetailID = isProd.productDetailID;
   } else {
     const generate = await createProductDetails({
       productID: oprd.T_products.productID,
       objectID: params.itemID,
     });
-
-    if (generate.error || !generate.data) return;
-    productDetailID = generate.data.productDetailID;
+    if (!generate) return;
+    productDetailID = generate.productDetailID;
   }
 
   await addOrUpdateCartItem({

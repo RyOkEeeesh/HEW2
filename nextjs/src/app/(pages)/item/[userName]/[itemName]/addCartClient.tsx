@@ -1,10 +1,11 @@
 'use client';
 import { redirect } from 'next/navigation';
-import { addCartServerAction, itemInfoType } from './action';
+import { addCartServerAction } from './action';
 import { useState } from 'react';
 import { JapaneseYen } from 'lucide-react';
+import { ItemInfoType } from './type';
 
-export default function AddCart({ item }: { item: itemInfoType | null }) {
+export default function AddCart({ item }: { item: ItemInfoType | null }) {
   const [material, setMaterial] = useState(0);
   const [login, setLogin] = useState<boolean>(false);
   const click = async () => {
@@ -19,7 +20,7 @@ export default function AddCart({ item }: { item: itemInfoType | null }) {
       userName: item.user.userName,
       productName: item.title,
       itemID: item.material[material].materialID,
-    }).then((res) => {
+    }).then(res => {
       if (res == null) {
         setLogin(true);
         return;
@@ -61,9 +62,7 @@ export default function AddCart({ item }: { item: itemInfoType | null }) {
         className="mb-3 rounded-full bg-amber-400 px-8 py-2 text-2xl font-semibold text-white shadow-md transition hover:bg-amber-500"
       >
         カートに入れる
-        {login ? (
-          <span className="block text-sm text-red-400">ログインしてください</span>
-        ) : null}
+        {login ? <span className="block text-sm text-red-400">ログインしてください</span> : null}
       </button>
     </div>
   );

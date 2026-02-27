@@ -1,10 +1,6 @@
 'use client';
 
-import {
-  chengeProfile,
-  getBuyHistory,
-  info,
-} from '@/app/actions/user/userInfo/action';
+import { chengeProfile, getBuyHistory, info } from '@/app/actions/user/userInfo/action';
 import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { JapaneseYen } from 'lucide-react';
 import { Session } from 'next-auth';
@@ -38,12 +34,7 @@ export default function Info() {
       {status === 'authenticated' ? (
         <div className="nv w-full bg-gray-100 px-4 py-8">
           <div className="mx-auto max-w-2xl rounded-lg bg-white shadow-sm">
-            <Prof
-              session={session}
-              status={status}
-              setChAMI={setChAMI}
-              chAMI={chAMI}
-            />
+            <Prof session={session} status={status} setChAMI={setChAMI} chAMI={chAMI} />
             <Pref />
             <Paym />
             <Hist session={session} status={status} />
@@ -121,9 +112,7 @@ function Prof({
             className="object-cover object-center"
             unoptimized
           />
-        ) : (
-          <></>
-        )}
+        ) : null}
       </div>
       <div className="flex-1">
         <div>
@@ -166,9 +155,7 @@ function Prof({
               className="w-full rounded border p-2"
             />
           ) : (
-            <div className="text-gray-800">
-              {intr?.d || '自己紹介文がここに表示されます'}
-            </div>
+            <div className="text-gray-800">{intr?.d || '自己紹介文がここに表示されます'}</div>
           )}
         </div>
       </div>
@@ -255,13 +242,7 @@ function Hist({ status }: { session: Session; status: string }) {
           >
             {/* 商品画像プレースホルダー */}
             <div className="relative h-20 w-20 shrink-0 rounded bg-gray-300">
-              <Image
-                fill
-                className="object-contain"
-                src={order.img}
-                alt=""
-                unoptimized
-              />
+              <Image fill className="object-contain" src={order.img} alt="" unoptimized />
             </div>
 
             {/* 注文情報 */}

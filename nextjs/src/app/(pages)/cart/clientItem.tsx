@@ -1,100 +1,15 @@
 'use client';
-import Image from 'next/image';
-import ItemViewPoint from '@/app/lib/@ItemViewStyle/page';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
-import { ItemView } from '@/app/types/item';
 import { JapaneseYen, Trash2, X } from 'lucide-react';
+import Image from 'next/image';
 import { useState } from 'react';
-import { CartSummary } from './CartSummary';
-import {
-  changeCartMaterial,
-  getCart,
-  getMaterialsField,
-  ItemInfo,
-  updateCart,
-  updateCartPrice,
-} from './action';
+import { changeCartMaterial, getMaterialsField, updateCart, updateCartPrice } from './action';
+import { ItemInfo, Material } from './type';
 
-export default function CartClient({
-  initialCartItems,
-  initialRecommendations,
-  initialDeliveryCompanies,
-  initialLikeDelivery,
-}: {
-  initialCartItems: ItemInfo[] | undefined;
-  initialRecommendations: ItemView[] | undefined;
-  initialDeliveryCompanies:
-    | {
-        companyID: number;
-        companyName: string | null;
-        value: number | null;
-      }[]
-    | undefined;
-  initialLikeDelivery: { like: number | null }[] | undefined;
-}) {
-  const [cartItems, setCartItems] = useState<ItemInfo[] | undefined>(
-    initialCartItems,
-  );
-  const [item] = useState<ItemView[] | undefined>(initialRecommendations);
-
-  const updateC = () => {
-    getCart().then(result => {
-      setCartItems(result);
-    });
-  };
-
-  return (
-    <MainNavgation isLoginWindow={true}>
-      <div className="nv flex flex-col items-center pt-10">
-        <div className="flex w-full flex-col items-center justify-center gap-10 lg:flex-row lg:items-start">
-          <div className="flex h-full w-full flex-col gap-5 rounded-lg lg:w-auto">
-            {cartItems?.length ? (
-              cartItems.map((item, i) => (
-                <ItemList key={i} item={item} funcUpdate={updateC} />
-              ))
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center">
-                <p className="text-2xl">カートには何も入っていません</p>
-              </div>
-            )}
-          </div>
-          <CartSummary
-            cartItems={cartItems}
-            initialDeliveryCompanies={initialDeliveryCompanies}
-            initialLikeDelivery={initialLikeDelivery}
-          />
-        </div>
-
-        <div className="mx-5 mt-8 w-[65%] rounded-xl border-0 bg-white p-4">
-          <h2 className="mb-3 text-2xl font-semibold text-black">おすすめ</h2>
-
-          <div className="mb-5 h-1 w-full bg-amber-300"></div>
-
-          <ItemViewPoint items={item} isValue={false} isExplanation={false} />
-        </div>
-      </div>
-    </MainNavgation>
-  );
-}
-
-function ItemList({
-  item,
-  funcUpdate,
-}: {
-  item: ItemInfo;
-  funcUpdate: () => void;
-}) {
+export default function ItemList({ item, funcUpdate }: { item: ItemInfo; funcUpdate: () => void }) {
   const [isSupporting, setIsSupporting] = useState(false);
   const [supportPrice, setSupportPrice] = useState(0);
   const [showMaterials, setShowMaterials] = useState(false);
-  const [materialList, setMaterialList] = useState<
-    {
-      itemID: number;
-      materialName: string;
-      price: number;
-      size: { wid: number; hed: number; dep: number };
-    }[]
-  >([]);
+  const [materialList, setMaterialList] = useState<Material[]>([]);
 
   const basePrice = item.productAmount + item.objectAmount;
   const currentSupport = item.price - basePrice;
@@ -144,19 +59,9 @@ function ItemList({
       return;
     }
     const res = await getMaterialsField();
-    if (res.data) {
-      const transformedData = res.data.map(item => ({
-        itemID: item.T_items.itemID,
-        materialName: item.T_material.name,
-        price: item.T_items.amount,
-        size: {
-          wid: Number(item.T_size.width),
-          hed: Number(item.T_size.height),
-          dep: Number(item.T_size.depth),
-        },
-      }));
-      setMaterialList(transformedData);
-      console.log(transformedData);
+    if (res) {
+      setMaterialList(res);
+      console.log(res);
       setShowMaterials(true);
     }
   };
@@ -244,10 +149,7 @@ function ItemList({
                   min={0}
                 />
                 {/* No Determine button */}
-                <button
-                  onClick={closeSupport}
-                  className="rounded bg-gray-400 px-2 py-1 text-white"
-                >
+                <button onClick={closeSupport} className="rounded bg-gray-400 px-2 py-1 text-white">
                   X
                 </button>
               </div>
@@ -268,9 +170,7 @@ function ItemList({
             <p className="flex items-center">
               {basePrice}
               {currentSupport > 0 && (
-                <span className="ml-1 text-base text-gray-600">
-                  {` + ${currentSupport}`}
-                </span>
+                <span className="ml-1 text-base text-gray-600">{` + ${currentSupport}`}</span>
               )}
             </p>
           </div>
@@ -285,13 +185,8 @@ function ItemList({
             >
               -
             </button>
-            <span className="mx-2 font-medium text-gray-800">
-              {item.amount}
-            </span>
-            <button
-              onClick={() => apF({ quantity: 1 })}
-              className="px-2 text-xl text-black"
-            >
+            <span className="mx-2 font-medium text-gray-800">{item.amount}</span>
+            <button onClick={() => apF({ quantity: 1 })} className="px-2 text-xl text-black">
               +
             </button>
           </div>

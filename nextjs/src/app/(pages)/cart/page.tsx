@@ -1,10 +1,6 @@
-import {
-  getCart,
-  getDeliveryCompanyServerAction,
-  getLikeDeliveryServerAction,
-} from "./action";
-import { getItemServerAction } from "@/app/actions/itemActions/getItemServerAction";
-import CartClient from "./CartClient";
+import { getCart, getDeliveryCompanyServerAction, getLikeDeliveryServerAction } from './action';
+import { getItemServerAction } from '@/app/actions/itemActions/getItemServerAction';
+import CartClient from './cartClient';
 
 export default async function Home() {
   const [cartItems, recommendations, deliveryCompanies, likeDelivery] = await Promise.all([
@@ -23,4 +19,3 @@ export default async function Home() {
     />
   );
 }
-

@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
-import MainNavigation from "@/app/lib/@MainNavgation/page";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { getImageByPublicId, openStore, searchTagsAction } from "./action";
-import SelectItem from "./selextImtem";
-import { descriptionZod, priceZod, tagType, tagZod, titleZod } from "./types";
-import { AlertCircle, Plus, TagIcon, X } from "lucide-react";
-import Image from "next/image";
-import z from "zod";
+import MainNavigation from '@/app/lib/@MainNavgation/page';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { getImageByPublicId, openStore, searchTagsAction } from './action';
+import SelectItem from './selextImtem';
+import { descriptionZod, priceZod, tagType, tagZod, titleZod } from './types';
+import { Plus, TagIcon, X } from 'lucide-react';
+import Image from 'next/image';
+import z from 'zod';
 
 export default function OpenStorePage({ publicID }: { publicID?: string }) {
-  const [name, setName] = useState<string>("");
-  const [description, setDescription] = useState<string>("");
+  const [name, setName] = useState<string>('');
+  const [description, setDescription] = useState<string>('');
   const [category, setCategory] = useState<tagType[]>([]);
   const [value, setValue] = useState<number>(0);
-  const [errMessage, setErrMessage] = useState<string>("");
+  const [errMessage, setErrMessage] = useState<string>('');
   const [isActiveSentButton, setIsActiveSentButton] = useState<boolean>(true);
   const [image, setImage] = useState<string | undefined>();
   const [isSelect, setIsSelect] = useState<{
@@ -26,7 +26,7 @@ export default function OpenStorePage({ publicID }: { publicID?: string }) {
     setIsActiveSentButton(false);
 
     try {
-      if (!isSelect.selectItem) throw new Error("デザインを選択してください");
+      if (!isSelect.selectItem) throw new Error('デザインを選択してください');
       titleZod.parse(name);
       descriptionZod.parse(description);
       priceZod.parse(value);
@@ -56,9 +56,7 @@ export default function OpenStorePage({ publicID }: { publicID?: string }) {
   useEffect(() => {
     if (isSelect.selectItem) {
       const t = async () => {
-        setImage(
-          (await getImageByPublicId({ id: isSelect.selectItem! })) ?? undefined,
-        );
+        setImage((await getImageByPublicId({ id: isSelect.selectItem! })) ?? undefined);
       };
       t();
     }
@@ -68,15 +66,12 @@ export default function OpenStorePage({ publicID }: { publicID?: string }) {
     <MainNavigation>
       <div className="nv relative w-full">
         {isSelect.isActiveWindow ? (
-          <SelectItem
-            isSelect={isSelect}
-            setIsSelect={setIsSelect}
-          ></SelectItem>
+          <SelectItem isSelect={isSelect} setIsSelect={setIsSelect}></SelectItem>
         ) : null}
         <div className="nv -z-10 flex w-full items-center justify-center gap-10">
           <button
             className="flex size-96 cursor-pointer flex-col items-center justify-center gap-5 rounded-4xl border-4 border-[#B1B1B1] bg-[#F5F6F2] p-5"
-            onClick={() => setIsSelect((e) => ({ ...e, isActiveWindow: true }))}
+            onClick={() => setIsSelect(e => ({ ...e, isActiveWindow: true }))}
           >
             {isSelect.selectItem && image ? (
               <div className="relative size-full">
@@ -102,7 +97,7 @@ export default function OpenStorePage({ publicID }: { publicID?: string }) {
               <input
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={e => setName(e.target.value)}
                 placeholder="商品名"
                 className="relative h-full w-full border-[#FFAE46] bg-transparent caret-[#FFAE46] outline-none hover:border-b-2 focus:border-b-2 active:border-b-2"
               />
@@ -110,7 +105,7 @@ export default function OpenStorePage({ publicID }: { publicID?: string }) {
             <div>
               <textarea
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={e => setDescription(e.target.value)}
                 placeholder="商品詳細"
                 className="relative z-20 h-full w-full resize-none border-[#FFAE46] bg-transparent caret-[#FFAE46] outline-none hover:border-b-2 focus:border-b-2 active:border-b-2"
               />
@@ -123,7 +118,7 @@ export default function OpenStorePage({ publicID }: { publicID?: string }) {
               <input
                 type="number"
                 value={value}
-                onChange={(e) => setValue(Number(e.target.value))}
+                onChange={e => setValue(Number(e.target.value))}
                 className="border-b-2 border-[#FFAE46] outline-none"
               />
             </div>
@@ -145,7 +140,7 @@ function Tag({
   tags: tagType[] | undefined;
   setTags: Dispatch<SetStateAction<tagType[]>>;
 }) {
-  const [currentTag, setCurrentTag] = useState("");
+  const [currentTag, setCurrentTag] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([]);
 
   const handleSearchTags = async (query: string) => {
@@ -163,7 +158,7 @@ function Tag({
 
     if (trimmed && !tags?.includes(trimmed)) {
       setTags([...(tags || []), trimmed]);
-      setCurrentTag("");
+      setCurrentTag('');
       setSuggestions([]);
     }
   };
@@ -174,11 +169,11 @@ function Tag({
         <input
           type="text"
           value={currentTag}
-          onChange={(e) => handleSearchTags(e.target.value)}
+          onChange={e => handleSearchTags(e.target.value)}
           className="relative w-full border-[#FFAE46] bg-transparent caret-[#FFAE46] outline-none hover:border-b-2 focus:border-b-2 active:border-b-2"
           placeholder="タグ"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
+          onKeyDown={e => {
+            if (e.key === 'Enter') {
               e.preventDefault();
               handleAddTag(currentTag);
             }
@@ -197,7 +192,7 @@ function Tag({
       {/* サジェスト */}
       {suggestions.length > 0 && (
         <ul className="animate-in fade-in zoom-in-95 absolute z-50 mt-2 max-h-48 w-full overflow-y-auto rounded-xl border border-gray-100 bg-white py-2 shadow-xl duration-200">
-          {suggestions.map((suggestion) => (
+          {suggestions.map(suggestion => (
             <li
               key={suggestion}
               onClick={() => handleAddTag(suggestion)}
@@ -211,7 +206,7 @@ function Tag({
       )}
 
       <div className="mt-3 flex w-full max-w-96 flex-wrap gap-2">
-        {tags?.map((tag) => (
+        {tags?.map(tag => (
           <div
             key={tag}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#D9D9D9] px-3 py-1 text-sm font-medium"
@@ -219,7 +214,7 @@ function Tag({
             {tag}
             <button
               type="button"
-              onClick={() => setTags(tags?.filter((t) => t !== tag))}
+              onClick={() => setTags(tags?.filter(t => t !== tag))}
               className="cursor-pointer transition-colors hover:text-red-400"
             >
               <X size={16} />
@@ -227,9 +222,7 @@ function Tag({
           </div>
         ))}
         {tags?.length === 0 && (
-          <span className="py-1 text-sm text-gray-400 italic">
-            No tags selected
-          </span>
+          <span className="py-1 text-sm text-gray-400 italic">No tags selected</span>
         )}
       </div>
     </div>

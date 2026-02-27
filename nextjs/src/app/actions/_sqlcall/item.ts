@@ -1,12 +1,6 @@
 'use server';
 import 'server-only';
-import {
-  categories,
-  productDetails,
-  products,
-  tags,
-  users,
-} from '@/app/lib/_sql/_schema';
+import { categories, productDetails, products, tags, users } from '@/app/lib/_sql/_schema';
 import { readDatabase, writeDatabase } from '@/app/lib/_sql/sqlConnect';
 import { and, eq, like, inArray } from 'drizzle-orm';
 
@@ -31,9 +25,10 @@ export async function getItemsByUserId(params: {
               : eq(products.isShare, false),
         ),
       );
-    return { data: result, error: null };
+    return result.length == 0 ? undefined : result;
   } catch (err) {
     console.log(err);
+    return null;
   }
 }
 export async function getItemByUserAndProductName(params: {
@@ -58,9 +53,11 @@ export async function getItemByUserAndProductName(params: {
             : eq(products.isShare, true),
         ),
       );
-    return { data: result, error: null };
+    if (result.length > 1) throw new Error('multiple');
+    return result.length == 0 ? undefined : result[0];
   } catch (err) {
-    return { data: null, error: err };
+    console.log(err);
+    return null;
   }
 }
 
@@ -95,10 +92,10 @@ export async function getItemTags(params: { productID: number }) {
       .from(tags)
       .leftJoin(categories, eq(tags.categorieID, categories.categoriesID))
       .where(eq(tags.productID, params.productID));
-    return { data: result, error: null };
+    return result.length == 0 ? undefined : result;
   } catch (err) {
     console.error('Error fetching tags:', err);
-    return { data: null, error: err };
+    return null;
   }
 }
 export async function getProductByDetailId(params: { id: number }) {
@@ -107,58 +104,48 @@ export async function getProductByDetailId(params: { id: number }) {
       .select()
       .from(productDetails)
       .where(eq(productDetails.productDetailID, params.id));
-    return { data: result, error: null };
+    return result.length == 0 ? undefined : result;
   } catch (err) {
-    return { data: null, error: err };
+    console.log(err);
+    return null;
   }
 }
-export async function findProductDetails(params: {
-  productID: number;
-  objectID: number;
-}) {
+export async function findProductDetails(params: { productID: number; objectID: number }) {
   try {
-    const result = await readDatabase
-      .select()
-      .from(productDetails)
-      .where(
-        and(
-          eq(productDetails.productID, params.productID),
-          eq(productDetails.object, params.objectID),
-        ),
-      );
-    return { data: result, error: null };
+    const result = readDatabase.query.productDetails.findFirst({
+      where: (e, { and, eq }) =>
+        and(eq(e.productID, params.productID), eq(e.object, params.objectID)),
+    });
+    return result;
   } catch (err) {
-    return { data: null, error: err };
+    console.log(err);
+    return null;
   }
 }
-export async function createProductDetails(params: {
-  productID: number;
-  objectID: number;
-}) {
+export async function createProductDetails(params: { productID: number; objectID: number }) {
   try {
     const result = await writeDatabase
       .insert(productDetails)
       .values({ object: params.objectID, productID: params.productID })
       .returning();
-    return { data: result[0], error: null };
+    if (result.length > 1) throw new Error('multiple');
+    return result[0];
   } catch (err) {
     console.log(err);
-    return { data: null, error: err };
+    return null;
   }
 }
 
-export async function getProductDetailsWithItems(params: {
-  productID: number;
-}) {
+export async function getProductDetailsWithItems(params: { productID: number }) {
   try {
     const result = await readDatabase
       .select()
       .from(productDetails)
       .where(eq(productDetails.productID, params.productID));
-    return { data: result, error: null };
+    return result.length == 0 ? undefined : result;
   } catch (err) {
     console.error('Error fetching product details with items:', err);
-    return { data: null, error: err };
+    return null;
   }
 }
 export async function getItem({
@@ -205,10 +192,7 @@ export async function getItem({
               readDatabase
                 .select({ id: tags.productID })
                 .from(tags)
-                .leftJoin(
-                  categories,
-                  eq(tags.categorieID, categories.categoriesID),
-                )
+                .leftJoin(categories, eq(tags.categorieID, categories.categoriesID))
                 .where(
                   and(
                     StrictTag
@@ -229,10 +213,7 @@ export async function getItem({
             and(
               like(products.name, `%${term}%`),
               isShare.isShare && isShare.userID
-                ? and(
-                    eq(products.isShare, isShare.isShare),
-                    eq(products.creatorID, isShare.userID),
-                  )
+                ? and(eq(products.isShare, isShare.isShare), eq(products.creatorID, isShare.userID))
                 : eq(products.isShare, true),
             ),
           );
@@ -246,19 +227,16 @@ export async function getItem({
       .$dynamic()
       .where(
         isShare.isShare && isShare.userID
-          ? and(
-              eq(products.isShare, isShare.isShare),
-              eq(products.creatorID, isShare.userID),
-            )
+          ? and(eq(products.isShare, isShare.isShare), eq(products.creatorID, isShare.userID))
           : eq(products.isShare, true),
       );
 
     if (conditions.length > 0) query = query.where(and(...conditions));
 
     const result = await query.offset(offset).limit(limit);
-    return { data: result, error: null };
+    return result.length == 0 ? undefined : result;
   } catch (err) {
     console.log(err);
-    return { data: null, error: err };
+    return null;
   }
 }

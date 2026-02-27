@@ -16,5 +16,5 @@ export async function getAvatarAndAuth() {
   const au = await getAuth(true);
   if (!au.data) return;
   const q = await getUserByUserId({ userId: au.data });
-  return await getAvatar(q.data?.avatorImage ?? undefined);
+  return await getAvatar(q?.avatorImage ?? undefined);
 }

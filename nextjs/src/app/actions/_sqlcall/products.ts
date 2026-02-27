@@ -23,9 +23,9 @@ export async function getAvailableMaterials(params: { productID: number }) {
       .innerJoin(products, eq(productDetails.productID, products.productID))
       .where(eq(productDetails.productID, params.productID));
 
-    return { success: true, data: variants };
+    return variants;
   } catch (error) {
     console.error('素材取得エラー:', error);
-    return { success: false, error: '素材の取得に失敗しました', data: [] };
+    return null;
   }
 }

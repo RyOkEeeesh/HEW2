@@ -1,7 +1,7 @@
-"use server";
+'use server';
 
-import { getAuth } from "@/app/actions/user/utilities/authentication";
-import { readDatabase } from "@/app/lib/_sql/sqlConnect";
+import { getAuth } from '@/app/actions/user/utilities/authentication';
+import { readDatabase } from '@/app/lib/_sql/sqlConnect';
 
 export async function ManholeInfo(params: { publicID: string }) {
   const p = await params.publicID;
@@ -17,5 +17,5 @@ export async function isMyManhole(params: { publicID: string }) {
   const ma = await ManholeInfo({ publicID: q });
   // console.log(ma, a);
   if (a.data == ma?.creatorID) return true;
-  return;
+  return false;
 }

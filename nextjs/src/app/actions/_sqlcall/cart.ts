@@ -1,5 +1,5 @@
-"use server";
-import "server-only";
+'use server';
+import 'server-only';
 import {
   delivery,
   material,
@@ -9,9 +9,9 @@ import {
   sales,
   salesDetails,
   size,
-} from "@/app/lib/_sql/_schema";
-import { readDatabase, writeDatabase } from "@/app/lib/_sql/sqlConnect";
-import { eq, and, sql } from "drizzle-orm";
+} from '@/app/lib/_sql/_schema';
+import { readDatabase, writeDatabase } from '@/app/lib/_sql/sqlConnect';
+import { eq, and, sql } from 'drizzle-orm';
 
 export async function getCart(params: { userID: number }) {
   try {
@@ -37,19 +37,16 @@ export async function getCart(params: { userID: number }) {
       .from(sales)
 
       .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
-      .innerJoin(
-        productDetails,
-        eq(salesDetails.productDetailID, productDetails.productDetailID),
-      )
+      .innerJoin(productDetails, eq(salesDetails.productDetailID, productDetails.productDetailID))
       .innerJoin(products, eq(products.productID, productDetails.productID))
       .innerJoin(object, eq(productDetails.object, object.itemID))
       .innerJoin(material, eq(object.materialID, material.materialID))
       .innerJoin(size, eq(object.sizeID, size.sizeID))
       .where(and(eq(sales.userID, params.userID), eq(sales.isCart, true)));
-    return { success: true, data: cartItems };
+    return cartItems.length == 0 ? undefined : cartItems;
   } catch (error) {
-    console.error("カート取得エラー:", error);
-    return { success: false, error: "カートの取得に失敗しました", data: [] };
+    console.error('カート取得エラー:', error);
+    return null;
   }
 }
 
@@ -60,14 +57,12 @@ export async function getCart(params: { userID: number }) {
 export async function addOrUpdateCartItem(params: {
   userID: number;
   productDetailID: number;
-
   action: { quantity: number } | { remove: boolean };
 }) {
   try {
     //カートが存在してるかの確認
     const cartSale = await readDatabase.query.sales.findFirst({
-      where: (s, { and, eq }) =>
-        and(eq(s.userID, params.userID), eq(s.isCart, true)),
+      where: (s, { and, eq }) => and(eq(s.userID, params.userID), eq(s.isCart, true)),
     });
 
     let salesID: number;
@@ -78,7 +73,7 @@ export async function addOrUpdateCartItem(params: {
         .insert(sales)
         .values({
           userID: params.userID,
-          saleDate: new Date().toISOString().split("T")[0],
+          saleDate: new Date().toISOString().split('T')[0],
           isCart: true,
         })
         .returning();
@@ -89,29 +84,24 @@ export async function addOrUpdateCartItem(params: {
 
     const existingItem = await readDatabase.query.salesDetails.findFirst({
       where: (sd, { and, eq }) =>
-        and(
-          eq(sd.salesID, salesID),
-          eq(sd.productDetailID, params.productDetailID),
-        ),
+        and(eq(sd.salesID, salesID), eq(sd.productDetailID, params.productDetailID)),
     });
     const del = async () => {
-      console.log("_sqlCall_cart.ts");
+      console.log('_sqlCall_cart.ts');
       const remove = await writeDatabase
         .delete(salesDetails)
         .where(eq(salesDetails.productDetailID, params.productDetailID));
       return {
         success: true,
         data: remove,
-        message: "正常に削除されました",
+        message: '正常に削除されました',
       };
     };
     if (existingItem) {
-      if ("remove" in params.action && params.action.remove == true)
-        return await del();
-      if ("quantity" in params.action && params.action.quantity != 0) {
+      if ('remove' in params.action && params.action.remove == true) return await del();
+      if ('quantity' in params.action && params.action.quantity != 0) {
         // 既存の商品の数量を更新
-        if (existingItem.quantity + params.action.quantity <= 0)
-          return await del();
+        if (existingItem.quantity + params.action.quantity <= 0) return await del();
         const updated = await writeDatabase
           .update(salesDetails)
           .set({
@@ -123,10 +113,10 @@ export async function addOrUpdateCartItem(params: {
         return {
           success: true,
           data: updated[0],
-          message: "カートを更新しました",
+          message: 'カートを更新しました',
         };
       }
-    } else if (!("remove" in params.action)) {
+    } else if (!('remove' in params.action)) {
       // 新しい商品をカートに追加
       const getprice = await readDatabase.query.productDetails.findFirst({
         with: {
@@ -138,7 +128,7 @@ export async function addOrUpdateCartItem(params: {
       if (!getprice) {
         return {
           success: false,
-          error: "カートの取得に失敗しました",
+          error: 'カートの取得に失敗しました',
           data: [],
         };
       }
@@ -155,14 +145,14 @@ export async function addOrUpdateCartItem(params: {
       return {
         success: true,
         data: inserted[0],
-        message: "カートに追加しました",
+        message: 'カートに追加しました',
       };
     }
   } catch (error) {
-    console.error("addOrUpdateCartItem関数カート追加エラー:", error);
+    console.error('addOrUpdateCartItem関数カート追加エラー:', error);
     return {
       success: false,
-      error: "カートへの追加に失敗しました",
+      error: 'カートへの追加に失敗しました',
       data: null,
     };
   }
@@ -186,8 +176,7 @@ export async function confirmOrder(params: {
     const [cartSale, userDeliv] = await Promise.all([
       readDatabase.query.sales.findFirst({
         columns: { salesID: true },
-        where: (sa, { and, eq }) =>
-          and(eq(sa.userID, params.userID), eq(sa.isCart, true)),
+        where: (sa, { and, eq }) => and(eq(sa.userID, params.userID), eq(sa.isCart, true)),
       }),
       readDatabase.query.users.findFirst({
         columns: {
@@ -197,15 +186,14 @@ export async function confirmOrder(params: {
       }),
     ]);
 
-    if (!cartSale)
-      return { success: false, error: "カートが空です", data: null };
+    if (!cartSale) return { success: false, error: 'カートが空です', data: null };
 
     // salesとdeliveryを同時に更新・挿入
     const [, newDelivery] = await Promise.all([
       writeDatabase
         .update(sales)
         .set({
-          saleDate: new Date().toISOString().split("T")[0],
+          saleDate: new Date().toISOString().split('T')[0],
           isCart: false,
         })
         .where(eq(sales.salesID, cartSale.salesID))
@@ -227,11 +215,11 @@ export async function confirmOrder(params: {
     return {
       success: true,
       data: newDelivery[0].deliveryID,
-      message: "注文が確定しました",
+      message: '注文が確定しました',
     };
   } catch (error) {
-    console.error("チェックアウトエラー:", error);
-    return { success: false, error: "注文の確定に失敗しました", data: null };
+    console.error('チェックアウトエラー:', error);
+    return { success: false, error: '注文の確定に失敗しました', data: null };
   }
 }
 
@@ -255,10 +243,7 @@ export async function updateCartItemPrice(params: {
       })
       .from(sales)
       .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
-      .innerJoin(
-        productDetails,
-        eq(salesDetails.productDetailID, productDetails.productDetailID),
-      )
+      .innerJoin(productDetails, eq(salesDetails.productDetailID, productDetails.productDetailID))
       .innerJoin(object, eq(productDetails.object, object.itemID))
       .where(
         and(
@@ -270,14 +255,14 @@ export async function updateCartItemPrice(params: {
       .limit(1);
 
     if (!cartItem || cartItem.length === 0) {
-      return { success: false, error: "カート内に商品が見つかりません" };
+      return { success: false, error: 'カート内に商品が見つかりません' };
     }
 
     const targetItem = cartItem[0];
     const newSalesDetailPrice = params.newTotalPrice - targetItem.objectAmount;
 
     if (newSalesDetailPrice < 0) {
-      return { success: false, error: "価格が不正です" };
+      return { success: false, error: '価格が不正です' };
     }
 
     await writeDatabase
@@ -285,10 +270,10 @@ export async function updateCartItemPrice(params: {
       .set({ price: newSalesDetailPrice })
       .where(eq(salesDetails.detailsID, targetItem.detailsID));
 
-    return { success: true, message: "価格を更新しました" };
+    return { success: true, message: '価格を更新しました' };
   } catch (error) {
-    console.error("価格更新エラー:", error);
-    return { success: false, error: "価格の更新に失敗しました" };
+    console.error('価格更新エラー:', error);
+    return { success: false, error: '価格の更新に失敗しました' };
   }
 }
 
@@ -303,12 +288,11 @@ export async function changeCartItemVariant(params: {
   try {
     // カートの確認
     const cartSale = await readDatabase.query.sales.findFirst({
-      where: (s, { and, eq }) =>
-        and(eq(s.userID, params.userID), eq(s.isCart, true)),
+      where: (s, { and, eq }) => and(eq(s.userID, params.userID), eq(s.isCart, true)),
     });
 
     if (!cartSale) {
-      return { success: false, error: "カートが見つかりません" };
+      return { success: false, error: 'カートが見つかりません' };
     }
 
     // 更新対象のアイテムを特定
@@ -321,16 +305,13 @@ export async function changeCartItemVariant(params: {
     });
 
     if (!targetItem) {
-      return { success: false, error: "変更対象の商品が見つかりません" };
+      return { success: false, error: '変更対象の商品が見つかりません' };
     }
 
     // 重複チェック（変更後のアイテムが既にカートにあるか）
     const existingNewItem = await readDatabase.query.salesDetails.findFirst({
       where: (sd, { and, eq }) =>
-        and(
-          eq(sd.salesID, cartSale.salesID),
-          eq(sd.productDetailID, params.newProductDetailID),
-        ),
+        and(eq(sd.salesID, cartSale.salesID), eq(sd.productDetailID, params.newProductDetailID)),
     });
 
     if (existingNewItem) {
@@ -360,9 +341,9 @@ export async function changeCartItemVariant(params: {
         .where(eq(salesDetails.detailsID, targetItem.detailsID));
     }
 
-    return { success: true, message: "素材を変更しました" };
+    return { success: true, message: '素材を変更しました' };
   } catch (error) {
-    console.error("バリエーション変更エラー:", error);
-    return { success: false, error: "素材の変更に失敗しました" };
+    console.error('バリエーション変更エラー:', error);
+    return { success: false, error: '素材の変更に失敗しました' };
   }
 }

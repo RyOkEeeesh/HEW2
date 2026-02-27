@@ -36,20 +36,14 @@ export interface OrderHistory {
   items: OrderHistoryItem[];
 }
 
-export async function getOrderHistory(params: { userID: number }): Promise<{
-  success: boolean;
-  data: OrderHistory[];
-  error?: string;
-}> {
+export async function getOrderHistory(params: { userID: number }) {
   try {
     // ユーザーの購入履歴（isCart = false）を取得
     const orders = await readDatabase
       .select({
         salesID: sales.salesID,
         saleDate: sales.saleDate,
-        totalPrice: sql`${salesDetails.price} + ${object.amount}`.mapWith(
-          Number,
-        ),
+        totalPrice: sql`${salesDetails.price} + ${object.amount}`.mapWith(Number),
         quantity: salesDetails.quantity,
         productName: products.name,
         productID: products.productID,
@@ -63,10 +57,7 @@ export async function getOrderHistory(params: { userID: number }): Promise<{
       })
       .from(sales)
       .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
-      .innerJoin(
-        productDetails,
-        eq(salesDetails.productDetailID, productDetails.productDetailID),
-      )
+      .innerJoin(productDetails, eq(salesDetails.productDetailID, productDetails.productDetailID))
       .innerJoin(products, eq(products.productID, productDetails.productID))
       .innerJoin(object, eq(productDetails.object, object.itemID))
       .innerJoin(material, eq(object.materialID, material.materialID))
@@ -77,8 +68,7 @@ export async function getOrderHistory(params: { userID: number }): Promise<{
       .orderBy(desc(sales.salesID));
 
     const groupedOrdersMap = orders.reduce((acc, item) => {
-      const { salesID, saleDate, deliveryStatus, deliveryID, ...productInfo } =
-        item;
+      const { salesID, saleDate, deliveryStatus, deliveryID, ...productInfo } = item;
 
       if (!acc.has(salesID)) {
         acc.set(salesID, {
@@ -119,9 +109,9 @@ export async function getOrderHistory(params: { userID: number }): Promise<{
       }),
     );
     console.log(groupedOrdersMap);
-    return { success: true, data: groupedOrders };
+    return groupedOrders.length == 0 ? undefined : groupedOrders;
   } catch (error) {
     console.error('購入履歴取得エラー:', error);
-    return { success: false, error: '購入履歴の取得に失敗しました', data: [] };
+    return null;
   }
 }

@@ -3,11 +3,12 @@ import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { PiStarFill } from 'react-icons/pi';
 import { FaStarHalf } from 'react-icons/fa';
 import LeftImage from './ItemClient';
-import { itemInfo, itemInfoType } from './action';
+import { itemInfo } from './action';
 import AddCart from './addCartClient';
 import ItemsLists from './listImtes';
 import { getAuth } from '@/app/actions/user/utilities/authentication';
 import { isFavorite } from '@/app/actions/itemActions/favorite';
+import { ItemInfoType } from './type';
 type Props = {
   params: Promise<{
     userName: string;
@@ -53,7 +54,7 @@ export default async function ItemPage({ params }: Props) {
   );
 }
 
-function RightInfo({ item }: { item: itemInfoType | null }) {
+function RightInfo({ item }: { item: ItemInfoType | null }) {
   return (
     <div className="w-fit max-w-lg rounded-2xl bg-white text-wrap wrap-anywhere">
       <p className="mb-4 text-2xl font-bold text-gray-900">{item?.title}</p>
@@ -77,9 +78,7 @@ function StarRating({ rating }: { rating: number }) {
   const hasHalfStar = rating % 1 >= 0.5;
   const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
   const deStar = (num: number, className: string) =>
-    [...Array(num)].map((_, i) => (
-      <PiStarFill key={i} className={className + ' text-xl'} />
-    ));
+    [...Array(num)].map((_, i) => <PiStarFill key={i} className={className + ' text-xl'} />);
   return (
     <div className="flex items-center">
       {deStar(fullStars, 'text-yellow-400')}

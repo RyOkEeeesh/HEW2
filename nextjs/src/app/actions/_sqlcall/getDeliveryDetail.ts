@@ -46,10 +46,7 @@ export interface DeliveryDetail {
   userName: string;
 }
 
-export async function getDeliveryDetail(params: {
-  deliveryID: string;
-  userID: number;
-}): Promise<{
+export async function getDeliveryDetail(params: { deliveryID: string; userID: number }): Promise<{
   success: boolean;
   data: DeliveryDetail | null;
   error?: string;
@@ -59,9 +56,7 @@ export async function getDeliveryDetail(params: {
       .select({
         salesID: sales.salesID,
         saleDate: sales.saleDate,
-        totalPrice: sql`${salesDetails.price} + ${object.amount}`.mapWith(
-          Number,
-        ),
+        totalPrice: sql`${salesDetails.price} + ${object.amount}`.mapWith(Number),
         quantity: salesDetails.quantity,
         productName: products.name,
         productID: products.productID,
@@ -83,22 +78,14 @@ export async function getDeliveryDetail(params: {
       .from(delivery)
       .innerJoin(sales, eq(delivery.salesID, sales.salesID))
       .innerJoin(salesDetails, eq(sales.salesID, salesDetails.salesID))
-      .innerJoin(
-        productDetails,
-        eq(salesDetails.productDetailID, productDetails.productDetailID),
-      )
+      .innerJoin(productDetails, eq(salesDetails.productDetailID, productDetails.productDetailID))
       .innerJoin(products, eq(products.productID, productDetails.productID))
       .innerJoin(users, eq(users.id, products.creatorID))
       .innerJoin(object, eq(productDetails.object, object.itemID))
       .innerJoin(material, eq(object.materialID, material.materialID))
       .innerJoin(size, eq(object.sizeID, size.sizeID))
       .innerJoin(deliveryStatus, eq(delivery.status, deliveryStatus.statusID))
-      .where(
-        and(
-          eq(delivery.deliveryID, params.deliveryID),
-          eq(sales.userID, params.userID),
-        ),
-      );
+      .where(and(eq(delivery.deliveryID, params.deliveryID), eq(sales.userID, params.userID)));
 
     if (orders.length === 0) {
       return { success: false, data: null, error: '詳細が見つかりません' };
