@@ -7,7 +7,6 @@ import { TOOL_MAP, type OptionType, type ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
 import { LuRedo2, LuUndo2, LuSave } from 'react-icons/lu';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';
 import Setting from './setting';
@@ -134,11 +133,13 @@ function Toolbar() {
           setItems={setToolsOrder}
           items={toolsOrder}
         >
-          {toolsOrder.map(t => (
-            <SortableItem key={t} id={t} >{
-              props => <ToolBtn t={t} {...props} />
-            }</SortableItem>
-          ))}
+          {props =>
+            toolsOrder.map(t => (
+              <SortableItem key={t} id={t} {...props}>{
+                props => <ToolBtn t={t} {...props} />
+              }</SortableItem>
+            ))
+          }
         </Dnd>
       </div>
       <OtherTools />
@@ -192,9 +193,7 @@ function OptionBtn({ op, isDragging, attributes, listeners, disabled, setDisable
       }
     >
       <div ref={ref} className='p-3'>
-        <AnimatePresence mode='wait'>
-          {isOpen ? <Children setDisabled={setDisabled} /> : <Icon />}
-        </AnimatePresence>
+        {isOpen ? <Children setDisabled={setDisabled} /> : <Icon />}
       </div>
     </div>
   );
@@ -228,22 +227,20 @@ function OptionBar() {
         isBeside ? 'h-full flex-row' : 'w-full flex-col',
         isStart ? 'items-start' : 'items-end',
       )}>
-        <AnimatePresence>
-          <Dnd
-            id='optionbar'
-            isBeside={isBeside}
-            setItems={e => setToolOptionsOrder(tool, e)}
-            items={items}
-          >
-            <AnimatePresence>
-              {items.map(o => (
-                <SortableItem key={o} id={o}>
-                  {props => <OptionBtn op={o} {...props} />}
-                </SortableItem>
-              ))}
-            </AnimatePresence>
-          </Dnd>
-        </AnimatePresence>
+        <Dnd
+          id='optionbar'
+          isBeside={isBeside}
+          setItems={e => setToolOptionsOrder(tool, e)}
+          items={items}
+        >
+          {props =>
+            items.map(o => (
+              <SortableItem key={o} id={o} {...props}>
+                {props => <OptionBtn op={o} {...props} />}
+              </SortableItem>
+            ))
+          }
+        </Dnd>
       </div>
     </div>
   );

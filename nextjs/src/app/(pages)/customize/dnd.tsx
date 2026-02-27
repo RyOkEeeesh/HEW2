@@ -5,25 +5,27 @@ import { DndContext, closestCenter, DragEndEvent, useSensors, useSensor, Pointer
 import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { restrictToHorizontalAxis, restrictToVerticalAxis, restrictToParentElement } from '@dnd-kit/modifiers';
 import { CSS } from '@dnd-kit/utilities';
-import { motion } from 'framer-motion';
 import { type SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
 
-export type SortableRenderProps = {
+
+
+type DisabledState = {
+  disabled: boolean;
+  setDisabled: Dispatch<SetStateAction<boolean>>;
+}
+
+export interface SortableRenderProps extends DisabledState {
   isDragging: boolean;
   listeners: SyntheticListenerMap | undefined;
   attributes: DraggableAttributes;
-  disabled: boolean;
-  setDisabled: Dispatch<SetStateAction<boolean>>;
 };
 
-type SortableItemProps = {
+interface SortableItemProps extends DisabledState {
   id: string;
   children: (props: SortableRenderProps) => React.JSX.Element;
 }
 
-export function SortableItem({ id, children }: SortableItemProps) {
-  const [disabled, setDisabled] = useState<boolean>(false);
-
+export function SortableItem({ id, disabled, setDisabled, children }: SortableItemProps) {
   const {
     attributes,
     listeners,
@@ -32,7 +34,6 @@ export function SortableItem({ id, children }: SortableItemProps) {
     transition,
     isDragging
   } = useSortable({ id, disabled });
-
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -52,10 +53,12 @@ type DndProps = {
   isBeside: boolean;
   items: string[];
   setItems: (a: any[]) => void;
-  children: React.JSX.Element | React.JSX.Element[];
+  children: (props: DisabledState) => React.JSX.Element[];
 }
 
 export function Dnd({ id, isBeside, setItems, items, children }: DndProps) {
+  const [disabled, setDisabled] = useState<boolean>(false);
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -88,7 +91,7 @@ export function Dnd({ id, isBeside, setItems, items, children }: DndProps) {
         items={items}
         strategy={isBeside ? horizontalListSortingStrategy : verticalListSortingStrategy}
       >
-        {children}
+        {children({ disabled, setDisabled })}
       </SortableContext>
     </DndContext>
   );
