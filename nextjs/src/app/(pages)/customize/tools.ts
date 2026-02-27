@@ -6,7 +6,7 @@ import useWebWorker from './worker';
 import { useHistory, useOther, useTasks, useTools, type History } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RefObject, useEffect, useRef, useState } from 'react';
-import { ThreeEvent } from '@react-three/fiber';
+import { ThreeEvent, type EventHandlers } from '@react-three/fiber';
 import { useShallow } from 'zustand/react/shallow';
 // import { v4 as uuid } from 'uuid';
 
@@ -231,17 +231,9 @@ function useToolOps() {
   return { applySubtraction, getSeparateMeshes };
 }
 
-type Handlers = {
-  onPointerDown: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
-  onPointerUp: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
-  onPointerEnter: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
-  onPointerMove: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
-  onPointerLeave: (e: ThreeEvent<PointerEvent>) => void | Promise<void>;
-};
-
 type ToolHandlerReturn = {
-  editMeshHandlers: Partial<Handlers>;
-  editGroupHandlers: Partial<Handlers>;
+  editMeshHandlers: Partial<EventHandlers>;
+  editGroupHandlers: Partial<EventHandlers>;
 };
 
 export function usePen(
@@ -392,57 +384,65 @@ export function usePen(
 }
 
 export function useBucket(): ToolHandlerReturn {
-  const getMatForPaint = (m: THREE.Mesh) =>
+  const getMat = (m: THREE.Mesh) =>
     (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial;
-  const beforeMatClrMapRef = useRef<Map<string, THREE.Color>>(new Map());
-  const { pushHistory } = useHistory.getState();
 
-  const handlePaintPreview = ({ object }: ThreeEvent<PointerEvent>) => {
-    const { color } = useTools.getState();
-    const mesh = object as THREE.Mesh;
-    const mat = getMatForPaint(mesh);
-    if (!beforeMatClrMapRef.current.has(mesh.uuid))
-      beforeMatClrMapRef.current.set(mesh.uuid, mat.color.clone());
-    mat.color.set(color);
+  const editGroupHandlers = {
+    // 1. Meshに乗った瞬間：元の色を保存してプレビュー色に変える
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      const { color: activeColor } = useTools.getState();
+      const mesh = e.object as THREE.Mesh;
+      const mat = getMat(mesh);
+
+      // すでに保存済み（連続で重なった場合など）でなければ保存
+      if (mesh.userData.originalColor === undefined) {
+        mesh.userData.originalColor = mat.color.clone();
+      }
+      mat.color.set(activeColor);
+    },
+
+    // 2. Meshから外れた瞬間：保存しておいた元の色に戻す
+    onPointerOut: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      const mesh = e.object as THREE.Mesh;
+      const mat = getMat(mesh);
+
+      if (mesh.userData.originalColor) {
+        mat.color.copy(mesh.userData.originalColor);
+        // deleteすることで「プレビュー中ではない」状態に戻す
+        delete mesh.userData.originalColor;
+      }
+    },
+
+    // 3. クリックで確定
+    onPointerDown: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      const { color: activeColor } = useTools.getState();
+      const mesh = e.object as THREE.Mesh;
+      const mat = getMat(mesh);
+
+      // Overした時点で保存されているはずだが、念のため取得
+      const oldColor = mesh.userData.originalColor?.clone() || mat.color.clone();
+      const newColor = new THREE.Color(activeColor);
+
+      if (oldColor.equals(newColor)) return;
+
+      useHistory.getState().pushHistory({
+        undo: () => {
+          getMat(mesh).color.copy(oldColor);
+        },
+        redo: () => {
+          getMat(mesh).color.copy(newColor);
+        },
+      });
+
+      mesh.userData.originalColor = newColor.clone();
+    },
   };
-
-  const handlePaintPreBack = (e: ThreeEvent<PointerEvent>) => {
-    e.stopPropagation();
-    const { color } = useTools.getState();
-    const mesh = e.object as THREE.Mesh;
-    const oldColor = beforeMatClrMapRef.current.get(mesh.uuid);
-    if (!oldColor) return;
-    const mat = getMatForPaint(mesh);
-    mat.color.copy(oldColor as THREE.Color);
-    beforeMatClrMapRef.current.delete(mesh.uuid);
-  };
-
-  const handlePaint = (e: ThreeEvent<PointerEvent>) => {
-    e.stopPropagation();
-    const { color } = useTools.getState();
-    const mesh = e.object as THREE.Mesh;
-    const mat = getMatForPaint(mesh);
-    const oldColor = beforeMatClrMapRef.current.get(mesh.uuid)?.clone() || mat.color.clone();
-    const newColor = new THREE.Color(color);
-    if (oldColor.equals(newColor)) return;
-
-    const command: History = {
-      undo: () => {
-        getMatForPaint(mesh).color.copy(oldColor);
-      },
-      redo: () => {
-        getMatForPaint(mesh).color.copy(newColor);
-      },
-    };
-    pushHistory(command);
-    beforeMatClrMapRef.current.delete(mesh.uuid);
-  };
-  const editGroupHandlers = {};
 
   return { editMeshHandlers: {}, editGroupHandlers };
 }
-
-type SetMeshType = {};
 
 interface HistoryCommand {
   type: MeshType;
@@ -459,28 +459,3 @@ type ClrMapType = {
   center: THREE.Vector2Like;
   color: string;
 };
-
-export function useToolHandler(baseMat: THREE.MeshStandardMaterial) {
-  const editMeshRef = useRef<THREE.Mesh>(null!);
-  const editGroupRef = useRef<THREE.Group>(null!);
-  const preMeshRef = useRef<THREE.Mesh>(null!);
-  const baseConcaveRef = useRef<THREE.Mesh>(null!);
-
-  useEffect(() => {
-    if (!editMeshRef.current) return;
-    baseConcaveRef.current = new THREE.Mesh(editMeshRef.current.geometry.clone(), baseMat.clone());
-    baseConcaveRef.current.userData.type = MeshType.Concave;
-    baseConcaveRef.current.position.copy(editMeshRef.current.position);
-    baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
-    baseConcaveRef.current.updateMatrix();
-    baseConcaveRef.current.updateMatrixWorld();
-    editGroupRef.current.add(baseConcaveRef.current);
-  }, [editMeshRef]);
-
-  const [concaves, setConcaves] = useState<SetMeshType[]>([]);
-  const [history, setHistory] = useState<HistoryCommand | null>(null);
-  const [clrMap, setClrMap] = useState<ClrMapType[]>([]);
-
-
-  return { editMeshRef, editGroupRef, preMeshRef };
-}
