@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { CartSummaryType } from './type';
 import {
   getDeliveryCompanyServerAction,
   getLikeDeliveryServerAction,
   setLikeDeliveryServerAction,
-} from './action';
-import Link from 'next/link';
-import { CartSummaryType } from './type';
+} from '../action';
 
 export function CartSummary({ cartSummary }: { cartSummary: CartSummaryType }) {
   const [delv, setdelv] = useState(cartSummary.initialDeliveryCompanies);

@@ -13,8 +13,13 @@ export interface ItemInfo extends ItemView {
   productAmount: number;
   objectAmount: number;
 }
-export interface Material {
+export interface addProd {
+  userID: number;
+  productID: number;
   itemID: number;
+}
+export interface Material {
+  materialID: number;
   materialName: string;
   price: number;
   size: {
@@ -22,15 +27,4 @@ export interface Material {
     hed: number;
     dep: number;
   };
-}
-export interface CartSummaryType {
-  cartItems: ItemInfo[] | undefined;
-  initialDeliveryCompanies:
-    | {
-        companyID: number;
-        companyName: string | null;
-        value: number | null;
-      }[]
-    | undefined;
-  initialLikeDelivery: { like: number | null }[] | undefined;
 }

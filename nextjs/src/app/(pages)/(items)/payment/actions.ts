@@ -18,7 +18,6 @@ export async function SetCheckoutCart(params: {
 
   const parsed = paymentSchema.safeParse(params);
   if (!parsed.success) {
-    // Return first error message or a general error
     return { success: false, error: parsed.error.issues[0].message };
   }
 

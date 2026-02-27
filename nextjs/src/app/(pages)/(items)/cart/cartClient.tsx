@@ -4,9 +4,10 @@ import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { ItemView } from '@/app/types/item';
 import { useState } from 'react';
 import { CartSummary } from './cartSummary';
-import { getCart } from './action';
 import ItemList from './clientItem';
-import { CartSummaryType, ItemInfo } from './type';
+import { CartSummaryType } from './type';
+import { getCart } from '../action';
+import { ItemInfo } from '../types';
 
 export default function CartClient({
   initialCartItems,
@@ -28,11 +29,7 @@ export default function CartClient({
   const [cartItems, setCartItems] = useState<ItemInfo[] | undefined | null>(initialCartItems);
   const [item] = useState<ItemView[] | undefined>(initialRecommendations);
 
-  const updateC = () => {
-    getCart().then(result => {
-      setCartItems(result);
-    });
-  };
+  const updateC = () => getCart().then(result => setCartItems(result));
 
   return (
     <MainNavgation isLoginWindow={true}>

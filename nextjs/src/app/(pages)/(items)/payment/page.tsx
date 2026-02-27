@@ -1,18 +1,18 @@
 'use client';
 import MainNavgation from '@/app/lib/@MainNavgation/page';
 import { useEffect, useState } from 'react';
-import {
-  getCart,
-  getDeliveryCompanyServerAction,
-  getLikeDeliveryServerAction,
-  setLikeDeliveryServerAction,
-} from '../cart/action';
 import { useRouter } from 'next/navigation';
 import { SetCheckoutCart } from './actions';
 import { useForm } from 'react-hook-form';
 import { PaymentForm, paymentSchema } from './schema';
 import Image from 'next/image';
-import { ItemInfo } from '../cart/type';
+import {
+  getCart,
+  getDeliveryCompanyServerAction,
+  getLikeDeliveryServerAction,
+  setLikeDeliveryServerAction,
+} from '../action';
+import { ItemInfo } from '../types';
 
 const paymentResolver = async (data: PaymentForm) => {
   const result = paymentSchema.safeParse(data);

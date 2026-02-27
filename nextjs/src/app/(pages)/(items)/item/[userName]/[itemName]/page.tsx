@@ -47,14 +47,14 @@ export default async function ItemPage({ params }: Props) {
             initialLiked={isLiked}
           />
         ) : null}
-        <RightInfo item={item} />
+        {item ? <RightInfo item={item} /> : null}
       </div>
       <ItemsLists />
     </MainNavgation>
   );
 }
 
-function RightInfo({ item }: { item: ItemInfoType | null }) {
+function RightInfo({ item }: { item: ItemInfoType }) {
   return (
     <div className="w-fit max-w-lg rounded-2xl bg-white text-wrap wrap-anywhere">
       <p className="mb-4 text-2xl font-bold text-gray-900">{item?.title}</p>

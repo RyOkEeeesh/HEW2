@@ -2,8 +2,9 @@
 import { JapaneseYen, Trash2, X } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
-import { changeCartMaterial, getMaterialsField, updateCart, updateCartPrice } from './action';
-import { ItemInfo, Material } from './type';
+import { changeCartMaterial, updateCart, updateCartPrice } from './action';
+import { ItemInfo, Material } from '../types';
+import { getMaterialsField } from '../action';
 
 export default function ItemList({ item, funcUpdate }: { item: ItemInfo; funcUpdate: () => void }) {
   const [isSupporting, setIsSupporting] = useState(false);
@@ -110,7 +111,7 @@ export default function ItemList({ item, funcUpdate }: { item: ItemInfo; funcUpd
                 {materialList.map((mat, k) => (
                   <button
                     key={k}
-                    onClick={() => selectMaterial(mat.itemID)}
+                    onClick={() => selectMaterial(mat.materialID)}
                     className={`flex w-full flex-col gap-1 rounded p-2 text-left text-sm ${
                       mat.materialName === item.material &&
                       Math.abs(Number(mat.size.wid) - item.size.wid) < 0.01 &&

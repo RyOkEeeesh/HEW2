@@ -1,3 +1,5 @@
+import { Material } from '../../../types';
+
 export type ItemInfoType = {
   productID: number;
   title: string;
@@ -5,17 +7,7 @@ export type ItemInfoType = {
   tag: string[];
   amount: number;
   itemImage: string[];
-  material: {
-    materialID: number;
-    size: {
-      width: number;
-      height: number;
-      depth: number;
-    };
-    materialName: string;
-    amount: number;
-    stock: number;
-  }[];
+  material: Material[];
   user: {
     userName: string;
     userImage: string;

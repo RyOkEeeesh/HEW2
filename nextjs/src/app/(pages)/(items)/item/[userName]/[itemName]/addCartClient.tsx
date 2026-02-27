@@ -1,41 +1,32 @@
 'use client';
-import { redirect } from 'next/navigation';
-import { addCartServerAction } from './action';
 import { useState } from 'react';
 import { JapaneseYen } from 'lucide-react';
 import { ItemInfoType } from './type';
+import { addCartLoginServerAction } from './action';
+import { redirect } from 'next/navigation';
 
-export default function AddCart({ item }: { item: ItemInfoType | null }) {
+export default function AddCart({ item }: { item: ItemInfoType }) {
   const [material, setMaterial] = useState(0);
   const [login, setLogin] = useState<boolean>(false);
   const click = async () => {
     setLogin(false);
     if (item == null) return;
-    // 最初の利用可能なitemIDを取得
     if (!item.material || item.material.length === 0) {
       console.error('利用可能なアイテムがありません');
       return;
     }
-    await addCartServerAction({
-      userName: item.user.userName,
-      productName: item.title,
+    await addCartLoginServerAction({
+      productID: item.productID,
       itemID: item.material[material].materialID,
-    }).then(res => {
-      if (res == null) {
-        setLogin(true);
-        return;
-      }
-      if (res == 200) {
-        redirect('/cart');
-      }
     });
+    redirect('/cart');
   };
   return (
     <div className="flex w-fit flex-col gap-5">
       <div className="flex">
         <JapaneseYen />
         <p className="mb-3 text-xl font-bold text-gray-900">
-          {(item?.amount ?? 0) + (item?.material[material]?.amount ?? 0)}
+          {(item?.amount ?? 0) + (item?.material[material]?.price ?? 0)}
         </p>
       </div>
       <div className="flex w-fit gap-2">
@@ -47,12 +38,12 @@ export default function AddCart({ item }: { item: ItemInfoType | null }) {
           >
             <div className="flex flex-col">
               <p className="text-start">{e.materialName}</p>
-              <p> 高さ:{e.size.height}</p>
-              <p>横幅:{e.size.width}</p>
-              <p>奥行き:{e.size.depth}</p>
+              <p> 高さ:{e.size.hed}</p>
+              <p>横幅:{e.size.wid}</p>
+              <p>奥行き:{e.size.dep}</p>
             </div>
             <div className="flex w-full justify-end">
-              <p className="w-fit border-b-2 px-2">{e.amount}円</p>
+              <p className="w-fit border-b-2 px-2">{e.price}円</p>
             </div>
           </div>
         ))}

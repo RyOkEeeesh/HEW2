@@ -1,21 +1,15 @@
 'use server';
 import 'server-only';
-import {
-  getItemByUserAndProductName,
-  findProductDetails,
-  getItemTags,
-  createProductDetails,
-} from '@/app/actions/_sqlcall/item';
+import { getItemByUserAndProductName, getItemTags } from '@/app/actions/_sqlcall/item';
 import { getAvatar } from '@/app/actions/user/utilities/getavator';
 import { getImage } from '@/app/actions/user/utilities/getImage';
 import { getAuth } from '@/app/actions/user/utilities/authentication';
 import { signOut } from '@/auth';
-import { getAllMaterials } from '@/app/actions/_sqlcall/material';
-import { addOrUpdateCartItem } from '@/app/actions/_sqlcall/cart';
 import { readDatabase } from '@/app/lib/_sql/sqlConnect';
 import { count, desc } from 'drizzle-orm';
 import { favorite } from '@/app/lib/_sql/_schema';
 import { ItemInfoType } from './type';
+import { addCartServerAction, getMaterialsField } from '../../../action';
 
 const getFavorite = async (productID: number) => {
   const [i, all] = await Promise.all([
@@ -36,11 +30,8 @@ const getFavorite = async (productID: number) => {
     exponent: number = 0.4,
   ): number => {
     if (maxLikes <= 0) return 0;
-
     const ratio = Math.min(Math.max(likes / maxLikes, 0), 1);
-
     const boostedRatio = Math.pow(ratio, exponent);
-
     return Math.round(boostedRatio * 5 * 10) / 10;
   };
 
@@ -51,7 +42,6 @@ export async function itemInfo(params: {
   userName: string;
   productName: string;
 }): Promise<ItemInfoType | null> {
-  // 1. アイテム情報取得と初期バリデーション
   const items = await getItemByUserAndProductName({
     name: params.userName,
     productName: params.productName,
@@ -67,24 +57,14 @@ export async function itemInfo(params: {
     getItemTags({ productID: product.productID }),
     getImage(['user/', user.id.toString(), product.productID.toString(), 'main.png']),
     getAvatar(user.avatorImage ?? undefined),
-    getAllMaterials(),
+    getMaterialsField(),
     getFavorite(product.productID),
   ]);
-
   // 3. エラーチェック
-  if (
-    !tagResult ||
-    imageResult.error ||
-    !imageResult.data ||
-    !userImage ||
-    !material ||
-    !material
-  ) {
+  if (tagResult === null || imageResult.error || !imageResult.data || !userImage || !material)
     return null;
-  }
 
   // 4. レスポンス構築
-
   return {
     productID: product.productID,
     title: product.name,
@@ -94,18 +74,7 @@ export async function itemInfo(params: {
       [],
     amount: product.amount ?? 0,
     itemImage: [imageResult.data],
-    material:
-      material?.map(m => ({
-        materialID: m.T_items.itemID,
-        size: {
-          width: Number(m.T_size.width),
-          height: Number(m.T_size.height),
-          depth: Number(m.T_size.depth),
-        },
-        materialName: m.T_material.name,
-        amount: m.T_items.amount,
-        stock: m.T_items.stock,
-      })) ?? [],
+    material: material,
     user: {
       userName: user.nickName,
       userImage,
@@ -113,43 +82,9 @@ export async function itemInfo(params: {
     star: star,
   };
 }
-export async function addCartServerAction(params: {
-  userName: string;
-  productName: string;
-  itemID: number;
-}) {
+export async function addCartLoginServerAction(params: { productID: number; itemID: number }) {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
   if (au.error != null) return null;
-  const oprd = await getItemByUserAndProductName({
-    name: params.userName,
-    productName: params.productName,
-  });
-  if (!oprd) return;
-
-  const isProd = await findProductDetails({
-    productID: oprd.T_products.productID,
-    objectID: params.itemID,
-  });
-
-  if (isProd == null) return;
-  let productDetailID: number;
-
-  if (isProd != undefined) {
-    productDetailID = isProd.productDetailID;
-  } else {
-    const generate = await createProductDetails({
-      productID: oprd.T_products.productID,
-      objectID: params.itemID,
-    });
-    if (!generate) return;
-    productDetailID = generate.productDetailID;
-  }
-
-  await addOrUpdateCartItem({
-    userID: au.data,
-    productDetailID: productDetailID,
-    action: { quantity: 1 },
-  });
-  return 200;
+  addCartServerAction({ userID: au.data, productID: params.productID, itemID: params.itemID });
 }

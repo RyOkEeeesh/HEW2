@@ -1,19 +1,18 @@
 'use server';
 import 'server-only';
+import { getAuth } from '@/app/actions/user/utilities/authentication';
+import { signOut } from '@/auth';
 import { addOrUpdateCartItem, getCart as getCartFromDb } from '@/app/actions/_sqlcall/cart';
+import { getImage } from '@/app/actions/user/utilities/getImage';
+import { getUserNameByUserId } from '@/app/actions/_sqlcall/user';
 import {
   getDeliveryCompany,
   getLikeDelivery,
   setLikeDelivery,
 } from '@/app/actions/_sqlcall/delivery';
-import { getUserNameByUserId } from '@/app/actions/_sqlcall/user';
-import { getAuth } from '@/app/actions/user/utilities/authentication';
-import { getImage } from '@/app/actions/user/utilities/getImage';
-import { updateCartItemPrice } from '@/app/actions/_sqlcall/cart';
-import { signOut } from '@/auth';
-import { getAllMaterials } from '@/app/actions/_sqlcall/material';
+import { ItemInfo, Material } from './types';
 import { createProductDetails, findProductDetails } from '@/app/actions/_sqlcall/item';
-import { ItemInfo, Material } from './type';
+import { getAllMaterials } from '@/app/actions/_sqlcall/material';
 
 export async function getCart() {
   const au = await getAuth();
@@ -70,23 +69,9 @@ export async function getCart() {
     return null;
   }
 }
-export async function updateCart(params: {
-  productDetailID: number;
-  action: { quantity: number } | { remove: boolean };
-}) {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return null;
-  await addOrUpdateCartItem({
-    userID: au.data,
-    productDetailID: params.productDetailID,
-    action: params.action,
-  });
-}
 export async function getDeliveryCompanyServerAction() {
   const r = await getDeliveryCompany();
   if (r) return r;
-  return undefined;
 }
 
 export async function getLikeDeliveryServerAction() {
@@ -97,60 +82,13 @@ export async function getLikeDeliveryServerAction() {
   if (r) return r;
   return undefined;
 }
+
 export async function setLikeDeliveryServerAction(params: { deliveryID: number }) {
   const au = await getAuth();
   if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
   if (au.error != null) return undefined;
 
   await setLikeDelivery({ userid: au.data, deliveryID: params.deliveryID });
-}
-
-export async function updateCartPrice(params: { productDetailID: number; newTotalPrice: number }) {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return { success: false, error: 'Auth failed' };
-
-  return await updateCartItemPrice({
-    userID: au.data,
-    productDetailID: params.productDetailID,
-    newTotalPrice: params.newTotalPrice,
-  });
-}
-
-export async function changeCartMaterial(params: {
-  productID: number;
-  currentProductDetailID: number;
-  newMaterial: number;
-}) {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return { success: false, error: 'Auth failed' };
-
-  await addOrUpdateCartItem({
-    userID: au.data,
-    productDetailID: params.currentProductDetailID,
-    action: { remove: true },
-  });
-  await addCartServerAction({
-    userID: au.data,
-    productID: params.productID,
-    itemID: params.newMaterial,
-  });
-}
-
-export async function getMaterialsField(): Promise<Material[] | undefined> {
-  const q = await getAllMaterials();
-  if (!q) return undefined;
-  return q.map(item => ({
-    itemID: item.T_items.itemID,
-    materialName: item.T_material.name,
-    price: item.T_items.amount,
-    size: {
-      wid: Number(item.T_size.width),
-      hed: Number(item.T_size.height),
-      dep: Number(item.T_size.depth),
-    },
-  }));
 }
 export async function addCartServerAction(params: {
   userID: number;
@@ -176,10 +114,23 @@ export async function addCartServerAction(params: {
     if (!generate) return;
     productDetailID = generate.productDetailID;
   }
-
   await addOrUpdateCartItem({
     userID: params.userID,
     productDetailID: productDetailID,
     action: { quantity: 1 },
   });
+}
+export async function getMaterialsField(): Promise<Material[] | undefined> {
+  const q = await getAllMaterials();
+  if (!q) return undefined;
+  return q.map(item => ({
+    materialID: item.T_items.itemID,
+    materialName: item.T_material.name,
+    price: item.T_items.amount,
+    size: {
+      wid: Number(item.T_size.width),
+      hed: Number(item.T_size.height),
+      dep: Number(item.T_size.depth),
+    },
+  }));
 }
