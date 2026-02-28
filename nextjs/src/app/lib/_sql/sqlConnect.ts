@@ -1,6 +1,7 @@
 // import "server-only";
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
+import { instrumentDrizzleClient } from '@kubiks/otel-drizzle';
 
 const { Pool } = pg;
 const readPool = new Pool({
@@ -33,3 +34,18 @@ export const writeDatabase = drizzle(writePool, {
   schema,
   // logger: true
 });
+console.log(
+  process.env.DB_HOST_R,
+  process.env.DB_PORT_R,
+  process.env.POSTGRES_USER_R,
+  process.env.POSTGRES_PASSWORD_R,
+);
+console.log(
+  process.env.DB_HOST_W,
+  process.env.DB_PORT_W,
+  process.env.POSTGRES_USER_W,
+  process.env.POSTGRES_PASSWORD_W,
+);
+
+instrumentDrizzleClient(readDatabase, { dbSystem: 'postgresql' });
+instrumentDrizzleClient(writeDatabase, { dbSystem: 'postgresql' });

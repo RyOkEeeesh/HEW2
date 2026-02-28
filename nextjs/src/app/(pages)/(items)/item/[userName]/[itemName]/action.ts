@@ -9,6 +9,7 @@ import { count, desc } from 'drizzle-orm';
 import { favorite } from '@/app/lib/_sql/_schema';
 import { ItemInfoType } from './type';
 import { addCartServerAction, getMaterialsField } from '../../../action';
+import { trace } from '@opentelemetry/api';
 
 const getFavorite = async (productID: number) => {
   const [i, all] = await Promise.all([
@@ -41,48 +42,63 @@ export async function itemInfo(params: {
   userName: string;
   productName: string;
 }): Promise<ItemInfoType | null> {
-  const items = await getItemByUserAndProductName({
-    name: params.userName,
-    productName: params.productName,
+  const tracer = trace.getTracer('next-app');
+  return await tracer.startActiveSpan('itemInfo', async span => {
+    try {
+      const items = await getItemByUserAndProductName({
+        name: params.userName,
+        productName: params.productName,
+      });
+
+      if (!items) return null;
+      const { T_products: product, T_users: user } = items;
+
+      if (!product || !user) return null;
+
+      // 2. 並列処理で複数のデータを同時取得
+      const [tagResult, imageResult, userImage, material, star] = await Promise.all([
+        getItemTags({ productID: product.productID }),
+        getImage(['user/', user.id.toString(), product.productID.toString(), 'main.png']),
+        getAvatar(user.avatorImage ?? undefined),
+        getMaterialsField(),
+        getFavorite(product.productID),
+      ]);
+      // 3. エラーチェック
+      if (tagResult === null || imageResult.error || !imageResult.data || !userImage || !material)
+        return null;
+
+      // 4. レスポンス構築
+      return {
+        productID: product.productID,
+        title: product.name,
+        explanation: product.description,
+        tag:
+          tagResult
+            ?.map(e => e.T_categories?.name)
+            .filter((name): name is string => name != null) ?? [],
+        amount: product.amount ?? 0,
+        itemImage: [imageResult.data],
+        material: material,
+        user: {
+          userName: user.nickName,
+          userImage,
+        },
+        star: star,
+      };
+    } finally {
+      span.end();
+    }
   });
-
-  if (!items) return null;
-  const { T_products: product, T_users: user } = items;
-
-  if (!product || !user) return null;
-
-  // 2. 並列処理で複数のデータを同時取得
-  const [tagResult, imageResult, userImage, material, star] = await Promise.all([
-    getItemTags({ productID: product.productID }),
-    getImage(['user/', user.id.toString(), product.productID.toString(), 'main.png']),
-    getAvatar(user.avatorImage ?? undefined),
-    getMaterialsField(),
-    getFavorite(product.productID),
-  ]);
-  // 3. エラーチェック
-  if (tagResult === null || imageResult.error || !imageResult.data || !userImage || !material)
-    return null;
-
-  // 4. レスポンス構築
-  return {
-    productID: product.productID,
-    title: product.name,
-    explanation: product.description,
-    tag:
-      tagResult?.map(e => e.T_categories?.name).filter((name): name is string => name != null) ??
-      [],
-    amount: product.amount ?? 0,
-    itemImage: [imageResult.data],
-    material: material,
-    user: {
-      userName: user.nickName,
-      userImage,
-    },
-    star: star,
-  };
 }
 export async function addCartLoginServerAction(params: { productID: number; itemID: number }) {
-  const au = await getAuth(true);
-  if (!au) return;
-  addCartServerAction({ userID: au, productID: params.productID, itemID: params.itemID });
+  const tracer = trace.getTracer('next-app');
+  return await tracer.startActiveSpan('addCartLoginServerAction', async span => {
+    try {
+      const au = await getAuth(true);
+      if (!au) return;
+      addCartServerAction({ userID: au, productID: params.productID, itemID: params.itemID });
+    } finally {
+      span.end();
+    }
+  });
 }
