@@ -34,10 +34,29 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
   const preMeshRef = useRef<THREE.Mesh>(null!);
   const baseConcaveRef = useRef<THREE.Mesh>(null!);
 
-  const pen = usePen(baseMat, baseConcaveRef, preMeshRef, editGroupRef);
-  const bucket = useBucket();
+  useEffect(() => {
+    if (!editMeshRef.current) return;
+    baseConcaveRef.current = new THREE.Mesh(editMeshRef.current.geometry.clone(), baseMat.clone());
+    baseConcaveRef.current.userData.type = MeshType.Concave;
+    baseConcaveRef.current.position.copy(editMeshRef.current.position);
+    baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
+    baseConcaveRef.current.updateMatrix();
+    baseConcaveRef.current.updateMatrixWorld();
+    editGroupRef.current.add(baseConcaveRef.current);
+  }, [editMeshRef]);
 
   const { tool, color } = useTools(useShallow(s => ({ ...s })));
+
+  const pen = usePen(baseMat, baseConcaveRef, preMeshRef, editGroupRef);
+  const bucket = useBucket();
+  const EMPTY = { editMeshHandlers: {}, editGroupHandlers: {} };
+
+  const { editMeshHandlers, editGroupHandlers } = (() => {
+    if (tool === 'pen') return pen;
+    if (tool === 'bucket') return bucket;
+    return EMPTY;
+  })();
+
   const { trigger, setTrigger } = useOther(useShallow(s => ({ ...s })));
   const { exporter } = useExporter(exportGroupRef.current);
 
@@ -57,12 +76,6 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
     exporter(editMeshRef.current, preMeshRef.current)
       .finally(() => setTrigger(false));
   }, [trigger]);
-
-  const { editMeshHandlers, editGroupHandlers } = useMemo(() => {
-    if (tool === 'pen') return pen;
-    if (tool === 'bucket') return bucket;
-    return { editMeshHandlers: {}, editGroupHandlers: {} }
-  }, [tool]);
 
   return (
     <>

@@ -95,10 +95,10 @@ type ToolsState = {
 const maxClrLen = 5;
 
 const getRandomColor = () => {
-  const letters = '0123456789ABCDEF';
-  let color = '#';
-  for (let i = 0; i < 6; i++) color += letters[Math.floor(Math.random() * 16)];
-  return color;
+  const letters = '0123456789abcdef';
+  const color = ['#'];
+  for (let i = 0; i < 6; i++) color.push(letters[Math.floor(Math.random() * letters.length)]);
+  return color.join('');
 };
 
 export const useTools = create<ToolsState>((set, get) => ({
