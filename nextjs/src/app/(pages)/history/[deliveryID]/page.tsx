@@ -1,5 +1,5 @@
-import { DeliveryDetail } from '@/app/actions/_sqlcall/getDeliveryDetail';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
+import { DeliveryDetail } from '@/database/functions/getDeliveryDetail';
+import { MainNavigation } from '@/app/components';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getDeliveryDetailL } from './action';
@@ -15,11 +15,11 @@ export default async function HistoryDetailPage({
 
   if (!result || !result.success || !result.data) {
     return (
-      <MainNavgation>
+      <MainNavigation>
         <div className="nv flex w-full flex-col items-center justify-center text-center text-3xl">
           <p>商品が見つかりませんでした</p>
         </div>
-      </MainNavgation>
+      </MainNavigation>
     );
   }
 
@@ -42,7 +42,7 @@ export default async function HistoryDetailPage({
   };
 
   return (
-    <MainNavgation>
+    <MainNavigation>
       <div className="nv flex w-full flex-col items-center bg-gray-50/50 p-8 text-black">
         <div className="w-full max-w-4xl">
           {/* パンくずリスト的なナビゲーション */}
@@ -175,6 +175,6 @@ export default async function HistoryDetailPage({
           </div>
         </div>
       </div>
-    </MainNavgation>
+    </MainNavigation>
   );
 }

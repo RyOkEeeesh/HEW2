@@ -1,7 +1,6 @@
 'use client';
-import ItemViewPoint from '@/app/lib/@ItemViewStyle/page';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
-import { ItemView } from '@/app/types/item';
+import { ItemViewPoint, MainNavigation } from '@/app/components';
+import { ItemView } from '@/types/item';
 import { useState } from 'react';
 import { CartSummary } from './cartSummary';
 import ItemList from './clientItem';
@@ -32,7 +31,7 @@ export default function CartClient({
   const updateC = () => getCart().then(result => setCartItems(result));
 
   return (
-    <MainNavgation isLoginWindow={true}>
+    <MainNavigation isLoginWindow={true}>
       <div className="nv flex flex-col items-center pt-10">
         <div className="flex w-full flex-col items-center justify-center gap-10 lg:flex-row lg:items-start">
           <div className="flex h-full w-full flex-col gap-5 rounded-lg lg:w-auto">
@@ -59,6 +58,6 @@ export default function CartClient({
           <ItemViewPoint items={item} isValue={false} isExplanation={false} />
         </div>
       </div>
-    </MainNavgation>
+    </MainNavigation>
   );
 }

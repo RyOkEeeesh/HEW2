@@ -1,6 +1,6 @@
-import "server-only";
-import MainNavgation from "@/app/lib/@MainNavgation/page";
-import ClientRendering from "./clientRendering";
+import 'server-only';
+import { MainNavigation } from '@/app/components';
+import ClientRendering from './clientRendering';
 
 type Props = {
   params: Promise<{
@@ -11,10 +11,10 @@ type Props = {
 export default async function Home({ params }: Props) {
   const t = await params;
   return (
-    <MainNavgation>
+    <MainNavigation>
       <div className="h-auto w-full bg-white">
         <ClientRendering userName={t.userName}></ClientRendering>
       </div>
-    </MainNavgation>
+    </MainNavigation>
   );
 }

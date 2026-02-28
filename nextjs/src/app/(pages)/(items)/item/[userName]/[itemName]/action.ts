@@ -1,12 +1,12 @@
 'use server';
 import 'server-only';
-import { getItemByUserAndProductName, getItemTags } from '@/app/actions/_sqlcall/item';
-import { getAvatar } from '@/app/actions/user/utilities/getavator';
-import { getImage } from '@/app/actions/user/utilities/getImage';
-import { getAuth } from '@/app/actions/user/utilities/authentication';
-import { readDatabase } from '@/app/lib/_sql/sqlConnect';
+import { getItemByUserAndProductName, getItemTags } from '@/database/functions/item';
+import { getAvatar } from '@/actions/user/utilities/getavator';
+import { getImage } from '@/actions/user/utilities/getImage';
+import { getAuth } from '@/actions/user/utilities/authentication';
+import { readDatabase } from '@/database/sqlConnect';
 import { count, desc } from 'drizzle-orm';
-import { favorite } from '@/app/lib/_sql/_schema';
+import { favorite } from '@/database/schema';
 import { ItemInfoType } from './type';
 import { addCartServerAction, getMaterialsField } from '../../../action';
 import { trace } from '@opentelemetry/api';

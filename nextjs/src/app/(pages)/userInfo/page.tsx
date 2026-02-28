@@ -1,7 +1,7 @@
 'use client';
 
-import { chengeProfile, getBuyHistory, info } from '@/app/actions/user/userInfo/action';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
+import { chengeProfile, getBuyHistory, info } from '@/actions/user/userInfo/action';
+import { MainNavigation } from '@/app/components';
 import { JapaneseYen } from 'lucide-react';
 import { Session } from 'next-auth';
 import { useSession } from 'next-auth/react';
@@ -30,7 +30,7 @@ export default function Info() {
   const [chAMI, setChAMI] = useState<chenge>();
 
   return (
-    <MainNavgation isLoginWindow={true}>
+    <MainNavigation isLoginWindow={true}>
       {status === 'authenticated' ? (
         <div className="nv w-full bg-gray-100 px-4 py-8">
           <div className="mx-auto max-w-2xl rounded-lg bg-white shadow-sm">
@@ -43,7 +43,7 @@ export default function Info() {
       ) : (
         <></>
       )}
-    </MainNavgation>
+    </MainNavigation>
   );
 }
 

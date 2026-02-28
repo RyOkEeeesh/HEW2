@@ -1,14 +1,12 @@
 'use client';
 import { Suspense, useEffect, useState } from 'react';
-import MainNavgation from './lib/@MainNavgation/page';
-import Slider from './lib/@slider/page';
-import { createSlider } from './types/slider';
-import { ItemView } from './types/item';
-import ItemViewPoint from './lib/@ItemViewStyle/page';
-import { getItemServerAction } from './actions/itemActions/getItemServerAction';
+import { createSlider } from '@/types/slider';
+import { ItemView } from '@/types/item';
+import { ItemViewPoint, MainNavigation, Slider } from '@/app/components';
+import { getItemServerAction } from '@/actions/itemActions/getItemServerAction';
+import { getFavorites } from '@/actions/itemActions/favorite';
 import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { getFavorites } from './actions/itemActions/favorite';
 
 function HomeContent() {
   const { data: session } = useSession();
@@ -61,10 +59,10 @@ function HomeContent() {
 // メインコンポーネントでSuspenseを使用
 export default function Home() {
   return (
-    <MainNavgation>
+    <MainNavigation>
       <Suspense fallback={<div className="w-full py-10 text-center">Loading...</div>}>
         <HomeContent />
       </Suspense>
-    </MainNavgation>
+    </MainNavigation>
   );
 }

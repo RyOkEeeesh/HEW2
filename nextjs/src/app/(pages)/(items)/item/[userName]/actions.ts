@@ -1,8 +1,8 @@
 'use server';
 import 'server-only';
 
-import { getAvatar } from '@/app/actions/user/utilities/getavator';
-import { findUserByNickname, getUserByUserName } from '@/app/actions/_sqlcall/user';
+import { getAvatar } from '@/actions/user/utilities/getavator';
+import { findUserByNickname, getUserByUserName } from '@/database/functions/user';
 import { trace } from '@opentelemetry/api';
 
 export interface UserProfile {

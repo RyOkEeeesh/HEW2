@@ -3,7 +3,7 @@ import { Dispatch, SetStateAction } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import LikeButton from '@/app/components/LikeButton';
+import { LikeButton } from '@/app/components';
 export default function LeftImage({
   bottomImage,
   title,

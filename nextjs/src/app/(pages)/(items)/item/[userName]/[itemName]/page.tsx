@@ -1,13 +1,13 @@
 import 'server-only';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
+import { MainNavigation } from '@/app/components';
 import { PiStarFill } from 'react-icons/pi';
 import { FaStarHalf } from 'react-icons/fa';
 import LeftImage from './ItemClient';
 import { itemInfo } from './action';
 import AddCart from './addCartClient';
 import ItemsLists from './listImtes';
-import { getAuth } from '@/app/actions/user/utilities/authentication';
-import { isFavorite } from '@/app/actions/itemActions/favorite';
+import { getAuth } from '@/actions/user/utilities/authentication';
+import { isFavorite } from '@/actions/itemActions/favorite';
 import { ItemInfoType } from './type';
 type Props = {
   params: Promise<{
@@ -32,7 +32,7 @@ export default async function ItemPage({ params }: Props) {
   }
 
   return (
-    <MainNavgation>
+    <MainNavigation>
       <div className="mt-5 flex w-full items-center justify-center gap-5">
         {item ? (
           <LeftImage
@@ -50,7 +50,7 @@ export default async function ItemPage({ params }: Props) {
         {item ? <RightInfo item={item} /> : null}
       </div>
       <ItemsLists />
-    </MainNavgation>
+    </MainNavigation>
   );
 }
 

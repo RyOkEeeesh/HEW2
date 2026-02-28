@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
-import ItemViewPoint from '@/app/lib/@ItemViewStyle/page';
-import { getFavorites } from '@/app/actions/itemActions/favorite';
+import { MainNavigation, ItemViewPoint } from '@/app/components';
+import { getFavorites } from '@/actions/itemActions/favorite';
 import { useSession } from 'next-auth/react';
-import { ItemView } from '@/app/types/item';
+import { ItemView } from '@/types/item';
 
 export default function FavoriteListPage() {
   const { status: session } = useSession();
@@ -38,7 +37,7 @@ export default function FavoriteListPage() {
   if (loading) return <div>Loading...</div>;
 
   return (
-    <MainNavgation>
+    <MainNavigation>
       <div className="w-full px-10 pt-10">
         <h1 className="mb-6 text-3xl font-bold">お気に入り一覧</h1>
         {items.length === 0 ? (
@@ -47,6 +46,6 @@ export default function FavoriteListPage() {
           <ItemViewPoint items={items} likedItems={likedItems} />
         )}
       </div>
-    </MainNavgation>
+    </MainNavigation>
   );
 }

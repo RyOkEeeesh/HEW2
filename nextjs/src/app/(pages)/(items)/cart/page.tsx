@@ -1,4 +1,4 @@
-import { getItemServerAction } from '@/app/actions/itemActions/getItemServerAction';
+import { getItemServerAction } from '@/actions/itemActions/getItemServerAction';
 import CartClient from './cartClient';
 import { getCart, getDeliveryCompanyServerAction, getLikeDeliveryServerAction } from '../action';
 

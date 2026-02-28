@@ -1,7 +1,7 @@
 'use server';
 
-import { getAuth } from '@/app/actions/user/utilities/authentication';
-import { readDatabase } from '@/app/lib/_sql/sqlConnect';
+import { getAuth } from '@/actions/user/utilities/authentication';
+import { readDatabase } from '@/database/sqlConnect';
 import { trace } from '@opentelemetry/api';
 
 export async function ManholeInfo(params: { publicID: string }) {

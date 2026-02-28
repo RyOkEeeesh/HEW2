@@ -1,12 +1,12 @@
 'use server';
-import { getItemsByUserId } from '@/app/actions/_sqlcall/item';
-import { getAuth } from '@/app/actions/user/utilities/authentication';
-import { getImage } from '@/app/actions/user/utilities/getImage';
+import { getItemsByUserId } from '@/database/functions/item';
+import { getAuth } from '@/actions/user/utilities/authentication';
+import { getImage } from '@/actions/user/utilities/getImage';
 import 'server-only';
-import { readDatabase, writeDatabase } from '@/app/lib/_sql/sqlConnect';
-import { products, productDetails, salesDetails, tags } from '@/app/lib/_sql/_schema';
+import { readDatabase, writeDatabase } from '@/database/sqlConnect';
+import { products, productDetails, salesDetails, tags } from '@/database/schema';
 import { eq, and } from 'drizzle-orm';
-import { deleteFolder } from '@/app/lib/files/contants';
+import { deleteFolder } from '@/database/garageHQ';
 import { revalidatePath } from 'next/cache';
 import { trace } from '@opentelemetry/api';
 

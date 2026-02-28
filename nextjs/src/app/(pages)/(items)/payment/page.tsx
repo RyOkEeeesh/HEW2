@@ -1,5 +1,5 @@
 'use client';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
+import { MainNavigation } from '@/app/components';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SetCheckoutCart } from './actions';
@@ -69,7 +69,7 @@ export default function PaymentPage() {
   };
 
   return (
-    <MainNavgation>
+    <MainNavigation>
       <div className="flex size-full flex-col items-center justify-center py-10">
         <h1 className="mb-8 text-3xl font-bold text-gray-800">お支払い</h1>
         <div className="flex w-full max-w-5xl flex-col gap-10 px-5 lg:flex-row">
@@ -160,7 +160,7 @@ export default function PaymentPage() {
           </div>
         </div>
       </div>
-    </MainNavgation>
+    </MainNavigation>
   );
 }
 

@@ -1,13 +1,13 @@
 'use client';
 
-import { OrderHistory, OrderHistoryItem } from '@/app/actions/_sqlcall/order';
+import { OrderHistory, OrderHistoryItem } from '@/database/functions/order';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
   return (
     <>
-      {orders.map((order) => (
+      {orders.map(order => (
         <div
           key={order.deliveryID}
           className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
@@ -16,11 +16,7 @@ export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
             <div className="flex gap-4 text-sm text-gray-600">
               <div>
                 <p className="font-semibold">注文日</p>
-                <p>
-                  {order.saleDate
-                    ? new Date(order.saleDate).toLocaleDateString()
-                    : '日付不明'}
-                </p>
+                <p>{order.saleDate ? new Date(order.saleDate).toLocaleDateString() : '日付不明'}</p>
               </div>
               <div>
                 <p className="font-semibold">合計金額</p>
@@ -69,8 +65,7 @@ export default function HistoryItem({ orders }: { orders: OrderHistory[] }) {
                       <p>¥{item.totalPrice?.toLocaleString()}</p>
                     </div>
                     <p className="mt-1 text-sm text-gray-500">
-                      {item.materialName} / {item.width}x{item.height}x
-                      {item.depth}
+                      {item.materialName} / {item.width}x{item.height}x{item.depth}
                     </p>
                     <div className="flex flex-1 items-end justify-between text-sm">
                       <p className="text-gray-500">数量: {item.quantity}</p>

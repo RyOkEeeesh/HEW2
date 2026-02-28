@@ -1,24 +1,18 @@
-"use client";
+'use client';
 
-import { getItemServerAction } from "@/app/actions/itemActions/getItemServerAction";
-import ItemViewPoint from "@/app/lib/@ItemViewStyle/page";
-import { useEffect, useState } from "react";
-import { ItemView } from "@/app/types/item";
-import { getProfile, UserProfile } from "./actions";
-import Image from "next/image";
+import { getItemServerAction } from '@/actions/itemActions/getItemServerAction';
+import { ItemViewPoint } from '@/app/components';
+import { useEffect, useState } from 'react';
+import { ItemView } from '@/types/item';
+import { getProfile, UserProfile } from './actions';
+import Image from 'next/image';
 
 function ProfileHeader({ data }: { data: UserProfile | undefined }) {
   return (
     <div className="mt-0 mb-14 flex flex-col items-center">
       {data ? (
         <div className="relative size-24 shrink-0 overflow-hidden rounded-full bg-gray-300">
-          <Image
-            src={data.avatar}
-            alt="avatar"
-            fill
-            className="object-cover"
-            unoptimized
-          />
+          <Image src={data.avatar} alt="avatar" fill className="object-cover" unoptimized />
         </div>
       ) : (
         <div className="size-24 rounded-full bg-gray-300"></div>

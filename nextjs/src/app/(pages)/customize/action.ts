@@ -1,9 +1,9 @@
 'use server';
 
-import { getAuth } from '@/app/actions/user/utilities/authentication';
-import { products } from '@/app/lib/_sql/_schema';
-import { writeDatabase } from '@/app/lib/_sql/sqlConnect';
-import { save3dFile, saveImage } from '@/app/lib/files/contants';
+import { getAuth } from '@/actions/user/utilities/authentication';
+import { products } from '@/database/schema';
+import { writeDatabase } from '@/database/sqlConnect';
+import { save3dFile, saveImage } from '@/database/garageHQ';
 import { randomUUID } from 'crypto';
 import { trace } from '@opentelemetry/api';
 

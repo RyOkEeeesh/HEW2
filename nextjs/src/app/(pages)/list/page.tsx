@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getMyItems, toggleStatus, deleteProduct } from './action';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
+import { MainNavigation } from '@/app/components';
 import { Loader2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
@@ -65,19 +65,19 @@ export default function Home() {
 
   if (status === 'loading' || (status === 'authenticated' && loading && !items)) {
     return (
-      <MainNavgation>
+      <MainNavigation>
         <div className="absolute inset-0 flex items-center justify-center bg-zinc-50 text-gray-400">
           <div className="flex flex-col items-center">
             <Loader2 className="mb-4 animate-spin opacity-50" size={48} />
             <span className="text-sm font-light tracking-widest">LOADING</span>
           </div>
         </div>
-      </MainNavgation>
+      </MainNavigation>
     );
   }
 
   return (
-    <MainNavgation>
+    <MainNavigation>
       <div className="flex min-h-screen flex-col items-center bg-zinc-100 p-8 pt-24">
         <div className="w-full max-w-7xl">
           <h1 className="mb-8 text-3xl font-light tracking-wide text-gray-800">My Designs</h1>
@@ -157,6 +157,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-    </MainNavgation>
+    </MainNavigation>
   );
 }

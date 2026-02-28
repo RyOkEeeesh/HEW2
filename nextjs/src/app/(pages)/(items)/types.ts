@@ -1,4 +1,4 @@
-import { ItemView } from '@/app/types/item';
+import { ItemView } from '@/types/item';
 
 export interface ItemInfo extends ItemView {
   amount: number;

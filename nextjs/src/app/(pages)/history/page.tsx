@@ -1,7 +1,6 @@
-import { getOrderHistory, OrderHistory } from '@/app/actions/_sqlcall/order';
-import { getAuth } from '@/app/actions/user/utilities/authentication';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
-import { redirect } from 'next/navigation';
+import { getOrderHistory, OrderHistory } from '@/database/functions/order';
+import { getAuth } from '@/actions/user/utilities/authentication';
+import { MainNavigation } from '@/app/components';
 import HistoryItem from './client';
 
 export default async function HistoryPage() {
@@ -11,7 +10,7 @@ export default async function HistoryPage() {
   const orders: OrderHistory[] = result ? result : [];
 
   return (
-    <MainNavgation>
+    <MainNavigation>
       <div className="flex w-full flex-col items-center p-8 text-black">
         <h1 className="mb-8 text-3xl font-bold">注文履歴</h1>
         <div className="flex w-full max-w-4xl flex-col gap-6">
@@ -24,6 +23,6 @@ export default async function HistoryPage() {
           )}
         </div>
       </div>
-    </MainNavgation>
+    </MainNavigation>
   );
 }

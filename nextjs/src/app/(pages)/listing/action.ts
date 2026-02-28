@@ -1,11 +1,11 @@
 'use server';
 import 'server-only';
-import { getItemsByUserId } from '@/app/actions/_sqlcall/item';
-import { getAuth } from '@/app/actions/user/utilities/authentication';
-import { getImage } from '@/app/actions/user/utilities/getImage';
+import { getItemsByUserId } from '@/database/functions/item';
+import { getAuth } from '@/actions/user/utilities/authentication';
+import { getImage } from '@/actions/user/utilities/getImage';
 
-import { readDatabase, writeDatabase } from '@/app/lib/_sql/sqlConnect';
-import { categories, products, tags } from '@/app/lib/_sql/_schema';
+import { readDatabase, writeDatabase } from '@/database/sqlConnect';
+import { categories, products, tags } from '@/database/schema';
 import { eq } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { like } from 'drizzle-orm';

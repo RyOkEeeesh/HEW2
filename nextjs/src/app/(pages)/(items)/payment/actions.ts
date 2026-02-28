@@ -1,8 +1,8 @@
 'use server';
 
 import 'server-only';
-import { confirmOrder } from '@/app/actions/_sqlcall/cart';
-import { getAuth } from '@/app/actions/user/utilities/authentication';
+import { confirmOrder } from '@/database/functions/cart';
+import { getAuth } from '@/actions/user/utilities/authentication';
 
 import { paymentSchema } from './schema';
 import { trace } from '@opentelemetry/api';

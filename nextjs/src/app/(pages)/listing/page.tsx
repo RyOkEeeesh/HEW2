@@ -1,6 +1,6 @@
 'use client';
 
-import MainNavigation from '@/app/lib/@MainNavgation/page';
+import { MainNavigation } from '@/app/components';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { getImageByPublicId, openStore, searchTagsAction } from './action';
 import SelectItem from './selextImtem';
@@ -8,7 +8,7 @@ import { descriptionZod, priceZod, tagType, tagZod, titleZod } from './types';
 import { Plus, TagIcon, X } from 'lucide-react';
 import Image from 'next/image';
 import z from 'zod';
-import { getAuth } from '@/app/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user/utilities/authentication';
 
 export default function OpenStorePage({ publicID }: { publicID?: string }) {
   const [name, setName] = useState<string>('');
