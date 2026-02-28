@@ -77,9 +77,9 @@ export async function getBuyHistory(min: number, limit: number) {
             String(e.imageUrl.prodid ?? ''),
             'main.png',
           ]);
-          if (im.data) {
+          if (im) {
             data.push({
-              img: im.data,
+              img: im,
               ...e.data,
             });
           }

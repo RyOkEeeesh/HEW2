@@ -10,10 +10,10 @@ export async function getAvatar(avatar: string | undefined) {
   return await tracer.startActiveSpan('getAvatar', async span => {
     try {
       const d = await getImage([avatar ?? 'default/userIcon2.png']);
-      if (d.error) {
-        return (await getImage(['default', 'userIcon2.png'])).data;
+      if (!d) {
+        return await getImage(['default', 'userIcon2.png']);
       }
-      return d.data;
+      return d;
     } finally {
       span.end();
     }

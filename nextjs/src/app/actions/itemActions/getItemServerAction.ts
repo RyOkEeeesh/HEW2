@@ -25,8 +25,6 @@ export async function getItemServerAction(
       const re: ItemView[] = await Promise.all(
         t.map(async e => {
           const igResult = await getImage(['user', `${e.creatorID}`, `${e.productID}`, 'main.png']);
-          let image: string = 'null';
-          if (igResult && igResult.error == null && igResult.data) image = igResult.data;
           let user = '';
           if (e.creatorID != null) {
             const _user = await getUserNameByUserId({ userId: e.creatorID });
@@ -39,7 +37,7 @@ export async function getItemServerAction(
             title: e.name,
             userName: user,
             text: e.description,
-            image: image,
+            image: igResult || '',
             price: e.amount ?? 0,
           };
         }),

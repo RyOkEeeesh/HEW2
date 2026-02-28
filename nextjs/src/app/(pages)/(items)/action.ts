@@ -50,7 +50,7 @@ export async function getCart() {
               amount: e.quantity,
               title: e.productName,
               text: e.materialName || '',
-              image: imageResult.data || '',
+              image: imageResult,
               userName: name,
               itemid: 0,
               userid: e.creatorID,

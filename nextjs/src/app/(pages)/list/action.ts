@@ -36,10 +36,8 @@ export async function getMyItems(): Promise<
                 `${e.productID}`,
                 'main.png',
               ]);
-              let image: string = 'null';
-              if (igResult && igResult.error == null && igResult.data) image = igResult.data;
               return {
-                image: image,
+                image: igResult || '',
                 id: e.publicID || '',
                 isShare: e.isShare,
                 name: e.name,
@@ -47,7 +45,6 @@ export async function getMyItems(): Promise<
             }) || [],
         ),
       );
-
       return re;
     } finally {
       span.end();

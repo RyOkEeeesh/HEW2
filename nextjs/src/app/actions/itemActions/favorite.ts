@@ -97,13 +97,11 @@ export async function getFavorites() {
                 `${r.product!.productID}`,
                 'main.png',
               ]);
-              let image: string = 'null';
-              if (igResult && igResult.error == null && igResult.data) image = igResult.data;
 
               return {
                 ...r.product!,
                 creatorName: r.creator!.nickName,
-                image: image,
+                image: igResult || '',
               };
             }),
         );

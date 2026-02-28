@@ -109,7 +109,7 @@ export async function getOrderHistory(params: { userID: number }) {
                   `${item.productID}`,
                   'main.png',
                 ]);
-                return { ...item, image: imageResult.data || '' };
+                return { ...item, image: imageResult || '' };
               }),
             );
             return order;

@@ -39,10 +39,8 @@ export async function getMyItems(): Promise<{ image: string; id: string }[] | un
                 `${e.productID}`,
                 'main.png',
               ]);
-              let image: string = 'null';
-              if (igResult && igResult.error == null && igResult.data) image = igResult.data;
               return {
-                image: image,
+                image: igResult || '',
                 id: e.publicID || '',
               };
             }) || [],
@@ -143,9 +141,7 @@ export async function getImageByPublicId(params: { id: string }) {
           where: (e, { eq }) => eq(e.publicID, params.id),
         });
         if (!e) return;
-        return await getImage(['user', `${e.creatorID}`, `${e.productID}`, 'main.png']).then(
-          e => e.data,
-        );
+        return await getImage(['user', `${e.creatorID}`, `${e.productID}`, 'main.png']);
       } catch (e) {
         console.log(e);
         return;

@@ -56,16 +56,21 @@ export async function itemInfo(params: {
       if (!product || !user) return null;
 
       // 2. 並列処理で複数のデータを同時取得
-      const [tagResult, imageResult, userImage, material, star] = await Promise.all([
+      const [tagResult, imageResult, userImage, material, star] = (await Promise.all([
         getItemTags({ productID: product.productID }),
         getImage(['user/', user.id.toString(), product.productID.toString(), 'main.png']),
         getAvatar(user.avatorImage ?? undefined),
         getMaterialsField(),
         getFavorite(product.productID),
-      ]);
+      ])) as [
+        Awaited<ReturnType<typeof getItemTags>>,
+        Awaited<ReturnType<typeof getImage>>,
+        Awaited<ReturnType<typeof getAvatar>>,
+        Awaited<ReturnType<typeof getMaterialsField>>,
+        Awaited<ReturnType<typeof getFavorite>>,
+      ];
       // 3. エラーチェック
-      if (tagResult === null || imageResult.error || !imageResult.data || !userImage || !material)
-        return null;
+      if (tagResult === null || !imageResult || !userImage || !material) return null;
 
       // 4. レスポンス構築
       return {
@@ -77,7 +82,7 @@ export async function itemInfo(params: {
             ?.map(e => e.T_categories?.name)
             .filter((name): name is string => name != null) ?? [],
         amount: product.amount ?? 0,
-        itemImage: [imageResult.data],
+        itemImage: [imageResult],
         material: material,
         user: {
           userName: user.nickName,

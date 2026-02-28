@@ -141,7 +141,7 @@ export async function getDeliveryDetail(params: { deliveryID: string; userID: nu
             width: row.width,
             height: row.height,
             depth: row.depth,
-            image: imageResult.data || '',
+            image: imageResult || '',
             userName: row.userName,
           });
         }
