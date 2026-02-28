@@ -8,6 +8,7 @@ import { descriptionZod, priceZod, tagType, tagZod, titleZod } from './types';
 import { Plus, TagIcon, X } from 'lucide-react';
 import Image from 'next/image';
 import z from 'zod';
+import { getAuth } from '@/app/actions/user/utilities/authentication';
 
 export default function OpenStorePage({ publicID }: { publicID?: string }) {
   const [name, setName] = useState<string>('');
@@ -61,6 +62,9 @@ export default function OpenStorePage({ publicID }: { publicID?: string }) {
       t();
     }
   }, [isSelect.selectItem]);
+  useEffect(() => {
+    getAuth(true);
+  }, []);
 
   return (
     <MainNavigation>

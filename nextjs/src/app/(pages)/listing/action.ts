@@ -11,7 +11,7 @@ import { redirect } from 'next/navigation';
 import { like } from 'drizzle-orm';
 
 export async function getMyItems(): Promise<{ image: string; id: string }[] | undefined> {
-  const au = await getAuth();
+  const au = await getAuth(true);
   if (!au) return;
 
   const get = await getItemsByUserId({

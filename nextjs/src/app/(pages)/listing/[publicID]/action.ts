@@ -5,10 +5,15 @@ import { readDatabase } from '@/app/lib/_sql/sqlConnect';
 
 export async function ManholeInfo(params: { publicID: string }) {
   const p = await params.publicID;
-  const q = await readDatabase.query.products.findFirst({
-    where: (t, { eq }) => eq(t.publicID, p),
-  });
-  return q;
+  try {
+    const q = await readDatabase.query.products.findFirst({
+      where: (t, { eq }) => eq(t.publicID, p),
+    });
+    return q;
+  } catch (err) {
+    console.log(err);
+    return undefined;
+  }
 }
 export async function isMyManhole(params: { publicID: string }) {
   const au = await getAuth(true);
