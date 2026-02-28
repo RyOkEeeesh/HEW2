@@ -18,7 +18,7 @@ function HomeContent() {
 
   useEffect(() => {
     const query = searchParams.get('q') || '';
-    getItemServerAction(query).then((e) => {
+    getItemServerAction(query).then(e => {
       if (e == undefined) return;
       setItem(e);
     });
@@ -26,9 +26,9 @@ function HomeContent() {
 
   useEffect(() => {
     if (session?.user?.id) {
-      getFavorites().then((res) => {
+      getFavorites().then(res => {
         if (res.data) {
-          setLikedItems(new Set(res.data.map((i) => i.productID)));
+          setLikedItems(new Set(res.data.map(i => i.productID)));
         }
       });
     }
@@ -39,10 +39,7 @@ function HomeContent() {
       <Slider
         className="h-96 w-full"
         time={2}
-        viewItems={[
-          createSlider({ url: '/ad1.png' }),
-          createSlider({ url: '/ad2.png' }),
-        ]}
+        viewItems={[createSlider({ url: '/ad1.png' }), createSlider({ url: '/ad2.png' })]}
       />
       <div className="pt-2">
         {item && item.length === 0 ? (
@@ -65,9 +62,7 @@ function HomeContent() {
 export default function Home() {
   return (
     <MainNavgation>
-      <Suspense
-        fallback={<div className="w-full py-10 text-center">Loading...</div>}
-      >
+      <Suspense fallback={<div className="w-full py-10 text-center">Loading...</div>}>
         <HomeContent />
       </Suspense>
     </MainNavgation>

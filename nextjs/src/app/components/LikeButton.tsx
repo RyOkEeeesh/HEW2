@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useState, useTransition } from "react";
-import { FaRegHeart, FaHeart } from "react-icons/fa";
-import { toggleFavorite } from "@/app/actions/itemActions/favorite";
+import { useState, useTransition } from 'react';
+import { FaRegHeart, FaHeart } from 'react-icons/fa';
+import { toggleFavorite } from '@/app/actions/itemActions/favorite';
 
 type LikeButtonProps = {
   productId: number;
@@ -16,8 +16,8 @@ export default function LikeButton({
   productId,
   userId,
   initialLiked,
-  className = "absolute right-2 bottom-2 z-10 p-2",
-  iconSize = "size-6",
+  className = 'absolute right-2 bottom-2 z-10 p-2',
+  iconSize = 'size-6',
 }: LikeButtonProps) {
   const [liked, setLiked] = useState(initialLiked);
   const [isPending, startTransition] = useTransition();
@@ -28,11 +28,11 @@ export default function LikeButton({
 
     // Optimistic update
     setLiked(!liked);
-    console.log("LikeButton clicked", { userId, productId, newState: !liked });
+    console.log('LikeButton clicked', { userId, productId, newState: !liked });
 
     startTransition(async () => {
       const result = await toggleFavorite(userId, productId);
-      console.log("toggleFavorite result", result);
+      console.log('toggleFavorite result', result);
       if (result.error) {
         // Revert on error
         setLiked(!liked);

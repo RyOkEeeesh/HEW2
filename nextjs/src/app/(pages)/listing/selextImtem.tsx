@@ -1,7 +1,7 @@
-"use client";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { getMyItems } from "./action";
-import Image from "next/image";
+'use client';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { getMyItems } from './action';
+import Image from 'next/image';
 
 export default function SelectItem({
   isSelect,
@@ -19,12 +19,10 @@ export default function SelectItem({
   >;
 }) {
   const [def, setDef] = useState<string>();
-  const [items, setItems] = useState<
-    { image: string; id: string }[] | undefined
-  >();
+  const [items, setItems] = useState<{ image: string; id: string }[] | undefined>();
   useEffect(() => {
     setDef(isSelect.selectItem);
-    getMyItems().then((e) => {
+    getMyItems().then(e => {
       setItems(e);
     });
   }, []);
@@ -35,18 +33,16 @@ export default function SelectItem({
     >
       <div
         className="h-[70vh] w-[90vw] rounded-2xl bg-white p-5 drop-shadow-2xl backdrop-blur-3xl"
-        onClick={(e) => {
+        onClick={e => {
           e.stopPropagation();
         }}
       >
         <div className="flex size-[95%] flex-wrap gap-5">
           {items?.map((item, key) => (
             <div
-              onClick={() =>
-                setIsSelect((e) => ({ ...e, selectItem: item.id }))
-              }
+              onClick={() => setIsSelect(e => ({ ...e, selectItem: item.id }))}
               key={key}
-              className={`relative z-20 h-52 w-52 rounded-3xl drop-shadow-2xl ${isSelect.selectItem == item.id ? "border-4 border-amber-400" : null}`}
+              className={`relative z-20 h-52 w-52 rounded-3xl drop-shadow-2xl ${isSelect.selectItem == item.id ? 'border-4 border-amber-400' : null}`}
             >
               <Image
                 src={item.image}
@@ -63,17 +59,11 @@ export default function SelectItem({
           <div className="flex h-10 items-center justify-center gap-5">
             <button
               className="h-10"
-              onClick={() =>
-                setIsSelect({ isActiveWindow: false, selectItem: def })
-              }
+              onClick={() => setIsSelect({ isActiveWindow: false, selectItem: def })}
             >
               戻る
             </button>
-            <button
-              onClick={() =>
-                setIsSelect((e) => ({ ...e, isActiveWindow: false }))
-              }
-            >
+            <button onClick={() => setIsSelect(e => ({ ...e, isActiveWindow: false }))}>
               決定
             </button>
           </div>

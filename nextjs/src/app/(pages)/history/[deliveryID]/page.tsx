@@ -1,11 +1,7 @@
-import {
-  getDeliveryDetail,
-  DeliveryDetail,
-} from '@/app/actions/_sqlcall/getDeliveryDetail';
+import { DeliveryDetail } from '@/app/actions/_sqlcall/getDeliveryDetail';
 import MainNavgation from '@/app/lib/@MainNavgation/page';
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { getDeliveryDetailL } from './action';
 import { Hash } from 'lucide-react';
 
@@ -81,9 +77,7 @@ export default async function HistoryDetailPage({
             <div className="flex flex-col gap-6 lg:col-span-2">
               <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
                 <div className="border-b border-gray-100 px-6 py-4">
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    注文商品
-                  </h2>
+                  <h2 className="text-lg font-semibold text-gray-900">注文商品</h2>
                 </div>
                 <div className="divide-y divide-gray-100">
                   {detail.items.map((item, index) => (
@@ -107,9 +101,7 @@ export default async function HistoryDetailPage({
                         <div>
                           <div className="flex justify-between">
                             <h3 className="text-base font-medium text-gray-900 hover:text-blue-300">
-                              <Link
-                                href={`/item/${item.userName}/${item.productName}`}
-                              >
+                              <Link href={`/item/${item.userName}/${item.productName}`}>
                                 {item.productName}
                               </Link>
                             </h3>
@@ -118,8 +110,7 @@ export default async function HistoryDetailPage({
                             </p>
                           </div>
                           <p className="mt-1 text-sm text-gray-500">
-                            {item.materialName} / {item.width}x{item.height}x
-                            {item.depth}
+                            {item.materialName} / {item.width}x{item.height}x{item.depth}
                           </p>
                         </div>
                         <div className="flex justify-between text-sm">
@@ -133,9 +124,7 @@ export default async function HistoryDetailPage({
               </section>
 
               <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-gray-900">
-                  支払い情報
-                </h2>
+                <h2 className="mb-4 text-lg font-semibold text-gray-900">支払い情報</h2>
                 <div className="flex justify-between border-t border-gray-100 pt-4">
                   <span className="font-medium text-gray-900">合計金額</span>
                   <span className="text-xl font-bold text-gray-900">
@@ -148,9 +137,7 @@ export default async function HistoryDetailPage({
             {/* 右側: 配送情報など */}
             <div className="flex flex-col gap-6 lg:col-span-1">
               <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-gray-900">
-                  配送先住所
-                </h2>
+                <h2 className="mb-4 text-lg font-semibold text-gray-900">配送先住所</h2>
                 <div className="flex flex-col gap-1 text-sm text-gray-600">
                   <p className="font-medium text-gray-900">{detail.name} 様</p>
                   <p>〒{detail.postNumber}</p>
@@ -160,16 +147,12 @@ export default async function HistoryDetailPage({
               </section>
 
               <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-gray-900">
-                  配送状況詳細
-                </h2>
+                <h2 className="mb-4 text-lg font-semibold text-gray-900">配送状況詳細</h2>
                 <div className="flex flex-col gap-3 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-500">注文日</span>
                     <span className="font-medium text-gray-900">
-                      {detail.saleDate
-                        ? new Date(detail.saleDate).toLocaleDateString()
-                        : '-'}
+                      {detail.saleDate ? new Date(detail.saleDate).toLocaleDateString() : '-'}
                     </span>
                   </div>
                   <div className="flex justify-between">

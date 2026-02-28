@@ -1,6 +1,6 @@
-import OpenStorePage from "../page";
-import "server-only";
-import { isMyManhole } from "./action";
+import OpenStorePage from '../page';
+import 'server-only';
+import { isMyManhole } from './action';
 type Props = {
   params: Promise<{
     publicID: string;

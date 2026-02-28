@@ -1,9 +1,9 @@
-"use client";
-import { Dispatch, SetStateAction, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
-import LikeButton from "@/app/components/LikeButton";
+'use client';
+import { Dispatch, SetStateAction } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import Image from 'next/image';
+import LikeButton from '@/app/components/LikeButton';
 export default function LeftImage({
   bottomImage,
   title,
@@ -22,21 +22,15 @@ export default function LeftImage({
   userId: number | undefined;
   initialLiked: boolean;
 }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
   return (
     <div>
       <TopImage
-        image={bottomImage[currentIndex]}
+        image={bottomImage[0]}
         title={title}
         productId={productId}
         userId={userId}
         initialLiked={initialLiked}
       />
-      {/* <BottmIcons
-        bottomImage={bottomImage}
-        currentIndex={currentIndex}
-        setCurrentIndex={setCurrentIndex}
-      /> */}
       <User user={user} />
     </div>
   );
@@ -57,13 +51,7 @@ const TopImage = ({
   return (
     <div className="relative flex w-96 flex-col items-center rounded-lg bg-white">
       <div className="relative flex size-96 items-center justify-center overflow-clip bg-white">
-        <Image
-          src={image}
-          alt={title}
-          fill
-          className="object-contain"
-          unoptimized
-        />
+        <Image src={image} alt={title} fill className="object-contain" unoptimized />
       </div>
       {userId && (
         <LikeButton
@@ -87,13 +75,9 @@ const BottmIcons = ({
   setCurrentIndex: Dispatch<SetStateAction<number>>;
 }) => {
   const nextImage = () =>
-    setCurrentIndex((prev) =>
-      prev + 1 >= (bottomImage?.length ?? 0) ? 0 : prev + 1,
-    );
+    setCurrentIndex(prev => (prev + 1 >= (bottomImage?.length ?? 0) ? 0 : prev + 1));
   const prevImage = () =>
-    setCurrentIndex((prev) =>
-      prev - 1 < 0 ? (bottomImage?.length ?? 0) - 1 : prev - 1,
-    );
+    setCurrentIndex(prev => (prev - 1 < 0 ? (bottomImage?.length ?? 0) - 1 : prev - 1));
   return bottomImage != null ? (
     <div className="flex w-full items-center justify-center gap-5">
       <ChevronLeft onClick={prevImage} className="size-10 text-gray-700" />
@@ -104,8 +88,8 @@ const BottmIcons = ({
             onClick={() => setCurrentIndex(index)}
             className={`relative h-16 w-16 cursor-pointer overflow-hidden rounded-md border-2 transition-transform ${
               currentIndex === index
-                ? "scale-105 border-yellow-400"
-                : "border-gray-300 hover:scale-105"
+                ? 'scale-105 border-yellow-400'
+                : 'border-gray-300 hover:scale-105'
             }`}
           >
             <Image
@@ -138,13 +122,7 @@ const User = ({
       >
         <div className="relative size-15">
           {user.userImage ? (
-            <Image
-              src={user.userImage}
-              alt=""
-              fill
-              className="object-cover"
-              unoptimized
-            />
+            <Image src={user.userImage} alt="" fill className="object-cover" unoptimized />
           ) : (
             <></>
           )}
