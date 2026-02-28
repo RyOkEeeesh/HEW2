@@ -4,7 +4,6 @@ import { getItemByUserAndProductName, getItemTags } from '@/app/actions/_sqlcall
 import { getAvatar } from '@/app/actions/user/utilities/getavator';
 import { getImage } from '@/app/actions/user/utilities/getImage';
 import { getAuth } from '@/app/actions/user/utilities/authentication';
-import { signOut } from '@/auth';
 import { readDatabase } from '@/app/lib/_sql/sqlConnect';
 import { count, desc } from 'drizzle-orm';
 import { favorite } from '@/app/lib/_sql/_schema';

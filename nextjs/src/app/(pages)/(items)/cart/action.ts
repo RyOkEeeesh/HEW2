@@ -3,7 +3,6 @@ import 'server-only';
 import { addOrUpdateCartItem } from '@/app/actions/_sqlcall/cart';
 import { getAuth } from '@/app/actions/user/utilities/authentication';
 import { updateCartItemPrice } from '@/app/actions/_sqlcall/cart';
-import { signOut } from '@/auth';
 import { addCartServerAction } from '../action';
 
 export async function updateCart(params: {

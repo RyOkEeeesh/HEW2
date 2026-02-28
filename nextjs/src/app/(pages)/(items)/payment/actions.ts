@@ -3,7 +3,7 @@
 import 'server-only';
 import { confirmOrder } from '@/app/actions/_sqlcall/cart';
 import { getAuth } from '@/app/actions/user/utilities/authentication';
-import { signOut } from '@/auth';
+
 import { paymentSchema } from './schema';
 
 export async function SetCheckoutCart(params: {
@@ -21,6 +21,6 @@ export async function SetCheckoutCart(params: {
   }
 
   const t = await confirmOrder({ ...parsed.data, userID: au });
-  console.log(t);
+  // console.log(t);
   return t;
 }

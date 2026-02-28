@@ -1,6 +1,6 @@
 'use server';
 import 'server-only';
-import { auth } from '@/auth';
+import { auth, signOut } from '@/auth';
 import { getUserIdByEmail } from '../../_sqlcall/user';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
@@ -14,13 +14,19 @@ export async function getAuth(isRedirect = false) {
   const session = await getCachedSession();
 
   if (!session || !session.user || !session.user.email) {
-    if (isRedirect) redirect('/');
+    if (isRedirect) {
+      signOut();
+      redirect('/');
+    }
     return null;
   }
 
   const getid = await getUserIdByEmail({ email: session.user.email });
   if (getid) return getid;
   console.error('IDが見つかりません、dbを確認してください。');
-  if (isRedirect) redirect('/');
+  if (isRedirect) {
+    signOut();
+    redirect('/');
+  }
   return null;
 }
