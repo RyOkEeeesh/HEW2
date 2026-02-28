@@ -11,16 +11,16 @@ import { redirect } from 'next/navigation';
 import { like } from 'drizzle-orm';
 
 export async function getMyItems(): Promise<{ image: string; id: string }[] | undefined> {
-  const auth = await getAuth();
-  if (!auth.data) return undefined;
+  const au = await getAuth();
+  if (!au) return;
 
   const get = await getItemsByUserId({
-    id: auth.data,
-    isShare: { isShare: false, userid: auth.data },
+    id: au,
+    isShare: { isShare: false, userid: au },
   });
   const getd = await getItemsByUserId({
-    id: auth.data,
-    isShare: { isShare: true, userid: auth.data },
+    id: au,
+    isShare: { isShare: true, userid: au },
   });
   const getAll = [get, getd];
   if (!getAll || getAll.length == 0) return undefined;
@@ -49,13 +49,13 @@ export async function openStore(params: {
   tagsString: string[];
   publicID: string;
 }) {
-  const auth = await getAuth();
-  if (!auth.data) return { errMessage: 'ログインしてください' };
+  const au = await getAuth(true);
+  if (!au) return;
   const getProduct = await readDatabase.query.products.findFirst({
     where: (e, { eq }) => eq(e.publicID, params.publicID),
   });
   if (!getProduct) return { errMessage: '商品が見つかりません' };
-  if (getProduct.creatorID !== auth.data) return { errMessage: '権限がありません' };
+  if (getProduct.creatorID !== au) return { errMessage: '権限がありません' };
 
   let redirectPath = '';
   try {

@@ -15,10 +15,9 @@ import { createProductDetails, findProductDetails } from '@/app/actions/_sqlcall
 import { getAllMaterials } from '@/app/actions/_sqlcall/material';
 
 export async function getCart() {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return undefined;
-  const result = await getCartFromDb({ userID: au.data });
+  const au = await getAuth(true);
+  if (!au) return;
+  const result = await getCartFromDb({ userID: au });
 
   if (!result) return undefined;
 
@@ -75,20 +74,18 @@ export async function getDeliveryCompanyServerAction() {
 }
 
 export async function getLikeDeliveryServerAction() {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return undefined;
-  const r = await getLikeDelivery({ userid: au.data });
+  const au = await getAuth(true);
+  if (!au) return;
+  const r = await getLikeDelivery({ userid: au });
   if (r) return r;
   return undefined;
 }
 
 export async function setLikeDeliveryServerAction(params: { deliveryID: number }) {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return undefined;
+  const au = await getAuth(true);
+  if (!au) return;
 
-  await setLikeDelivery({ userid: au.data, deliveryID: params.deliveryID });
+  await setLikeDelivery({ userid: au, deliveryID: params.deliveryID });
 }
 export async function addCartServerAction(params: {
   userID: number;

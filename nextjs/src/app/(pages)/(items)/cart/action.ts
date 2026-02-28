@@ -10,23 +10,20 @@ export async function updateCart(params: {
   productDetailID: number;
   action: { quantity: number } | { remove: boolean };
 }) {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return null;
+  const au = await getAuth(true);
+  if (!au) return;
   await addOrUpdateCartItem({
-    userID: au.data,
+    userID: au,
     productDetailID: params.productDetailID,
     action: params.action,
   });
 }
 
 export async function updateCartPrice(params: { productDetailID: number; newTotalPrice: number }) {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return { success: false, error: 'Auth failed' };
-
+  const au = await getAuth(true);
+  if (!au) return;
   return await updateCartItemPrice({
-    userID: au.data,
+    userID: au,
     productDetailID: params.productDetailID,
     newTotalPrice: params.newTotalPrice,
   });
@@ -37,17 +34,16 @@ export async function changeCartMaterial(params: {
   currentProductDetailID: number;
   newMaterial: number;
 }) {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return { success: false, error: 'Auth failed' };
+  const au = await getAuth(true);
+  if (!au) return;
 
   await addOrUpdateCartItem({
-    userID: au.data,
+    userID: au,
     productDetailID: params.currentProductDetailID,
     action: { remove: true },
   });
   await addCartServerAction({
-    userID: au.data,
+    userID: au,
     productID: params.productID,
     itemID: params.newMaterial,
   });

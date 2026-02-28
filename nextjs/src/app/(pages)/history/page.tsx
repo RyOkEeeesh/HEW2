@@ -5,9 +5,9 @@ import { redirect } from 'next/navigation';
 import HistoryItem from './client';
 
 export default async function HistoryPage() {
-  const auth = await getAuth(true);
-  if (!auth.data) redirect('/');
-  const result = await getOrderHistory({ userID: auth.data });
+  const au = await getAuth(true);
+  if (!au) return;
+  const result = await getOrderHistory({ userID: au });
   const orders: OrderHistory[] = result ? result : [];
 
   return (

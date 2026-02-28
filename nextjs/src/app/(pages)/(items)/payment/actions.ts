@@ -12,16 +12,15 @@ export async function SetCheckoutCart(params: {
   phoneNumber: string;
   address: string;
 }) {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return { success: false, error: 'Authentication failed' };
+  const au = await getAuth(true);
+  if (!au) return;
 
   const parsed = paymentSchema.safeParse(params);
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0].message };
   }
 
-  const t = await confirmOrder({ ...parsed.data, userID: au.data });
+  const t = await confirmOrder({ ...parsed.data, userID: au });
   console.log(t);
   return t;
 }

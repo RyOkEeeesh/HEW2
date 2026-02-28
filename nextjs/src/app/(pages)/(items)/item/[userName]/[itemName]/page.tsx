@@ -25,8 +25,8 @@ export default async function ItemPage({ params }: Props) {
   let isLiked = false;
   let userId: number | undefined = undefined;
 
-  if (session.data && item) {
-    userId = session.data;
+  if (session && item) {
+    userId = session;
     const likeStatus = await isFavorite(userId, item.productID);
     isLiked = likeStatus.liked;
   }

@@ -83,8 +83,7 @@ export async function itemInfo(params: {
   };
 }
 export async function addCartLoginServerAction(params: { productID: number; itemID: number }) {
-  const au = await getAuth();
-  if (au.error === 2) await signOut({ redirect: true, redirectTo: '/' });
-  if (au.error != null) return null;
-  addCartServerAction({ userID: au.data, productID: params.productID, itemID: params.itemID });
+  const au = await getAuth(true);
+  if (!au) return;
+  addCartServerAction({ userID: au, productID: params.productID, itemID: params.itemID });
 }

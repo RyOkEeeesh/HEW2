@@ -11,11 +11,11 @@ import { revalidatePath } from 'next/cache';
 export async function getMyItems(): Promise<
   { image: string; id: string; isShare: boolean; name: string }[] | undefined
 > {
-  const auth = await getAuth();
-  if (!auth.data) return undefined;
+  const au = await getAuth();
+  if (!au) return;
 
   const get = await getItemsByUserId({
-    id: auth.data,
+    id: au,
     isShare: null,
   });
   const getAll = [get];
@@ -42,14 +42,14 @@ export async function getMyItems(): Promise<
 }
 
 export async function toggleStatus(publicId: string) {
-  const auth = await getAuth();
-  if (!auth.data) return { error: 'Unauthorized' };
+  const au = await getAuth();
+  if (!au) return;
 
   try {
     const product = await readDatabase
       .select()
       .from(products)
-      .where(and(eq(products.publicID, publicId), eq(products.creatorID, auth.data)))
+      .where(and(eq(products.publicID, publicId), eq(products.creatorID, au)))
       .limit(1);
 
     if (!product || product.length === 0) return { error: 'Product not found' };
@@ -68,15 +68,15 @@ export async function toggleStatus(publicId: string) {
 }
 
 export async function deleteProduct(publicId: string) {
-  const auth = await getAuth();
-  if (!auth.data) return { error: 'Unauthorized' };
+  const au = await getAuth();
+  if (!au) return;
 
   try {
     // 1. Get product info
     const product = await readDatabase
       .select()
       .from(products)
-      .where(and(eq(products.publicID, publicId), eq(products.creatorID, auth.data)))
+      .where(and(eq(products.publicID, publicId), eq(products.creatorID, au)))
       .limit(1);
 
     if (!product || product.length === 0) return { error: 'Product not found' };
@@ -114,7 +114,7 @@ export async function deleteProduct(publicId: string) {
 
     // 3. Delete from S3
     // Path format: user/<creatorID>/<productID>/
-    const s3Path = `user/${auth.data}/${pid}/`;
+    const s3Path = `user/${au}/${pid}/`;
     await deleteFolder(s3Path);
 
     // 4. Delete from DB

@@ -11,11 +11,11 @@ export async function ManholeInfo(params: { publicID: string }) {
   return q;
 }
 export async function isMyManhole(params: { publicID: string }) {
-  const a = await getAuth();
-  if (!a || !a.data) return;
+  const au = await getAuth(true);
+  if (!au) return;
   const q = params.publicID;
   const ma = await ManholeInfo({ publicID: q });
   // console.log(ma, a);
-  if (a.data == ma?.creatorID) return true;
+  if (au == ma?.creatorID) return true;
   return false;
 }

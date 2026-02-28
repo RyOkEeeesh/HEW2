@@ -2,7 +2,7 @@
 import 'server-only';
 import { getAuth } from './authentication';
 import { getImage } from './getImage';
-import { getUserByUserId, getUserNameByUserId } from '../../_sqlcall/user';
+import { getUserByUserId } from '../../_sqlcall/user';
 
 export async function getAvatar(avatar: string | undefined) {
   const d = await getImage([avatar ?? 'default/userIcon2.png']);
@@ -14,7 +14,7 @@ export async function getAvatar(avatar: string | undefined) {
 
 export async function getAvatarAndAuth() {
   const au = await getAuth(true);
-  if (!au.data) return;
-  const q = await getUserByUserId({ userId: au.data });
+  if (!au) return;
+  const q = await getUserByUserId({ userId: au });
   return await getAvatar(q?.avatorImage ?? undefined);
 }

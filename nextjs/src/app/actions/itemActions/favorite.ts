@@ -52,7 +52,7 @@ export async function isFavorite(userId: number, productId: number) {
 
 export async function getFavorites() {
   const au = await getAuth(true);
-  if (!au.data) return { data: [], error: 'err' };
+  if (!au) return { data: [], error: 'err' };
 
   try {
     const result = await readDatabase
@@ -64,12 +64,11 @@ export async function getFavorites() {
       .from(favorite)
       .innerJoin(products, eq(favorite.productID, products.productID))
       .innerJoin(users, eq(products.creatorID, users.id))
-      .where(eq(favorite.userID, au.data))
+      .where(eq(favorite.userID, au))
       .orderBy(desc(favorite.favoriteID));
 
     // Filter out null products and map to ItemView-like structure
-    console.log(result);
-    console.log('AAAAAAAAAAAAA');
+    // console.log(result);
     const items = await Promise.all(
       result
         .filter(r => r.product !== null && r.creator !== null)
