@@ -237,9 +237,10 @@ type ToolHandlerReturn = {
 };
 
 export function usePen(
-  baseMeshRef: RefObject<THREE.Mesh>,
-  previewMeshRef: RefObject<THREE.Mesh>,
-  groupRef: RefObject<THREE.Mesh>,
+  baseMat: THREE.MeshStandardMaterial,
+  baseConcaveRef: RefObject<THREE.Mesh>,
+  preMeshRef: RefObject<THREE.Mesh>,
+  groupRef: RefObject<THREE.Group>,
 ): ToolHandlerReturn {
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const pointsRef = useRef<THREE.Vector2Like[]>(null!);
@@ -249,8 +250,6 @@ export function usePen(
   const { applySubtraction, getSeparateMeshes } = useToolOps();
   const { postChaikinWorker, postSmoothWorker } = useWebWorker();
   const { setWorking } = useTasks.getState();
-
-  const baseMat = baseMeshRef.current.material as THREE.MeshStandardMaterial;
 
   const getConvexMat = () => {
     const { color } = useTools.getState();
@@ -262,9 +261,9 @@ export function usePen(
   const handleFinDrawing = async () => {
     if (!isDrawing) return;
     if (pointsRef.current.length < 2) {
-      if (previewMeshRef.current) {
-        previewMeshRef.current.geometry.deleteAttribute('position');
-        previewMeshRef.current.geometry.setIndex(null);
+      if (preMeshRef.current) {
+        preMeshRef.current.geometry.deleteAttribute('position');
+        preMeshRef.current.geometry.setIndex(null);
       }
       setIsDrawing(false);
       return;
@@ -280,8 +279,8 @@ export function usePen(
     setWorking('ジオメトリを作成');
     updateGeometryFin(geo, pointsRef.current);
     const convexMesh = new THREE.Mesh(geo, getConvexMat());
-    convexMesh.position.copy(previewMeshRef.current.position);
-    convexMesh.rotation.copy(previewMeshRef.current.rotation);
+    convexMesh.position.copy(preMeshRef.current.position);
+    convexMesh.rotation.copy(preMeshRef.current.rotation);
     convexMesh.updateMatrixWorld(true);
 
     const parent = groupRef.current;
@@ -337,8 +336,8 @@ export function usePen(
     }
 
     pointsRef.current = [];
-    previewMeshRef.current.geometry.deleteAttribute('position');
-    previewMeshRef.current.geometry.setIndex(null);
+    preMeshRef.current.geometry.deleteAttribute('position');
+    preMeshRef.current.geometry.setIndex(null);
     setWorking(null);
   };
 
@@ -350,7 +349,7 @@ export function usePen(
       if (e.button !== 0) return;
       setIsDrawing(true);
       pointerEventTmpVec3.current.copy(e.point);
-      baseMeshRef.current.worldToLocal(pointerEventTmpVec3.current);
+      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3.current);
       pointsRef.current = [{ x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y }];
       isPointsUpdateRef.current = true;
     },
@@ -360,7 +359,7 @@ export function usePen(
       if (!isDrawing) return;
       e.stopPropagation();
       pointerEventTmpVec3.current.copy(e.point);
-      baseMeshRef.current.worldToLocal(pointerEventTmpVec3.current);
+      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3.current);
 
       const lastPoint = pointsRef.current[pointsRef.current.length - 1];
       if (lastPoint) {
@@ -418,6 +417,7 @@ export function useBucket(): ToolHandlerReturn {
     // 3. クリックで確定
     onPointerDown: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
+      if (e.button !== 0) return;
       const { color: activeColor } = useTools.getState();
       const mesh = e.object as THREE.Mesh;
       const mat = getMat(mesh);

@@ -8,6 +8,7 @@ import { CamCtrl } from './camCtrl';
 import { useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
+import { useBucket, usePen } from './tools';
 
 
 type Material = 'metal' | 'plastic';
@@ -33,6 +34,9 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
   const preMeshRef = useRef<THREE.Mesh>(null!);
   const baseConcaveRef = useRef<THREE.Mesh>(null!);
 
+  const pen = usePen(baseMat, baseConcaveRef, preMeshRef, editGroupRef);
+  const bucket = useBucket();
+
   const { tool, color } = useTools(useShallow(s => ({ ...s })));
   const { trigger, setTrigger } = useOther(useShallow(s => ({ ...s })));
   const { exporter } = useExporter(exportGroupRef.current);
@@ -54,6 +58,12 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
       .finally(() => setTrigger(false));
   }, [trigger]);
 
+  const { editMeshHandlers, editGroupHandlers } = useMemo(() => {
+    if (tool === 'pen') return pen;
+    if (tool === 'bucket') return bucket;
+    return { editMeshHandlers: {}, editGroupHandlers: {} }
+  }, [tool]);
+
   return (
     <>
       <CamCtrl targetRef={exportGroupRef} />
@@ -66,7 +76,6 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
         azimuth={[-Math.PI / 2, Math.PI / 2]}
       >
         <group ref={exportGroupRef}>
-
           <mesh position={[0, -THICKNESS / 2, 0]} material={baseMat}>
             <latheGeometry args={[lathePoints, 128]} />
           </mesh>
@@ -74,11 +83,15 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
             ref={editMeshRef}
             position={[0, THICKNESS / 2 - DENT, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
+            {...editMeshHandlers}
           >
             <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
             <meshStandardMaterial transparent opacity={0} />
           </mesh>
-          <group ref={editGroupRef} />
+          <group
+            ref={editGroupRef}
+            {...editGroupHandlers}
+          />
           <mesh
             ref={preMeshRef}
             visible={false}
