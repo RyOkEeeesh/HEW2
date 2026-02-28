@@ -5,5 +5,4 @@ export * from './item';
 export * from './material';
 export * from './order';
 export * from './products';
-export * from './sales';
 export * from './user';

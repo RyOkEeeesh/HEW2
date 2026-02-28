@@ -1,9 +1,8 @@
 'use server';
 import 'server-only';
 import { getItemByUserAndProductName, getItemTags } from '@/database/functions/item';
-import { getAvatar } from '@/actions/user/utilities/getavator';
-import { getImage } from '@/actions/user/utilities/getImage';
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAvatar, getAuth } from '@/actions/user';
+import { getImage } from '@/actions/getImage';
 import { readDatabase } from '@/database/sqlConnect';
 import { count, desc } from 'drizzle-orm';
 import { favorite } from '@/database/schema';

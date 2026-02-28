@@ -2,7 +2,7 @@
 
 import 'server-only';
 import { confirmOrder } from '@/database/functions/cart';
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user';
 
 import { paymentSchema } from './schema';
 import { trace } from '@opentelemetry/api';

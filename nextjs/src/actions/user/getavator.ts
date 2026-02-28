@@ -1,9 +1,9 @@
 'use server';
 import 'server-only';
 import { getAuth } from './authentication';
-import { getImage } from './getImage';
 import { getUserByUserId } from '@/database/functions';
 import { trace } from '@opentelemetry/api';
+import { getImage } from '../getImage';
 
 export async function getAvatar(avatar: string | undefined) {
   const tracer = trace.getTracer('next-app');

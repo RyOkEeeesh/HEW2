@@ -13,8 +13,8 @@ import {
   users,
 } from '@/database/schema';
 import { readDatabase } from '@/database/sqlConnect';
-import { eq, and, desc, sql } from 'drizzle-orm';
-import { getImage } from '@/actions/user/utilities/getImage';
+import { eq, and, sql } from 'drizzle-orm';
+import { getImage } from '@/actions/getImage';
 import { trace } from '@opentelemetry/api';
 
 export interface DeliveryDetailItem {

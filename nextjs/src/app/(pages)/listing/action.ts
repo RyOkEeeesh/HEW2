@@ -1,8 +1,8 @@
 'use server';
 import 'server-only';
 import { getItemsByUserId } from '@/database/functions/item';
-import { getAuth } from '@/actions/user/utilities/authentication';
-import { getImage } from '@/actions/user/utilities/getImage';
+import { getAuth } from '@/actions/user';
+import { getImage } from '@/actions/getImage';
 
 import { readDatabase, writeDatabase } from '@/database/sqlConnect';
 import { categories, products, tags } from '@/database/schema';

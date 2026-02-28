@@ -1,6 +1,6 @@
 'use client';
 
-import { chengeProfile, getBuyHistory, info } from '@/actions/user/userInfo/action';
+import { chengeProfile, getBuyHistory, info } from '@/actions/user';
 import { MainNavigation } from '@/app/components';
 import { JapaneseYen } from 'lucide-react';
 import { Session } from 'next-auth';

@@ -2,7 +2,7 @@
 import 'server-only';
 import { getItem, getUserNameByUserId } from '@/database/functions';
 import { ItemView } from '@/types/item';
-import { getImage } from '../user/utilities/getImage';
+import { getImage } from '@/actions/getImage';
 import { trace } from '@opentelemetry/api';
 
 export async function getItemServerAction(

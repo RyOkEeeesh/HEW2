@@ -1,6 +1,6 @@
 'use server';
 
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user';
 import { products } from '@/database/schema';
 import { writeDatabase } from '@/database/sqlConnect';
 import { save3dFile, saveImage } from '@/database/garageHQ';

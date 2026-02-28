@@ -1,6 +1,6 @@
 'use server';
 
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user';
 import { readDatabase } from '@/database/sqlConnect';
 import { trace } from '@opentelemetry/api';
 

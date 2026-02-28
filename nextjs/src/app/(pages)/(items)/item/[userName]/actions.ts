@@ -1,7 +1,7 @@
 'use server';
 import 'server-only';
 
-import { getAvatar } from '@/actions/user/utilities/getavator';
+import { getAvatar } from '@/actions/user';
 import { findUserByNickname, getUserByUserName } from '@/database/functions/user';
 import { trace } from '@opentelemetry/api';
 

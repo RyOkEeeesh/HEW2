@@ -1,8 +1,9 @@
 'use server';
-import { getItemsByUserId } from '@/database/functions/item';
-import { getAuth } from '@/actions/user/utilities/authentication';
-import { getImage } from '@/actions/user/utilities/getImage';
 import 'server-only';
+import { getItemsByUserId } from '@/database/functions/item';
+import { getAuth } from '@/actions/user';
+import { getImage } from '@/actions/getImage';
+
 import { readDatabase, writeDatabase } from '@/database/sqlConnect';
 import { products, productDetails, salesDetails, tags } from '@/database/schema';
 import { eq, and } from 'drizzle-orm';

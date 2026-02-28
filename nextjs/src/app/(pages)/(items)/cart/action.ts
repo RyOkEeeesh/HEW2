@@ -1,7 +1,7 @@
 'use server';
 import 'server-only';
 import { addOrUpdateCartItem, updateCartItemPrice } from '@/database/functions';
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user';
 import { addCartServerAction } from '../action';
 import { trace } from '@opentelemetry/api';
 export async function updateCart(params: {

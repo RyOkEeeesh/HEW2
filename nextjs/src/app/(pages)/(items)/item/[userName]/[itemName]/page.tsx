@@ -6,7 +6,7 @@ import LeftImage from './ItemClient';
 import { itemInfo } from './action';
 import AddCart from './addCartClient';
 import ItemsLists from './listImtes';
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user';
 import { isFavorite } from '@/actions/itemActions/favorite';
 import { ItemInfoType } from './type';
 type Props = {

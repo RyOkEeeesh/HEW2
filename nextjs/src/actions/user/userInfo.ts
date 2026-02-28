@@ -9,9 +9,9 @@ import {
   getUserNameByUserId,
   getUserByUserId,
 } from '@/database/functions';
-import { getAuth } from '../utilities/authentication';
-import { getAvatar } from '../utilities/getavator';
-import { getImage } from '../utilities/getImage';
+import { getAuth } from './authentication';
+import { getAvatar } from './getavator';
+import { getImage } from '@/actions/getImage';
 import { trace } from '@opentelemetry/api';
 
 export async function info() {

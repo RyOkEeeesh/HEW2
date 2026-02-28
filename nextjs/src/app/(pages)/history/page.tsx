@@ -1,5 +1,5 @@
 import { getOrderHistory, OrderHistory } from '@/database/functions/order';
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user';
 import { MainNavigation } from '@/app/components';
 import HistoryItem from './client';
 

@@ -6,8 +6,8 @@ import { readDatabase, writeDatabase } from '@/database/sqlConnect';
 import { favorite, products, users } from '@/database/schema';
 import { and, eq, desc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { getImage } from '../user/utilities/getImage';
-import { getAuth } from '../user/utilities/authentication';
+import { getImage } from '@/actions/getImage';
+import { getAuth } from '../user';
 import { trace } from '@opentelemetry/api';
 
 export async function toggleFavorite(userId: number, productId: number) {

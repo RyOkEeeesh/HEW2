@@ -5,7 +5,7 @@ import { Suspense, useState, useEffect, useRef } from 'react';
 import { ShoppingCart } from 'lucide-react';
 import { SignInWindow, HoverMenu, SearchInput } from './';
 import { useSession } from 'next-auth/react';
-import { getAvatarAndAuth } from '@/actions/user/utilities/getavator';
+import { getAvatarAndAuth } from '@/actions/user';
 import Image from 'next/image';
 
 export function MainNavigation({

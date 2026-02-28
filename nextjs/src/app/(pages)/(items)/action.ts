@@ -1,8 +1,8 @@
 'use server';
 import 'server-only';
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user';
 import { addOrUpdateCartItem, getCart as getCartFromDb } from '@/database/functions/cart';
-import { getImage } from '@/actions/user/utilities/getImage';
+import { getImage } from '@/actions/getImage';
 import { getUserNameByUserId } from '@/database/functions/user';
 import {
   getDeliveryCompany,

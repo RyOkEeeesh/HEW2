@@ -1,6 +1,6 @@
 'use server';
 import { getDeliveryDetail } from '@/database/functions/getDeliveryDetail';
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user';
 import 'server-only';
 import { trace } from '@opentelemetry/api';
 

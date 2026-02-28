@@ -8,7 +8,7 @@ import { descriptionZod, priceZod, tagType, tagZod, titleZod } from './types';
 import { Plus, TagIcon, X } from 'lucide-react';
 import Image from 'next/image';
 import z from 'zod';
-import { getAuth } from '@/actions/user/utilities/authentication';
+import { getAuth } from '@/actions/user';
 
 export default function OpenStorePage({ publicID }: { publicID?: string }) {
   const [name, setName] = useState<string>('');
