@@ -17,7 +17,7 @@ type HistoryState = {
   clearHistory: () => void;
 };
 
-const MAX_HISTORY = 50; // 溜まりすぎ防止
+const MAX_HISTORY = 50;
 
 export const useHistory = create<HistoryState>((set, get) => ({
   undoStack: [],

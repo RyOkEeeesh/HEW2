@@ -1,20 +1,28 @@
 'use client';
 
 import * as THREE from 'three';
-import { DENT, MeshType } from './constants';
+import { DENT, MeshType, ToolType } from './constants';
 import useWebWorker from './worker';
 import { useHistory, useTasks, useTools, type History } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { RefObject, useEffect, useRef, useState } from 'react';
+import { Dispatch, RefObject, SetStateAction, useEffect, useRef, useState } from 'react';
 import { ThreeEvent, type EventHandlers } from '@react-three/fiber';
 import { useShallow } from 'zustand/react/shallow';
-import { checkCollision, getMats, meshAttrDispose, updateGeometryFin } from './threeUnits';
+import {
+  checkCollision,
+  createMesh,
+  getMat,
+  isMeshState,
+  meshAttrDispose,
+  MeshState,
+  updateGeometryFin,
+} from './threeUnits';
 // import { v4 as uuid } from 'uuid';
 
 function useToolOps() {
   const { postCsgWorker, postIslWorker } = useWebWorker();
 
-  const applySubtraction = async (targetMesh: THREE.Mesh, convexMesh: THREE.Mesh) => {
+  const applySubtraction = async (targetMesh: MeshState, convexMesh: MeshState) => {
     targetMesh.updateMatrixWorld(true);
     convexMesh.updateMatrixWorld(true);
 
@@ -46,7 +54,7 @@ function useToolOps() {
           newGeo.applyMatrix4(inverseParentMat);
         }
 
-        const newMesh = new THREE.Mesh(newGeo, targetMesh.material);
+        const newMesh = createMesh(newGeo, targetMesh.material);
         newMesh.castShadow = true;
         newMesh.receiveShadow = true;
 
@@ -58,16 +66,16 @@ function useToolOps() {
     return null;
   };
 
-  const getSeparateMeshes = async (mesh: THREE.Mesh) => {
+  const getSeparateMeshes = async (mesh: MeshState) => {
     const res = await postIslWorker(mesh);
     if (!res.success || !res.result) return null;
 
-    const meshArr: THREE.Mesh[] = [];
+    const meshArr: MeshState[] = [];
     for (const { position, normal } of res.result) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
       geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-      const newMesh = new THREE.Mesh(geo, getMats(mesh).clone());
+      const newMesh = createMesh(geo, [getMat(mesh).clone()]);
       newMesh.castShadow = true;
       newMesh.receiveShadow = true;
       meshArr.push(newMesh);
@@ -83,14 +91,21 @@ type ToolHandlerReturn = {
   editGroupHandlers: Partial<EventHandlers>;
 };
 
-type PenAction = {
+type BaseAction = {
   id: string;
-  type: MeshType.Stroke;
+  type: ToolType;
+};
+
+interface PenAction extends BaseAction {
+  type: 'pen';
   points: [number, number][];
   radius: number;
 }
 
+type setAction = Dispatch<SetStateAction<ActionState | null>>;
+
 export function usePen(
+  setAction: setAction,
   baseMat: THREE.MeshStandardMaterial,
   baseConcaveRef: RefObject<THREE.Mesh>,
   preMeshRef: RefObject<THREE.Mesh>,
@@ -132,19 +147,19 @@ export function usePen(
     if (lineSmooth) pointsRef.current = await postSmoothWorker(pointsRef.current);
     setWorking('ジオメトリを作成');
     updateGeometryFin(geo, pointsRef.current);
-    const convexMesh = new THREE.Mesh(geo, getConvexMat());
+    const convexMesh = createMesh(geo, getConvexMat());
     convexMesh.position.copy(preMeshRef.current.position);
     convexMesh.rotation.copy(preMeshRef.current.rotation);
     convexMesh.updateMatrixWorld(true);
 
     const parent = groupRef.current;
 
-    const currentMeshes = parent.children.filter(o => o instanceof THREE.Mesh) as THREE.Mesh[];
+    const currentMeshes = parent.children.filter(isMeshState);
     const originalState = [...currentMeshes];
 
     let anyChanged = false;
-    const nextMeshes: THREE.Mesh[] = [];
-    const targetsToRemove: THREE.Mesh[] = [];
+    const nextMeshes: MeshState[] = [];
+    const targetsToRemove: MeshState[] = [];
 
     for (const mesh of currentMeshes) {
       if (checkCollision(mesh, convexMesh)) {
@@ -236,18 +251,22 @@ export function usePen(
   return { editMeshHandlers, editGroupHandlers: {} };
 }
 
-export type BucketAction ={
-  center: THREE.Vector2Like;
-  color: THREE.Color;
+interface BucketAction extends BaseAction {
+  type: 'bucket';
+  oldClr: THREE.Color;
+  newClr: THREE.Color;
 }
 
-export function useBucket(): ToolHandlerReturn {
+export function useBucket(setAction: setAction): ToolHandlerReturn {
   const editGroupHandlers = {
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
       const { color: activeColor } = useTools.getState();
-      const mesh = e.object as THREE.Mesh;
-      const mat = getMats(mesh);
+      const mesh = e.object;
+      if (!isMeshState(mesh)) return;
+      const mat = getMat(mesh);
+
+      console.log(mat);
 
       if (mesh.userData.originalColor === undefined) {
         mesh.userData.originalColor = mat.color.clone();
@@ -257,8 +276,9 @@ export function useBucket(): ToolHandlerReturn {
 
     onPointerOut: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
-      const mesh = e.object as THREE.Mesh;
-      const mat = getMats(mesh);
+      const mesh = e.object;
+      if (!isMeshState(mesh)) return;
+      const mat = getMat(mesh);
 
       if (mesh.userData.originalColor) {
         mat.color.copy(mesh.userData.originalColor);
@@ -269,46 +289,30 @@ export function useBucket(): ToolHandlerReturn {
     onPointerDown: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
       if (e.button !== 0) return;
+      const mesh = e.object;
+      if (!isMeshState(mesh)) return;
       const { color: activeColor } = useTools.getState();
-      const mesh = e.object as THREE.Mesh;
-      const mat = getMats(mesh);
+      const mat = getMat(mesh);
 
       const oldColor = mesh.userData.originalColor?.clone() || mat.color.clone();
       const newColor = new THREE.Color(activeColor);
 
       if (oldColor.equals(newColor)) return;
 
+      mat.color.set(newColor);
       useHistory.getState().pushHistory({
         undo: () => {
-          getMats(mesh).color.copy(oldColor);
+          getMat(mesh).color.copy(oldColor);
         },
         redo: () => {
-          getMats(mesh).color.copy(newColor);
+          getMat(mesh).color.copy(newColor);
         },
       });
-
-      mesh.userData.originalColor = newColor.clone();
+      delete mesh.userData.originalColor;
     },
   };
 
   return { editMeshHandlers: {}, editGroupHandlers };
 }
 
-
 export type ActionState = PenAction | BucketAction;
-
-interface HistoryCommand {
-  type: MeshType;
-  data: {
-    id: string;
-    points?: THREE.Vector2Like[];
-    radius?: number;
-    position?: THREE.Vector3;
-    color?: string;
-  };
-}
-
-type ClrMapType = {
-  center: THREE.Vector2Like;
-  color: string;
-};

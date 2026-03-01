@@ -1,6 +1,30 @@
 import * as THREE from 'three';
 import { DENT } from './constants';
 
+export type MeshUserData = {
+  isMesh: true; // boolean ではなく リテラル型の true にするのがコツ
+  id?: string;
+  meshType?: string;
+  originalColor?: THREE.Color;
+};
+
+export type MeshState = THREE.Mesh<
+  THREE.BufferGeometry,
+  THREE.MeshStandardMaterial[]
+> & {
+  userData: MeshUserData;
+};
+
+export function createMesh(geometry: THREE.BufferGeometry, materials: THREE.MeshStandardMaterial[]): MeshState {
+  const mesh = new THREE.Mesh(geometry, materials) as MeshState;
+  mesh.userData.isMesh = true;
+  return mesh;
+}
+
+export function isMeshState(obj: THREE.Object3D): obj is MeshState {
+  return (obj instanceof THREE.Mesh) && (obj.userData as MeshUserData).isMesh === true;
+}
+
 const _BOX_1 = new THREE.Box3();
 const _BOX_2 = new THREE.Box3();
 export function checkCollision(mesh1: THREE.Mesh, mesh2: THREE.Mesh): boolean {
@@ -21,14 +45,15 @@ export function getCenter(obj: THREE.Object3D): THREE.Vector2Like {
   return { x, y };
 }
 
-export function getMats(mesh: THREE.Mesh): THREE.MeshStandardMaterial {
-  return (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
+export function getMat(m: MeshState): THREE.MeshStandardMaterial {
+  return m.material[0];
 }
 
-export function meshAttrDispose(mesh: THREE.Mesh): void {
+export function meshAttrDispose(mesh: MeshState): void {
   mesh.geometry.dispose();
-  getMats(mesh).dispose();
+  getMat(mesh).dispose();
 }
+
 
 const tmpDir = new THREE.Vector2();
 const tmpNormal = new THREE.Vector2();
