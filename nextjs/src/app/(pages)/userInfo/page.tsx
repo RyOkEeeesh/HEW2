@@ -92,8 +92,8 @@ function Prof({
 
     if (Object.keys(updates).length > 0) {
       const result = await chengeProfile(updates);
-      if (result && result.success === false) {
-        alert('更新に失敗しました: ' + result.error);
+      if (result) {
+        alert('更新に失敗しました: ' + result);
         window.location.reload();
       } else {
         window.location.reload();

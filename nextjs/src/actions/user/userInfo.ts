@@ -3,7 +3,6 @@ import 'server-only';
 import {
   getPurchaseHistory,
   getUserPrefecture,
-  updateNickname,
   updateEmail,
   updateIntroduction,
   getUserNameByUserId,
@@ -13,6 +12,8 @@ import { getAuth } from './authentication';
 import { getAvatar } from './getavator';
 import { getImage } from '@/actions/getImage';
 import { trace } from '@opentelemetry/api';
+import { chengeNickName } from './chengeNickName';
+import { update as updateSession } from '@/auth';
 
 export async function info() {
   const tracer = trace.getTracer('next-app');
@@ -107,10 +108,11 @@ export async function chengeProfile(params: {
 
       try {
         if (params.user) {
-          await updateNickname({ userId: au, newNickname: params.user });
+          await chengeNickName({ newNickname: params.user });
         }
         if (params.mail) {
           await updateEmail({ userId: au, newEmail: params.mail });
+          await updateSession({ user: { email: params.mail } });
         }
         if (params.intrd) {
           await updateIntroduction({
@@ -118,10 +120,10 @@ export async function chengeProfile(params: {
             newIntroduction: params.intrd,
           });
         }
-        return { success: true };
+        return;
       } catch (e) {
         console.error(e);
-        return { success: false, error: String(e) };
+        return String(e);
       }
     } finally {
       span.end();
