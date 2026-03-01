@@ -8,7 +8,8 @@ import { CamCtrl } from './camCtrl';
 import { useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
-import { type ActionState, useBucket, usePen } from './tools';
+import { type ActionState, BucketAction, useBucket, usePen } from './tools';
+import { getCenter, getMats } from './threeUnits';
 
 type Material = 'metal' | 'plastic';
 
@@ -26,6 +27,20 @@ const lathePoints = [
   new THREE.Vector2(0, THICKNESS - DENT - 0.1),
 ];
 
+type BaseConvexType = {
+  id: string;
+  matrix: Float32Array;
+}
+
+interface StrokeType extends BaseConvexType {
+  type: MeshType.Stroke;
+  points: [number, number][];
+  radius: number;
+}
+
+type ConvexType = StrokeType;
+
+type ColorMap = BucketAction;
 
 function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
   const exportGroupRef = useRef<THREE.Group>(null!);
@@ -33,6 +48,21 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
   const editGroupRef = useRef<THREE.Group>(null!);
   const preMeshRef = useRef<THREE.Mesh>(null!);
   const baseConcaveRef = useRef<THREE.Mesh>(null!);
+
+  const convexListRef = useRef<ConvexType[]>([]);
+  const colorMapRef = useRef<ColorMap[]>([]);
+
+  const setColorMap = () => {
+    colorMapRef.current = editGroupRef.current.children.reduce<ColorMap[]>((acc, cur) => {
+      if (cur instanceof THREE.Mesh && cur.userData.type === MeshType.Concave) {
+        acc.push({
+          center: getCenter(cur),
+          color: getMats(cur).color.clone()
+        });
+      }
+      return acc;
+    }, []);
+  };
 
   useEffect(() => {
     if (!editMeshRef.current) return;
@@ -43,9 +73,9 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
     baseConcaveRef.current.updateMatrix();
     baseConcaveRef.current.updateMatrixWorld();
     editGroupRef.current.add(baseConcaveRef.current);
+    setColorMap();
+    console.log(colorMapRef.current);
   }, [editMeshRef]);
-
-  
 
   const [action, setAction] = useState<ActionState | null>(null);
 

@@ -21,8 +21,8 @@ export function getCenter(obj: THREE.Object3D): THREE.Vector2Like {
   return { x, y };
 }
 
-export function getMats(mesh: THREE.Mesh): THREE.Material {
-  return Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+export function getMats(mesh: THREE.Mesh): THREE.MeshStandardMaterial {
+  return (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
 }
 
 export function meshAttrDispose(mesh: THREE.Mesh): void {

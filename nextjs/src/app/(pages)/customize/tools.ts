@@ -11,7 +11,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { checkCollision, getMats, meshAttrDispose, updateGeometryFin } from './threeUnits';
 // import { v4 as uuid } from 'uuid';
 
-
 function useToolOps() {
   const { postCsgWorker, postIslWorker } = useWebWorker();
 
@@ -237,16 +236,18 @@ export function usePen(
   return { editMeshHandlers, editGroupHandlers: {} };
 }
 
-export function useBucket(): ToolHandlerReturn {
-  const getMat = (m: THREE.Mesh) =>
-    (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial;
+export type BucketAction ={
+  center: THREE.Vector2Like;
+  color: THREE.Color;
+}
 
+export function useBucket(): ToolHandlerReturn {
   const editGroupHandlers = {
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
       const { color: activeColor } = useTools.getState();
       const mesh = e.object as THREE.Mesh;
-      const mat = getMat(mesh);
+      const mat = getMats(mesh);
 
       if (mesh.userData.originalColor === undefined) {
         mesh.userData.originalColor = mat.color.clone();
@@ -257,7 +258,7 @@ export function useBucket(): ToolHandlerReturn {
     onPointerOut: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
       const mesh = e.object as THREE.Mesh;
-      const mat = getMat(mesh);
+      const mat = getMats(mesh);
 
       if (mesh.userData.originalColor) {
         mat.color.copy(mesh.userData.originalColor);
@@ -270,7 +271,7 @@ export function useBucket(): ToolHandlerReturn {
       if (e.button !== 0) return;
       const { color: activeColor } = useTools.getState();
       const mesh = e.object as THREE.Mesh;
-      const mat = getMat(mesh);
+      const mat = getMats(mesh);
 
       const oldColor = mesh.userData.originalColor?.clone() || mat.color.clone();
       const newColor = new THREE.Color(activeColor);
@@ -279,10 +280,10 @@ export function useBucket(): ToolHandlerReturn {
 
       useHistory.getState().pushHistory({
         undo: () => {
-          getMat(mesh).color.copy(oldColor);
+          getMats(mesh).color.copy(oldColor);
         },
         redo: () => {
-          getMat(mesh).color.copy(newColor);
+          getMats(mesh).color.copy(newColor);
         },
       });
 
@@ -294,7 +295,7 @@ export function useBucket(): ToolHandlerReturn {
 }
 
 
-export type ActionState = PenAction;
+export type ActionState = PenAction | BucketAction;
 
 interface HistoryCommand {
   type: MeshType;
