@@ -6,7 +6,7 @@ import useWebWorker from './worker';
 import { useHistory, useOther, useTasks, useTools, type History } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RefObject, useEffect, useRef, useState } from 'react';
-import { ThreeEvent, type EventHandlers } from '@react-three/fiber';
+import { ThreeEvent, useFrame, type EventHandlers } from '@react-three/fiber';
 import { useShallow } from 'zustand/react/shallow';
 // import { v4 as uuid } from 'uuid';
 
@@ -220,7 +220,7 @@ function useToolOps() {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
       geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-      const newMesh = new THREE.Mesh(geo, (mesh.material as THREE.MeshStandardMaterial).clone());
+      const newMesh = new THREE.Mesh(geo, getMats(mesh)[0].clone());
       newMesh.castShadow = true;
       newMesh.receiveShadow = true;
       meshArr.push(newMesh);
@@ -235,6 +235,14 @@ type ToolHandlerReturn = {
   editMeshHandlers: Partial<EventHandlers>;
   editGroupHandlers: Partial<EventHandlers>;
 };
+
+export type SetPenState = {
+  type: MeshType.Stroke;
+  id: string;
+  points: [number, number][];
+  radius: number;
+
+}
 
 export function usePen(
   baseMat: THREE.MeshStandardMaterial,
@@ -341,16 +349,16 @@ export function usePen(
     setWorking(null);
   };
 
-  const pointerEventTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
+  const pointerEventTmpVec3 = new THREE.Vector3();
 
   const editMeshHandlers = {
     onPointerDown: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
       if (e.button !== 0) return;
       setIsDrawing(true);
-      pointerEventTmpVec3.current.copy(e.point);
-      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3.current);
-      pointsRef.current = [{ x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y }];
+      pointerEventTmpVec3.copy(e.point);
+      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
+      pointsRef.current = [{ x: pointerEventTmpVec3.x, y: pointerEventTmpVec3.y }];
       isPointsUpdateRef.current = true;
     },
     onPointerUp: handleFinDrawing,
@@ -358,21 +366,21 @@ export function usePen(
     onPointerMove: (e: ThreeEvent<PointerEvent>) => {
       if (!isDrawing) return;
       e.stopPropagation();
-      pointerEventTmpVec3.current.copy(e.point);
-      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3.current);
+      pointerEventTmpVec3.copy(e.point);
+      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
 
       const lastPoint = pointsRef.current[pointsRef.current.length - 1];
       if (lastPoint) {
         const dist = Math.sqrt(
-          Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) +
-            Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
+          Math.pow(pointerEventTmpVec3.x - lastPoint.x, 2) +
+            Math.pow(pointerEventTmpVec3.y - lastPoint.y, 2),
         );
         if (dist < 0.05) return;
       }
 
       pointsRef.current.push({
-        x: pointerEventTmpVec3.current.x,
-        y: pointerEventTmpVec3.current.y,
+        x: pointerEventTmpVec3.x,
+        y: pointerEventTmpVec3.y,
       });
       isPointsUpdateRef.current = true;
     },
