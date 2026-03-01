@@ -10,7 +10,7 @@ import {
   SmoothRange,
 } from './constants';
 
-const CORES = 8;
+const CORES = 1;
 // const CORES = navigator.hardwareConcurrency || 4;
 
 export function Vec2ToArray32(vec2: THREE.Vector2Like[]) {

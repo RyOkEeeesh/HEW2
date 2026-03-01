@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import { useRef, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { PresentationControls } from '@react-three/drei';
 import { DENT, DIFFERENCE, EXTERNAL_SHAPE, MeshType, THICKNESS } from './constants';
@@ -8,8 +8,7 @@ import { CamCtrl } from './camCtrl';
 import { useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
-import { useBucket, usePen } from './tools';
-
+import { type ActionState, useBucket, usePen } from './tools';
 
 type Material = 'metal' | 'plastic';
 
@@ -26,6 +25,7 @@ const lathePoints = [
   new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS - DENT - 0.1),
   new THREE.Vector2(0, THICKNESS - DENT - 0.1),
 ];
+
 
 function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
   const exportGroupRef = useRef<THREE.Group>(null!);
@@ -44,6 +44,10 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial; }) {
     baseConcaveRef.current.updateMatrixWorld();
     editGroupRef.current.add(baseConcaveRef.current);
   }, [editMeshRef]);
+
+  
+
+  const [action, setAction] = useState<ActionState | null>(null);
 
   const { tool, color } = useTools(useShallow(s => ({ ...s })));
 
