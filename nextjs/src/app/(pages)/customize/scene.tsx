@@ -9,8 +9,7 @@ import { History, useHistory, useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
 import { type ActionState, useBucket, usePen } from './tools';
-import { createMesh, getCenter, getMat } from './threeUnits';
-import { v4 as uuid } from 'uuid';
+import { createConcaveMesh, createMesh, getCenter, getMat, isMeshState, numToVec2 } from './threeUnits';
 
 type Material = 'metal' | 'plastic';
 
@@ -42,7 +41,7 @@ interface StrokeType extends BaseConvexType {
 type ConvexType = StrokeType;
 
 type ColorMap = {
-  center: THREE.Vector2Like;
+  center: [number, number];
   color: THREE.Color;
 };
 
@@ -57,85 +56,64 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
   const convexListRef = useRef<ConvexType[]>([]);
   const colorMapRef = useRef<ColorMap[]>([]);
 
-  const setColorMap = () => {
-    if (!editGroupRef.current) return;
-    colorMapRef.current = editGroupRef.current.children.reduce<ColorMap[]>((acc, cur) => {
-      if (cur instanceof THREE.Mesh && cur.userData.meshType === MeshType.Concave) {
-        acc.push({
-          center: getCenter(cur),
-          color: getMat(cur).color.clone(),
-        });
-      }
-      return acc;
-    }, []);
-  };
 
   const tmpCenterVec2Ref = useRef<THREE.Vector2>(new THREE.Vector2());
+  const tmpCenterVec3Ref = useRef<THREE.Vector3>(new THREE.Vector3());
+
+  const setColorMap = (map?: ColorMap[]) => {
+    if (!editGroupRef.current) return;
+    colorMapRef.current = map
+      ? map
+      : editGroupRef.current.children.reduce<ColorMap[]>((acc, cur) => {
+        if (isMeshState(cur) && cur.userData.meshType === MeshType.Concave) {
+          tmpCenterVec3Ref.current.copy(getCenter(cur));
+          const { x, y } = editMeshRef.current.worldToLocal(tmpCenterVec3Ref.current);
+
+          acc.push({
+            center: [x, y],
+            color: getMat(cur).color.clone(),
+          });
+        }
+        return acc;
+      }, []);
+    console.log(colorMapRef.current);
+  };
 
   const RePaintConcave = () => {
-    if (!editGroupRef.current) return;
+    if (!editGroupRef.current || !editMeshRef.current) return;
 
     const findColor = (mesh: THREE.Mesh) => {
       if (colorMapRef.current.length === 0) return baseMat.color.clone();
-      tmpCenterVec2Ref.current.copy(getCenter(mesh));
-      return colorMapRef.current.reduce((prev, curr) =>
-        tmpCenterVec2Ref.current.distanceTo(curr.center) < tmpCenterVec2Ref.current.distanceTo(prev.center)
-          ? curr : prev
-      ).color;
+
+      tmpCenterVec3Ref.current.copy(getCenter(mesh));
+      editMeshRef.current.worldToLocal(tmpCenterVec3Ref.current);
+
+      const targetLocalPos = tmpCenterVec2Ref.current.set(
+        tmpCenterVec3Ref.current.x,
+        tmpCenterVec3Ref.current.y
+      );
+
+      return colorMapRef.current.reduce((prev, curr) => {
+        const distPrev = targetLocalPos.distanceToSquared(numToVec2(prev.center));
+        const distCurr = targetLocalPos.distanceToSquared(numToVec2(curr.center));
+
+        return distCurr < distPrev ? curr : prev;
+      }).color;
     };
 
     const setColor = (mesh: THREE.Object3D) => {
-      if (!(mesh instanceof THREE.Mesh) || mesh.userData.meshType !== MeshType.Concave) return;
+      if (!isMeshState(mesh) || mesh.userData.meshType !== MeshType.Concave) return;
+
       const color = findColor(mesh);
-      getMat(mesh).color.set(color);
+      getMat(mesh).color.copy(color);
     };
 
     editGroupRef.current.children.forEach(setColor);
+    setColorMap();
   };
 
-  useEffect(() => {
-    if (!editMeshRef.current) return;
-    baseConcaveRef.current = createMesh(editMeshRef.current.geometry.clone(), [baseMat.clone()]);
-    baseConcaveRef.current.userData.id = uuid();
-    baseConcaveRef.current.userData.meshType = MeshType.Concave;
-    baseConcaveRef.current.position.copy(editMeshRef.current.position);
-    baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
-    baseConcaveRef.current.updateMatrix();
-    baseConcaveRef.current.updateMatrixWorld();
-    editGroupRef.current.add(baseConcaveRef.current);
-    setColorMap();
-  }, [editMeshRef]);
-
   const [action, setAction] = useState<ActionState | null>(null);
-
-  useEffect(() => {
-    if (!action) return;
-    const command = (async (): Promise<History | null> => {
-      if (action.type === 'pen') {
-
-      }
-      if (action.type === 'bucket') {
-        const mesh = editGroupRef.current.children.find(obj => obj instanceof THREE.Mesh && obj.userData.id === action.id);
-        if (!mesh) return null;
-        if (mesh.userData.meshType === MeshType.Concave) {
-
-        }
-      }
-      return null;
-    })();
-
-    if (!command) {
-      setAction(null);
-      return;
-    }
-
-    pushHistory(command);
-
-    setAction(null);
-  }, [action]);
-
   const { tool } = useTools(useShallow(s => ({ ...s })));
-
   const pen = usePen(setAction, baseMat, baseConcaveRef, preMeshRef, editGroupRef);
   const bucket = useBucket(setAction);
   const EMPTY = { editMeshHandlers: {}, editGroupHandlers: {} };
@@ -150,20 +128,66 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
   const { exporter } = useExporter(exportGroupRef.current);
 
   useEffect(() => {
-    if (!editMeshRef.current) return;
-    baseConcaveRef.current = new THREE.Mesh(editMeshRef.current.geometry.clone(), baseMat.clone());
-    baseConcaveRef.current.userData.meshType = MeshType.Concave;
+    if (!editMeshRef.current || !editGroupRef.current) return;
+    baseConcaveRef.current = createConcaveMesh(editMeshRef.current.geometry.clone(), baseMat.clone());
+
+    console.log(baseConcaveRef.current);
+
     baseConcaveRef.current.position.copy(editMeshRef.current.position);
     baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
     baseConcaveRef.current.updateMatrix();
     baseConcaveRef.current.updateMatrixWorld();
     editGroupRef.current.add(baseConcaveRef.current);
+    setColorMap();
+
+    console.log(editGroupRef.current)
   }, [editMeshRef]);
 
   useEffect(() => {
     if (!trigger) return;
     exporter(editMeshRef.current, preMeshRef.current).finally(() => setTrigger(false));
   }, [trigger]);
+
+  useEffect(() => {
+    if (!action) return;
+
+    const command = ((): History | null => {
+      if (action.type === 'pen') {
+
+      }
+      if (action.type === 'bucket') {
+        const { id, newClr, oldClr } = action;
+        const mesh = editGroupRef.current.children
+          .filter(isMeshState)
+          .find(m => m.userData.id === id && m.userData.meshType === MeshType.Concave);
+        if (!mesh) return null;
+
+        getMat(mesh).color.copy(newClr);
+        setColorMap();
+
+        return {
+          undo: () => {
+            getMat(mesh).color.copy(oldClr);
+            setColorMap();
+          },
+          redo: () => {
+            getMat(mesh).color.copy(newClr);
+            setColorMap();
+          },
+        }
+      }
+      return null;
+    })();
+
+    if (!command) {
+      setAction(null);
+      return;
+    }
+
+    pushHistory(command);
+    setAction(null);
+  }, [action]);
+
 
   return (
     <>
@@ -177,6 +201,7 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
         azimuth={[-Math.PI / 2, Math.PI / 2]}
       >
         <group ref={exportGroupRef}>
+          <group ref={editGroupRef} {...editGroupHandlers} />
           <mesh position={[0, -THICKNESS / 2, 0]} material={baseMat}>
             <latheGeometry args={[lathePoints, 128]} />
           </mesh>
@@ -184,12 +209,12 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
             ref={editMeshRef}
             position={[0, THICKNESS / 2 - DENT, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
+            visible={tool !== 'bucket'}
             {...editMeshHandlers}
           >
             <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
             <meshStandardMaterial transparent opacity={0} />
           </mesh>
-          <group ref={editGroupRef} {...editGroupHandlers} />
           <mesh
             ref={preMeshRef}
             visible={false}

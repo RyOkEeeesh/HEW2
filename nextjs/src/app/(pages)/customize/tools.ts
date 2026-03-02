@@ -17,7 +17,6 @@ import {
   MeshState,
   updateGeometryFin,
 } from './threeUnits';
-// import { v4 as uuid } from 'uuid';
 
 function useToolOps() {
   const { postCsgWorker, postIslWorker } = useWebWorker();
@@ -266,8 +265,6 @@ export function useBucket(setAction: setAction): ToolHandlerReturn {
       if (!isMeshState(mesh)) return;
       const mat = getMat(mesh);
 
-      console.log(mat);
-
       if (mesh.userData.originalColor === undefined) {
         mesh.userData.originalColor = mat.color.clone();
       }
@@ -287,27 +284,27 @@ export function useBucket(setAction: setAction): ToolHandlerReturn {
     },
 
     onPointerDown: (e: ThreeEvent<PointerEvent>) => {
+      console.log('aaa')
       e.stopPropagation();
       if (e.button !== 0) return;
       const mesh = e.object;
-      if (!isMeshState(mesh)) return;
-      const { color: activeColor } = useTools.getState();
+      console.log(mesh)
+      if (!isMeshState(mesh)) return; 
+      const { color } = useTools.getState();
       const mat = getMat(mesh);
 
-      const oldColor = mesh.userData.originalColor?.clone() || mat.color.clone();
-      const newColor = new THREE.Color(activeColor);
+      const oldClr = mesh.userData.originalColor?.clone() || mat.color.clone();
+      const newClr = new THREE.Color(color);
 
-      if (oldColor.equals(newColor)) return;
+      if (oldClr.equals(newClr)) return;
 
-      mat.color.set(newColor);
-      useHistory.getState().pushHistory({
-        undo: () => {
-          getMat(mesh).color.copy(oldColor);
-        },
-        redo: () => {
-          getMat(mesh).color.copy(newColor);
-        },
+      setAction({
+        id: mesh.userData.id,
+        type: 'bucket',
+        oldClr,
+        newClr
       });
+
       delete mesh.userData.originalColor;
     },
   };

@@ -1,28 +1,41 @@
 import * as THREE from 'three';
-import { DENT } from './constants';
+import { DENT, RANGE_MIN, RANGE_MAX, SOURCE_MIN, SOURCE_MAX, MeshType } from './constants';
+import { v4 as uuid } from 'uuid';
 
 export type MeshUserData = {
-  isMesh: true; // boolean ではなく リテラル型の true にするのがコツ
-  id?: string;
-  meshType?: string;
+  isMesh: true;
+  id: string;
+  meshType: MeshType;
   originalColor?: THREE.Color;
 };
 
-export type MeshState = THREE.Mesh<
-  THREE.BufferGeometry,
-  THREE.MeshStandardMaterial[]
-> & {
+export type MeshState = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[]> & {
   userData: MeshUserData;
 };
 
-export function createMesh(geometry: THREE.BufferGeometry, materials: THREE.MeshStandardMaterial[]): MeshState {
+export function createConcaveMesh(
+  geometry: THREE.BufferGeometry,
+  material: THREE.MeshStandardMaterial
+): MeshState {
+  const mesh = new THREE.Mesh(geometry, material) as MeshState;
+  mesh.userData.isMesh = true;
+  mesh.userData.id = uuid();
+  mesh.userData.meshType = MeshType.Concave;
+  return mesh;
+}
+
+export function createMesh(
+  geometry: THREE.BufferGeometry,
+  materials: THREE.MeshStandardMaterial[],
+): MeshState {
   const mesh = new THREE.Mesh(geometry, materials) as MeshState;
   mesh.userData.isMesh = true;
+  mesh.userData.id = uuid();
   return mesh;
 }
 
 export function isMeshState(obj: THREE.Object3D): obj is MeshState {
-  return (obj instanceof THREE.Mesh) && (obj.userData as MeshUserData).isMesh === true;
+  return obj instanceof THREE.Mesh && (obj.userData as MeshUserData).isMesh === true;
 }
 
 const _BOX_1 = new THREE.Box3();
@@ -38,15 +51,15 @@ export function checkCollision(mesh1: THREE.Mesh, mesh2: THREE.Mesh): boolean {
 
 const _CENTER_VEC3 = new THREE.Vector3();
 
-export function getCenter(obj: THREE.Object3D): THREE.Vector2Like {
+export function getCenter(obj: THREE.Object3D): THREE.Vector3Like {
   _BOX_1.setFromObject(obj);
   _BOX_1.getCenter(_CENTER_VEC3);
-  const { x, y } = _CENTER_VEC3;
-  return { x, y };
+  const { x, y, z } = _CENTER_VEC3;
+  return { x, y, z };
 }
 
 export function getMat(m: MeshState): THREE.MeshStandardMaterial {
-  return m.material[0];
+  return Array.isArray(m.material) ? m.material[0] : m.material ;
 }
 
 export function meshAttrDispose(mesh: MeshState): void {
@@ -54,6 +67,18 @@ export function meshAttrDispose(mesh: MeshState): void {
   getMat(mesh).dispose();
 }
 
+export function numToVec2(nums: [number, number]): THREE.Vector2Like {
+  return { x: nums[0], y: nums[1] };
+}
+
+
+export function  normalize(value: number): number{
+  return ((value - SOURCE_MIN) / (SOURCE_MAX - SOURCE_MIN)) * (RANGE_MAX - RANGE_MIN) + RANGE_MIN;
+};
+
+export function denormalize (value: number): number {
+  return ((value - RANGE_MIN) / (RANGE_MAX - RANGE_MIN)) * (SOURCE_MAX - SOURCE_MIN) + SOURCE_MIN;
+};
 
 const tmpDir = new THREE.Vector2();
 const tmpNormal = new THREE.Vector2();

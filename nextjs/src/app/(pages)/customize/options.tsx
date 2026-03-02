@@ -3,7 +3,7 @@ import { colord } from 'colord';
 import { useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import { RiExpandWidthFill, RiGuideFill } from 'react-icons/ri';
-import { OptionType } from './constants';
+import { OptionType, SOURCE_MAX, SOURCE_MIN } from './constants';
 import clsx from 'clsx';
 import { MdKeyboardArrowUp, MdKeyboardArrowDown } from "react-icons/md";
 import { IconBaseProps } from 'react-icons';
@@ -210,14 +210,12 @@ function ColorPicker({ setDisabled }: ChildrenProps) {
 
 
 function Width({ setDisabled }: ChildrenProps) {
-  const min = 1;
-  const max = 100;
   const icon: IconBaseProps = { size: 16 }
   const { width, setWidth } = useTools(useShallow(s => ({ ...s })));
   const [query, setQuery] = useState<number>(width);
 
-  const disableUp = width >= max;
-  const disableDown = width <= min;
+  const disableUp = width >= SOURCE_MAX;
+  const disableDown = width <= SOURCE_MIN;
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -228,7 +226,7 @@ function Width({ setDisabled }: ChildrenProps) {
     if (!isInputtingRef.current) setQuery(width)
   }, [width]);
 
-  const handlePress = (delta: number) => setWidth(prev => Math.min(max, Math.max(min, prev + delta)));
+  const handlePress = (delta: number) => setWidth(prev => Math.min(SOURCE_MAX, Math.max(SOURCE_MIN, prev + delta)));
 
   const handlePressStart = (delta: number) => {
     isArrowPressingRef.current = true;
@@ -276,7 +274,7 @@ function Width({ setDisabled }: ChildrenProps) {
         )}
         value={width}
         type='range'
-        min={min} max={max}
+        min={SOURCE_MIN} max={SOURCE_MAX}
         onKeyDown={handleInputKeyDown}
         onKeyUp={handleInputKeyUp}
         onPointerDown={e => {
@@ -287,19 +285,19 @@ function Width({ setDisabled }: ChildrenProps) {
         onChange={e => {
           const n = Number(e.target.value);
           if (isNaN(n)) return;
-          setWidth(Math.min(max, Math.max(min, n)));
+          setWidth(Math.min(SOURCE_MAX, Math.max(SOURCE_MIN, n)));
         }}
       />
       <div className='center gap-1'>
         <input
           type='text'
-          value={query === 0 ? '' : query} min={min} max={max} maxLength={3}
+          value={query === 0 ? '' : query} min={SOURCE_MIN} max={SOURCE_MAX} maxLength={3}
           onChange={e => {
             isInputtingRef.current = true;
             const n = Number(e.target.value);
             if (isNaN(n)) return;
             setQuery(n);
-            setWidth(Math.min(max, Math.max(min, n)));
+            setWidth(Math.min(SOURCE_MAX, Math.max(SOURCE_MIN, n)));
           }}
           onKeyDown={handleInputKeyDown}
           onKeyUp={handleInputKeyUp}
@@ -311,7 +309,7 @@ function Width({ setDisabled }: ChildrenProps) {
             isInputtingRef.current = false;
             setDisabled(false);
             setQuery(p => {
-              const n = Math.min(max, Math.max(min, p))
+              const n = Math.min(SOURCE_MAX, Math.max(SOURCE_MIN, p))
               setWidth(n);
               return n;
             });

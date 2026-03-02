@@ -70,6 +70,10 @@ export const EXTERNAL_SHAPE = 6.5;
 export const THICKNESS = 0.5;
 export const DENT = 0.2;
 export const DIFFERENCE = 0.4;
+export const RANGE_MIN = 0.1;
+export const RANGE_MAX = EXTERNAL_SHAPE - DIFFERENCE;
+export const SOURCE_MIN = 1;
+export const SOURCE_MAX = 100;
 
 export type ToolMapType = Record<
   ToolType,
