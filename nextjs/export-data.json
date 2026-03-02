@@ -157,6 +157,35 @@
     }
   ],
   "delivery": [],
-  "deliveryStatus": [],
-  "deliveryCompany": []
+  "deliveryStatus": [
+    {
+      "statusID": 1,
+      "status": "注文受付"
+    },
+    {
+      "statusID": 2,
+      "status": "発送準備中"
+    },
+    {
+      "statusID": 3,
+      "status": "発送済み"
+    }
+  ],
+  "deliveryCompany": [
+    {
+      "companyID": 1,
+      "companyName": "ヤマト運輸",
+      "value": 500
+    },
+    {
+      "companyID": 2,
+      "companyName": "佐川急便",
+      "value": 500
+    },
+    {
+      "companyID": 3,
+      "companyName": "日本郵便",
+      "value": 400
+    }
+  ]
 }
