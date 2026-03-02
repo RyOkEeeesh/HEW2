@@ -1,14 +1,12 @@
 'use client';
 import { Suspense, useEffect, useState } from 'react';
-import MainNavgation from './lib/@MainNavgation/page';
-import Slider from './lib/@slider/page';
-import { createSlider } from './types/slider';
-import { ItemView } from './types/item';
-import ItemViewPoint from './lib/@ItemViewStyle/page';
-import { getItemServerAction } from './actions/itemActions/getItemServerAction';
+import { createSlider } from '@/types/slider';
+import { ItemView } from '@/types/item';
+import { ItemViewPoint, MainNavigation, Slider } from '@/app/components';
+import { getItemServerAction } from '@/actions/itemActions/getItemServerAction';
+import { getFavorites } from '@/actions/itemActions/favorite';
 import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { getFavorites } from './actions/itemActions/favorite';
 
 function HomeContent() {
   const { data: session } = useSession();
@@ -18,7 +16,7 @@ function HomeContent() {
 
   useEffect(() => {
     const query = searchParams.get('q') || '';
-    getItemServerAction(query).then((e) => {
+    getItemServerAction(query).then(e => {
       if (e == undefined) return;
       setItem(e);
     });
@@ -26,9 +24,9 @@ function HomeContent() {
 
   useEffect(() => {
     if (session?.user?.id) {
-      getFavorites().then((res) => {
+      getFavorites().then(res => {
         if (res.data) {
-          setLikedItems(new Set(res.data.map((i) => i.productID)));
+          setLikedItems(new Set(res.data.map(i => i.productID)));
         }
       });
     }
@@ -39,10 +37,7 @@ function HomeContent() {
       <Slider
         className="h-96 w-full"
         time={2}
-        viewItems={[
-          createSlider({ url: '/ad1.png' }),
-          createSlider({ url: '/ad2.png' }),
-        ]}
+        viewItems={[createSlider({ url: '/ad1.png' }), createSlider({ url: '/ad2.png' })]}
       />
       <div className="pt-2">
         {item && item.length === 0 ? (
@@ -64,12 +59,10 @@ function HomeContent() {
 // メインコンポーネントでSuspenseを使用
 export default function Home() {
   return (
-    <MainNavgation>
-      <Suspense
-        fallback={<div className="w-full py-10 text-center">Loading...</div>}
-      >
+    <MainNavigation>
+      <Suspense fallback={<div className="w-full py-10 text-center">Loading...</div>}>
         <HomeContent />
       </Suspense>
-    </MainNavgation>
+    </MainNavigation>
   );
 }

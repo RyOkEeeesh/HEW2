@@ -40,11 +40,11 @@ export type IslResult = {
   }[];
 };
 
-export type  SmoothRange = {
+export type SmoothRange = {
   cutStart: number;
   count: number;
   isLast: boolean;
-}
+};
 
 export type SmoothMsg = {
   points: Float32Array;
@@ -70,6 +70,10 @@ export const EXTERNAL_SHAPE = 6.5;
 export const THICKNESS = 0.5;
 export const DENT = 0.2;
 export const DIFFERENCE = 0.4;
+export const RANGE_MIN = 0.1;
+export const RANGE_MAX = EXTERNAL_SHAPE - DIFFERENCE;
+export const SOURCE_MIN = 1;
+export const SOURCE_MAX = 100;
 
 export type ToolMapType = Record<
   ToolType,
@@ -87,13 +91,20 @@ export const TOOL_MAP: ToolMapType = {
     Icon: FaRegHand,
   },
   pen: {
-    option: ['width', 'color'],
+    option: ['width', 'color', 'lineHelper'],
     title: 'ペン',
     Icon: LuPen,
   },
   bucket: {
     option: ['color'],
-    title: '色',
+    title: 'ペイント',
     Icon: LuPaintBucket,
   },
 } as const;
+
+export enum MeshType {
+  Concave,
+  Stroke,
+  Paint,
+  Erase
+}

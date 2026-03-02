@@ -1,19 +1,15 @@
 'use client';
 
-import { forwardRef, useRef, useState, useEffect, useLayoutEffect } from 'react';
+import { useRef, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { OrbitControls, PresentationControls, PerspectiveCamera } from '@react-three/drei';
-import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DENT, DIFFERENCE, EXTERNAL_SHAPE, THICKNESS } from './constants';
-import { fitObject } from './camCtrl';
-import { useStore, useTools, type Command } from './store';
+import { PresentationControls } from '@react-three/drei';
+import { DENT, DIFFERENCE, EXTERNAL_SHAPE, MeshType, THICKNESS } from './constants';
+import { CamCtrl } from './camCtrl';
+import { History, useHistory, useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
-import { GLTFExporter } from 'three-stdlib';
-import { UploadFile } from './action';
-import useWebWorker from './worker';
-
-const exporter = new GLTFExporter();
+import useExporter from './export';
+import { type ActionState, useBucket, usePen } from './tools';
+import { createConcaveMesh, createMesh, getCenter, getMat, isMeshState, numToVec2 } from './threeUnits';
 
 type Material = 'metal' | 'plastic';
 
@@ -21,158 +17,6 @@ const materialOfColor: Record<Material, THREE.MeshStandardMaterialParameters> = 
   metal: { color: '#666666', metalness: 0.6, roughness: 0.4 },
   plastic: { color: '#eeeeee', metalness: 0.1, roughness: 0.8 },
 };
-
-const box1 = new THREE.Box3();
-const box2 = new THREE.Box3();
-function checkCollision(mesh1: THREE.Mesh, mesh2: THREE.Mesh): boolean {
-  if (!mesh1 || !mesh2) return false;
-  mesh1.updateMatrixWorld();
-  mesh2.updateMatrixWorld();
-  box1.setFromObject(mesh1);
-  box2.setFromObject(mesh2);
-  return box1.intersectsBox(box2);
-}
-
-function getMats(mesh: THREE.Mesh): THREE.Material[] {
-  return Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-}
-
-function meshAttrDispose(mesh: THREE.Mesh): void {
-  mesh.geometry.dispose();
-  getMats(mesh).forEach((m) => m.dispose());
-}
-
-const tmpDir = new THREE.Vector2();
-const tmpNormal = new THREE.Vector2();
-
-function updateGeometryPre(
-  geo: THREE.BufferGeometry,
-  points: THREE.Vector2Like[],
-) {
-  if (points.length < 2) {
-    geo.deleteAttribute('position');
-    geo.setIndex(null);
-    return;
-  }
-
-  const radius = 0.1;
-  const depth = DENT;
-  const vertices: number[] = [];
-
-  const topIndices: number[] = [];
-  const otherIndices: number[] = [];
-
-  for (let i = 0; i < points.length; i++) {
-    const curr = points[i];
-    if (i < points.length - 1) {
-      tmpDir
-        .set(points[i + 1].x - curr.x, points[i + 1].y - curr.y)
-        .normalize();
-    } else if (i > 0) {
-      tmpDir
-        .set(curr.x - points[i - 1].x, curr.y - points[i - 1].y)
-        .normalize();
-    }
-    tmpNormal.set(-tmpDir.y, tmpDir.x).multiplyScalar(radius);
-
-    vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, depth);
-    vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, depth);
-    vertices.push(curr.x + tmpNormal.x, curr.y + tmpNormal.y, 0);
-    vertices.push(curr.x - tmpNormal.x, curr.y - tmpNormal.y, 0);
-
-    const currIdx = 4 * i;
-
-    if (i === 0) {
-      otherIndices.push(currIdx + 0, currIdx + 2, currIdx + 1);
-      otherIndices.push(currIdx + 1, currIdx + 2, currIdx + 3);
-    }
-
-    if (i > 0) {
-      const prev = 4 * (i - 1);
-      // 天面
-      topIndices.push(prev + 0, prev + 1, currIdx + 0);
-      topIndices.push(prev + 1, currIdx + 1, currIdx + 0);
-      // 底面と側面
-      otherIndices.push(prev + 2, currIdx + 2, prev + 3);
-      otherIndices.push(prev + 3, currIdx + 2, currIdx + 3);
-      otherIndices.push(prev + 0, currIdx + 0, prev + 2);
-      otherIndices.push(prev + 2, currIdx + 0, currIdx + 2);
-      otherIndices.push(prev + 1, prev + 3, currIdx + 1);
-      otherIndices.push(prev + 3, currIdx + 3, currIdx + 1);
-    }
-
-    if (i === points.length - 1 && i > 0) {
-      otherIndices.push(currIdx + 0, currIdx + 1, currIdx + 2);
-      otherIndices.push(currIdx + 1, currIdx + 3, currIdx + 2);
-    }
-  }
-
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  geo.setIndex([...topIndices, ...otherIndices]);
-  geo.clearGroups();
-  geo.addGroup(0, topIndices.length, 0);
-  geo.addGroup(topIndices.length, otherIndices.length, 1);
-  geo.computeVertexNormals();
-}
-
-function updateGeometryFin(
-  geo: THREE.BufferGeometry,
-  points: THREE.Vector2Like[],
-  radius: number = 0.1
-) {
-  if (points.length < 2) {
-    geo.deleteAttribute('position');
-    geo.setIndex(null);
-    return;
-  }
-
-  const leftPoints: THREE.Vector2[] = [];
-  const rightPoints: THREE.Vector2[] = [];
-
-  for (let i = 0; i < points.length; i++) {
-    const curr = new THREE.Vector2(points[i].x, points[i].y);
-    const dir = new THREE.Vector2();
-
-    if (i < points.length - 1) {
-      dir.subVectors(new THREE.Vector2(points[i + 1].x, points[i + 1].y), curr).normalize();
-    } else {
-      dir.subVectors(curr, new THREE.Vector2(points[i - 1].x, points[i - 1].y)).normalize();
-    }
-
-    const normal = new THREE.Vector2(-dir.y, dir.x).multiplyScalar(radius);
-
-    leftPoints.push(new THREE.Vector2().addVectors(curr, normal));
-    rightPoints.push(new THREE.Vector2().subVectors(curr, normal));
-  }
-
-  const shape = new THREE.Shape();
-  shape.moveTo(leftPoints[0].x, leftPoints[0].y);
-
-  for (let i = 1; i < leftPoints.length; i++) {
-    shape.lineTo(leftPoints[i].x, leftPoints[i].y);
-  }
-
-  for (let i = rightPoints.length - 1; i >= 0; i--) {
-    shape.lineTo(rightPoints[i].x, rightPoints[i].y);
-  }
-
-  shape.closePath();
-
-  const extrudeSettings = {
-    depth: DENT,
-    bevelEnabled: false,
-    bevelThickness: 0.02,
-    bevelSize: 0.02,
-    bevelSegments: 3,
-  };
-
-  const newGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-
-  newGeo.translate(0, 0, 0);
-
-  geo.copy(newGeo);
-  newGeo.dispose();
-}
 
 const lathePoints = [
   new THREE.Vector2(0, 0),
@@ -183,442 +27,171 @@ const lathePoints = [
   new THREE.Vector2(0, THICKNESS - DENT - 0.1),
 ];
 
-const ManholeMesh = forwardRef<
-  THREE.Mesh,
-  { mat: THREE.MeshStandardMaterial;[key: string]: any }
->(({ mat, ...props }, ref) => (
-  <>
-    <mesh position={[0, -THICKNESS / 2, 0]} material={mat}>
-      <latheGeometry args={[lathePoints, 128]} />
-    </mesh>
-    <mesh
-      ref={ref}
-      position={[0, THICKNESS / 2 - DENT, 0]}
-      rotation={[-Math.PI / 2, 0, 0]}
-      {...props}
-    >
-      <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
-      <meshStandardMaterial transparent opacity={0} />
-    </mesh>
-  </>
-)
-);
-
-type SceneProps = {
-  material?: Material;
+type BaseConvexType = {
+  id: string;
+  matrix: Float32Array;
 };
 
-export function Scene({
-  material = 'metal'
-}: SceneProps) {
-  const baseMatRef = useRef<THREE.MeshStandardMaterial>(
-    new THREE.MeshStandardMaterial({ ...materialOfColor[material] })
-  );
-  const cameraPosRef = useRef<THREE.Vector3>(new THREE.Vector3());
+interface StrokeType extends BaseConvexType {
+  type: MeshType.Stroke;
+  points: [number, number][];
+  radius: number;
+}
+
+type ConvexType = StrokeType;
+
+type ColorMap = {
+  center: [number, number];
+  color: THREE.Color;
+};
+
+function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
   const exportGroupRef = useRef<THREE.Group>(null!);
-  const convexGroupRef = useRef<THREE.Group>(null!);
-  const concaveGroupRef = useRef<THREE.Group>(null!);
   const editMeshRef = useRef<THREE.Mesh>(null!);
+  const editGroupRef = useRef<THREE.Group>(null!);
+  const preMeshRef = useRef<THREE.Mesh>(null!);
+  const baseConcaveRef = useRef<THREE.Mesh>(null!);
 
-  const [isDrawing, setIsDrawing] = useState(false);
-  const drawingMeshRef = useRef<THREE.Mesh>(null!);
-  const pointsRef = useRef<THREE.Vector2Like[]>([]);
-  const isPointsUpdateRef = useRef(false);
+  const { pushHistory } = useHistory.getState();
+  const convexListRef = useRef<ConvexType[]>([]);
+  const colorMapRef = useRef<ColorMap[]>([]);
 
-  const { gl, camera, scene } = useThree();
-  const { tool, color, trigger, setColor, setBaseColor, setTrigger } = useTools(useShallow(s => ({ ...s })));
-  const { pushCommand } = useStore.getState();
-  const { postCsgWorker, postIslWorker, postSmoothWorker, postChaikinWorker } = useWebWorker();
+
+  const tmpCenterVec2Ref = useRef<THREE.Vector2>(new THREE.Vector2());
+  const tmpCenterVec3Ref = useRef<THREE.Vector3>(new THREE.Vector3());
+
+  const setColorMap = (map?: ColorMap[]) => {
+    if (!editGroupRef.current) return;
+    colorMapRef.current = map
+      ? map
+      : editGroupRef.current.children.reduce<ColorMap[]>((acc, cur) => {
+        if (isMeshState(cur) && cur.userData.meshType === MeshType.Concave) {
+          tmpCenterVec3Ref.current.copy(getCenter(cur));
+          const { x, y } = editMeshRef.current.worldToLocal(tmpCenterVec3Ref.current);
+
+          acc.push({
+            center: [x, y],
+            color: getMat(cur).color.clone(),
+          });
+        }
+        return acc;
+      }, []);
+    console.log(colorMapRef.current);
+  };
+
+  const RePaintConcave = () => {
+    if (!editGroupRef.current || !editMeshRef.current) return;
+
+    const findColor = (mesh: THREE.Mesh) => {
+      if (colorMapRef.current.length === 0) return baseMat.color.clone();
+
+      tmpCenterVec3Ref.current.copy(getCenter(mesh));
+      editMeshRef.current.worldToLocal(tmpCenterVec3Ref.current);
+
+      const targetLocalPos = tmpCenterVec2Ref.current.set(
+        tmpCenterVec3Ref.current.x,
+        tmpCenterVec3Ref.current.y
+      );
+
+      return colorMapRef.current.reduce((prev, curr) => {
+        const distPrev = targetLocalPos.distanceToSquared(numToVec2(prev.center));
+        const distCurr = targetLocalPos.distanceToSquared(numToVec2(curr.center));
+
+        return distCurr < distPrev ? curr : prev;
+      }).color;
+    };
+
+    const setColor = (mesh: THREE.Object3D) => {
+      if (!isMeshState(mesh) || mesh.userData.meshType !== MeshType.Concave) return;
+
+      const color = findColor(mesh);
+      getMat(mesh).color.copy(color);
+    };
+
+    editGroupRef.current.children.forEach(setColor);
+    setColorMap();
+  };
+
+  const [action, setAction] = useState<ActionState | null>(null);
+  const { tool } = useTools(useShallow(s => ({ ...s })));
+  const pen = usePen(setAction, baseMat, baseConcaveRef, preMeshRef, editGroupRef);
+  const bucket = useBucket(setAction);
+  const EMPTY = { editMeshHandlers: {}, editGroupHandlers: {} };
+
+  const { editMeshHandlers, editGroupHandlers } = (() => {
+    if (tool === 'pen') return pen;
+    if (tool === 'bucket') return bucket;
+    return EMPTY;
+  })();
+
+  const { trigger, setTrigger } = useOther(useShallow(s => ({ ...s })));
+  const { exporter } = useExporter(exportGroupRef.current);
 
   useEffect(() => {
-    const hex = `#${baseMatRef.current.color.getHexString()}`;
-    setColor(hex);
-    setBaseColor(hex);
-    if (!editMeshRef.current || !concaveGroupRef.current) return;
-    const mesh = new THREE.Mesh(
-      editMeshRef.current.geometry.clone(),
-      baseMatRef.current.clone(),
-    );
-    mesh.position.copy(editMeshRef.current.position);
-    mesh.position.y += 0.1;
-    mesh.rotation.copy(editMeshRef.current.rotation);
-    mesh.updateMatrixWorld();
+    if (!editMeshRef.current || !editGroupRef.current) return;
+    baseConcaveRef.current = createConcaveMesh(editMeshRef.current.geometry.clone(), baseMat.clone());
 
-    concaveGroupRef.current.add(mesh);
-  }, []);
+    console.log(baseConcaveRef.current);
 
-  useLayoutEffect(() => {
-    if (!exportGroupRef.current) return;
-    const cam = camera as THREE.PerspectiveCamera;
-    fitObject(cam, exportGroupRef.current, 1.1);
-    cam.updateProjectionMatrix();
-    cameraPosRef.current.copy(cam.position);
-  }, [camera, exportGroupRef.current]);
+    baseConcaveRef.current.position.copy(editMeshRef.current.position);
+    baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
+    baseConcaveRef.current.updateMatrix();
+    baseConcaveRef.current.updateMatrixWorld();
+    editGroupRef.current.add(baseConcaveRef.current);
+    setColorMap();
+
+    console.log(editGroupRef.current)
+  }, [editMeshRef]);
 
   useEffect(() => {
     if (!trigger) return;
-
-    const saveProcess = async () => {
-      exportGroupRef.current.updateWorldMatrix(true, true);
-
-      const glbPromise = new Promise<Blob>((resolve, reject) => {
-        editMeshRef.current.visible = false;
-        exporter.parse(
-          exportGroupRef.current,
-          (result) => {
-            const glb = new Blob([result as ArrayBuffer], {
-              type: 'model/gltf-binary',
-            });
-            editMeshRef.current.visible = true;
-            resolve(glb);
-          },
-          (error) => {
-            editMeshRef.current.visible = true;
-            reject(error);
-          },
-          { binary: true },
-        );
-      });
-
-      const imagePromise = new Promise<string>((resolve, reject) => {
-        try {
-          const width = 512;
-          const height = 512;
-          const rt = new THREE.WebGLRenderTarget(width, height, {
-            colorSpace: THREE.SRGBColorSpace,
-          });
-
-          const cam = camera as THREE.PerspectiveCamera;
-
-          const originalAspect = cam.aspect;
-          const originalPos = cam.position.clone();
-          const originalQuat = cam.quaternion.clone();
-
-          cam.aspect = width / height;
-          cam.position.copy(cameraPosRef.current);
-          cam.lookAt(0, 0, 0);
-          cam.updateProjectionMatrix();
-
-          // Render to target
-          const originalRT = gl.getRenderTarget();
-          gl.setRenderTarget(rt);
-          gl.render(scene, cam);
-
-          // Read pixels
-          const buffer = new Uint8Array(width * height * 4);
-          gl.readRenderTargetPixels(rt, 0, 0, width, height, buffer);
-
-          // Restore state
-          gl.setRenderTarget(originalRT);
-          cam.aspect = originalAspect;
-          cam.position.copy(originalPos);
-          cam.quaternion.copy(originalQuat);
-          cam.updateProjectionMatrix();
-
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) throw new Error('2D context unavailable');
-
-          const imageData = ctx.createImageData(width, height);
-          for (let y = 0; y < height; y++) {
-            for (let x = 0; x < width; x++) {
-              const src = (y * width + x) * 4;
-              const dst = ((height - y - 1) * width + x) * 4;
-              imageData.data[dst] = buffer[src];
-              imageData.data[dst + 1] = buffer[src + 1];
-              imageData.data[dst + 2] = buffer[src + 2];
-              imageData.data[dst + 3] = buffer[src + 3];
-            }
-          }
-          ctx.putImageData(imageData, 0, 0);
-
-          rt.dispose();
-          resolve(canvas.toDataURL('image/png'));
-        } catch (e) {
-          reject(e);
-        }
-      });
-
-      try {
-        const [glb, image] = await Promise.all([glbPromise, imagePromise]);
-        console.log('Generated:', {
-          image: image.slice(0, 50) + '...',
-          glbSize: glb.size,
-        });
-        const t = await UploadFile({ image, glb });
-        if (t) window.location.href = t;
-      } catch (error) {
-        console.error('Save process failed:', error);
-      } finally {
-        setTrigger(false);
-      }
-    };
-
-    saveProcess();
+    exporter(editMeshRef.current, preMeshRef.current).finally(() => setTrigger(false));
   }, [trigger]);
 
-  const applySubtraction = async (
-    targetMesh: THREE.Mesh,
-    convexMesh: THREE.Mesh,
-  ) => {
-    targetMesh.updateMatrixWorld(true);
-    convexMesh.updateMatrixWorld(true);
+  useEffect(() => {
+    if (!action) return;
 
-    const targetGeo = BufferGeometryUtils.mergeVertices(
-      targetMesh.geometry.clone(),
-    );
-    targetGeo.applyMatrix4(targetMesh.matrixWorld);
+    const command = ((): History | null => {
+      if (action.type === 'pen') {
 
-    const cutterGeo = BufferGeometryUtils.mergeVertices(
-      convexMesh.geometry.clone(),
-    );
-    cutterGeo.applyMatrix4(convexMesh.matrixWorld);
-
-    try {
-      const res = await postCsgWorker(targetGeo, cutterGeo, 'sub');
-
-      if (res.success && res.result) {
-        const newGeo = new THREE.BufferGeometry();
-        newGeo.setAttribute(
-          'position',
-          new THREE.BufferAttribute(new Float32Array(res.result.position), 3),
-        );
-        newGeo.setAttribute(
-          'normal',
-          new THREE.BufferAttribute(new Float32Array(res.result.normal), 3),
-        );
-        if (res.result.index) {
-          newGeo.setIndex(
-            new THREE.BufferAttribute(new Uint32Array(res.result.index), 1),
-          );
-        }
-
-        if (targetMesh.parent) {
-          const inverseParentMat = targetMesh.parent.matrixWorld
-            .clone()
-            .invert();
-          newGeo.applyMatrix4(inverseParentMat);
-        }
-
-        const newMesh = new THREE.Mesh(newGeo, targetMesh.material);
-        newMesh.castShadow = true;
-        newMesh.receiveShadow = true;
-
-        return newMesh;
       }
-    } catch (e) {
-      console.error('CSG Error:', e);
-    }
-    return null;
-  };
+      if (action.type === 'bucket') {
+        const { id, newClr, oldClr } = action;
+        const mesh = editGroupRef.current.children
+          .filter(isMeshState)
+          .find(m => m.userData.id === id && m.userData.meshType === MeshType.Concave);
+        if (!mesh) return null;
 
-  const getSeparateMeshes = async (mesh: THREE.Mesh) => {
-    const res = await postIslWorker(mesh);
-    if (!res.success || !res.result) return null;
+        getMat(mesh).color.copy(newClr);
+        setColorMap();
 
-    const meshArr: THREE.Mesh[] = [];
-    for (const { position, normal } of res.result) {
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
-      geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-      const newMesh = new THREE.Mesh(
-        geo,
-        (mesh.material as THREE.MeshStandardMaterial).clone(),
-      );
-      newMesh.castShadow = true;
-      newMesh.receiveShadow = true;
-      meshArr.push(newMesh);
-    }
-    return meshArr;
-  };
-
-  const pointerEventTmpVec3 = useRef<THREE.Vector3>(new THREE.Vector3());
-
-  const getConvexMat = () => {
-    const mats = [baseMatRef.current.clone(), baseMatRef.current];
-    mats[0].color.set(color);
-    return mats;
-  };
-
-  const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
-    e.stopPropagation();
-    if (e.button !== 0) return;
-    setIsDrawing(true);
-    pointerEventTmpVec3.current.copy(e.point);
-    editMeshRef.current.worldToLocal(pointerEventTmpVec3.current);
-    pointsRef.current = [
-      { x: pointerEventTmpVec3.current.x, y: pointerEventTmpVec3.current.y },
-    ];
-    isPointsUpdateRef.current = true;
-  };
-
-  const onPointerMove = (e: ThreeEvent<PointerEvent>) => {
-    if (!isDrawing) return;
-    e.stopPropagation();
-    pointerEventTmpVec3.current.copy(e.point);
-    editMeshRef.current.worldToLocal(pointerEventTmpVec3.current);
-
-    const lastPoint = pointsRef.current[pointsRef.current.length - 1];
-    if (lastPoint) {
-      const dist = Math.sqrt(
-        Math.pow(pointerEventTmpVec3.current.x - lastPoint.x, 2) +
-        Math.pow(pointerEventTmpVec3.current.y - lastPoint.y, 2),
-      );
-      if (dist < 0.05) return;
-    }
-
-    pointsRef.current.push({
-      x: pointerEventTmpVec3.current.x,
-      y: pointerEventTmpVec3.current.y,
-    });
-    isPointsUpdateRef.current = true;
-  };
-
-  const handleFinDrawing = async () => {
-    if (!isDrawing) return;
-    if (pointsRef.current.length < 2) {
-      if (drawingMeshRef.current) {
-        drawingMeshRef.current.geometry.deleteAttribute('position');
-        drawingMeshRef.current.geometry.setIndex(null);
+        return {
+          undo: () => {
+            getMat(mesh).color.copy(oldClr);
+            setColorMap();
+          },
+          redo: () => {
+            getMat(mesh).color.copy(newClr);
+            setColorMap();
+          },
+        }
       }
-      setIsDrawing(false);
+      return null;
+    })();
+
+    if (!command) {
+      setAction(null);
       return;
     }
 
-    const geo = new THREE.BufferGeometry();
-    console.log('do chaikin');
-    pointsRef.current = await postChaikinWorker(pointsRef.current); // 角を丸くするヘルパー
-    console.log('done chaikin');
-    console.log('do smooth');
-    pointsRef.current = await postSmoothWorker(pointsRef.current);  // 線を滑らかにするヘルパー
-    console.log('done smooth');
-    updateGeometryFin(geo, pointsRef.current);
-    const convexMesh = new THREE.Mesh(geo, getConvexMat());
-    convexMesh.position.copy(drawingMeshRef.current.position);
-    convexMesh.rotation.copy(drawingMeshRef.current.rotation);
-    convexMesh.updateMatrixWorld(true);
+    pushHistory(command);
+    setAction(null);
+  }, [action]);
 
-    const concaveParent = concaveGroupRef.current;
-
-    const currentMeshes = concaveParent.children.filter(
-      (o) => o instanceof THREE.Mesh,
-    ) as THREE.Mesh[];
-    const originalState = [...currentMeshes];
-
-    let anyChanged = false;
-    const nextMeshes: THREE.Mesh[] = [];
-    const targetsToRemove: THREE.Mesh[] = [];
-
-    for (const mesh of currentMeshes) {
-      if (checkCollision(mesh, convexMesh)) {
-        anyChanged = true;
-        targetsToRemove.push(mesh);
-
-        const subMesh = await applySubtraction(mesh, convexMesh);
-        if (subMesh) {
-          const separated = await getSeparateMeshes(subMesh);
-          if (separated && separated.length > 0) nextMeshes.push(...separated);
-          subMesh.geometry.dispose();
-        }
-      } else {
-        nextMeshes.push(mesh);
-      }
-    }
-
-    if (anyChanged) {
-      concaveParent.remove(...targetsToRemove);
-      concaveParent.add(...nextMeshes);
-      convexGroupRef.current.add(convexMesh);
-
-      const command: Command = {
-        undo: () => {
-          convexGroupRef.current.remove(convexMesh);
-          concaveParent.remove(...nextMeshes);
-          concaveParent.add(...originalState);
-        },
-        redo: () => {
-          convexGroupRef.current.add(convexMesh);
-          concaveParent.remove(...originalState);
-          concaveParent.add(...nextMeshes);
-        },
-        dispose: () => {
-          nextMeshes.forEach((m) => meshAttrDispose(m));
-          convexMesh.geometry.dispose();
-        },
-      };
-      pushCommand(command);
-    } else {
-      geo.dispose();
-    }
-
-    pointsRef.current = [];
-    drawingMeshRef.current.geometry.deleteAttribute('position');
-    drawingMeshRef.current.geometry.setIndex(null);
-    setIsDrawing(false);
-  };
-
-  const getMatForPaint = (m: THREE.Mesh) =>
-    (Array.isArray(m.material)
-      ? m.material[0]
-      : m.material) as THREE.MeshStandardMaterial;
-  const beforeMatClrMapRef = useRef<Map<string, THREE.Color>>(new Map());
-
-  const handlePaintPreview = ({ object }: ThreeEvent<PointerEvent>) => {
-    const mesh = object as THREE.Mesh;
-    const mat = getMatForPaint(mesh);
-    if (!beforeMatClrMapRef.current.has(mesh.uuid))
-      beforeMatClrMapRef.current.set(mesh.uuid, mat.color.clone());
-    mat.color.set(color);
-  };
-
-  const handlePaintPreBack = ({ object, stopPropagation }: ThreeEvent<PointerEvent>) => {
-    stopPropagation();
-    const mesh = object as THREE.Mesh;
-    const oldColor = beforeMatClrMapRef.current.get(mesh.uuid);
-    if (!oldColor) return;
-    const mat = getMatForPaint(mesh);
-    mat.color.copy(oldColor as THREE.Color);
-    beforeMatClrMapRef.current.delete(mesh.uuid);
-  };
-
-  const handlePaint = ({ object, stopPropagation }: ThreeEvent<PointerEvent>) => {
-    stopPropagation();
-    const mesh = object as THREE.Mesh;
-    const mat = getMatForPaint(mesh);
-    const oldColor =
-      beforeMatClrMapRef.current.get(mesh.uuid)?.clone() || mat.color.clone();
-    const newColor = new THREE.Color(color);
-    if (oldColor.equals(newColor)) return;
-
-    const command: Command = {
-      undo: () => getMatForPaint(mesh).color.copy(oldColor),
-      redo: () => getMatForPaint(mesh).color.copy(newColor),
-    };
-    pushCommand(command);
-    beforeMatClrMapRef.current.delete(mesh.uuid);
-  };
-
-  useFrame(() => {
-    if (isDrawing && isPointsUpdateRef.current && drawingMeshRef.current) {
-      updateGeometryPre(drawingMeshRef.current.geometry, pointsRef.current);
-      isPointsUpdateRef.current = false;
-    }
-  });
-
-  const isPen = tool === 'pen';
-  const isBucket = tool === 'bucket';
 
   return (
     <>
-      <PerspectiveCamera makeDefault position={[0, 20, 0]} fov={45} />
-      <OrbitControls makeDefault enableRotate={false} />
-
-      <ambientLight color={0xffffff} intensity={1} />
-      <directionalLight position={[0, 5, 0]} intensity={1} />
-      <color attach='background' args={['#f0f0f0']} />
-      <fog attach='fog' args={['#f0f0f0', 20, 50]} />
+      <CamCtrl targetRef={exportGroupRef} />
       <PresentationControls
         enabled={tool === 'preview'}
         global
@@ -628,37 +201,59 @@ export function Scene({
         azimuth={[-Math.PI / 2, Math.PI / 2]}
       >
         <group ref={exportGroupRef}>
-          <ManholeMesh
-            ref={editMeshRef}
-            mat={baseMatRef.current}
-            onPointerDown={isPen && onPointerDown}
-            onPointerMove={isPen && onPointerMove}
-            onPointerUp={isPen && handleFinDrawing}
-            onPointerLeave={isPen && handleFinDrawing}
-          />
-          <group
-            ref={convexGroupRef}
-            onClick={isBucket && handlePaint}
-            onPointerEnter={isBucket && handlePaintPreview}
-            onPointerLeave={isBucket && handlePaintPreBack}
-          />
-          <group
-            ref={concaveGroupRef}
-            onClick={isBucket && handlePaint}
-            onPointerEnter={isBucket && handlePaintPreview}
-            onPointerLeave={isBucket && handlePaintPreBack}
-          />
+          <group ref={editGroupRef} {...editGroupHandlers} />
+          <mesh position={[0, -THICKNESS / 2, 0]} material={baseMat}>
+            <latheGeometry args={[lathePoints, 128]} />
+          </mesh>
           <mesh
-            ref={drawingMeshRef}
-            visible={isDrawing}
+            ref={editMeshRef}
             position={[0, THICKNESS / 2 - DENT, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
+            visible={tool !== 'bucket'}
+            {...editMeshHandlers}
+          >
+            <circleGeometry args={[EXTERNAL_SHAPE - DIFFERENCE, 128]} />
+            <meshStandardMaterial transparent opacity={0} />
+          </mesh>
+          <mesh
+            ref={preMeshRef}
+            visible={false}
+            position={[0, THICKNESS / 2 - DENT, 0]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            material={[baseMat.clone(), baseMat]}
           >
             <bufferGeometry />
-            <meshStandardMaterial color={color} side={THREE.DoubleSide} />
           </mesh>
         </group>
       </PresentationControls>
+    </>
+  );
+}
+
+type SceneProps = {
+  material?: Material;
+};
+
+export function Scene({ material = 'metal' }: SceneProps) {
+  const baseMat = useMemo<THREE.MeshStandardMaterial>(
+    () => new THREE.MeshStandardMaterial({ ...materialOfColor[material] }),
+    [material],
+  );
+  const { setColor, setBaseColor } = useTools.getState();
+
+  useEffect(() => {
+    const hex = `#${baseMat.color.getHexString()}`;
+    setColor(hex);
+    setBaseColor(hex);
+  }, []);
+
+  return (
+    <>
+      <ambientLight color={0xffffff} intensity={1} />
+      <directionalLight position={[0, 5, 0]} intensity={1} />
+      <color attach="background" args={['#f0f0f0']} />
+      <fog attach="fog" args={['#f0f0f0', 20, 50]} />
+      <Manhole baseMat={baseMat} />
     </>
   );
 }

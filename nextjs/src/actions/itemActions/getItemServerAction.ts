@@ -1,0 +1,50 @@
+'use server';
+import 'server-only';
+import { getItem, getUserNameByUserId } from '@/database/functions';
+import { ItemView } from '@/types/item';
+import { getImage } from '@/actions/getImage';
+import { trace } from '@opentelemetry/api';
+
+export async function getItemServerAction(
+  search?: string,
+  StrictUser?: boolean | undefined,
+  StrictTag?: boolean | undefined,
+): Promise<ItemView[] | undefined> {
+  const tracer = trace.getTracer('next-app');
+  return await tracer.startActiveSpan('getItemServerAction', async span => {
+    try {
+      const t = await getItem({
+        offset: 0,
+        limit: 100,
+        search,
+        StrictUser,
+        StrictTag,
+      });
+      if (!t) return undefined;
+      const re: ItemView[] = await Promise.all(
+        t.map(async e => {
+          const igResult = await getImage(['user', `${e.creatorID}`, `${e.productID}`, 'main.png']);
+          let user = '';
+          if (e.creatorID != null) {
+            const _user = await getUserNameByUserId({ userId: e.creatorID });
+            if (_user) {
+              user = _user.nickName;
+            }
+          }
+          return {
+            id: e.productID,
+            title: e.name,
+            userName: user,
+            text: e.description,
+            image: igResult || '',
+            price: e.amount ?? 0,
+          };
+        }),
+      );
+
+      return re;
+    } finally {
+      span.end();
+    }
+  });
+}

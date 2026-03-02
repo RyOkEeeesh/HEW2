@@ -1,12 +1,12 @@
 // import "server-only";
-import NextAuth from "next-auth";
-import Google from "next-auth/providers/google";
-import Discord from "next-auth/providers/discord";
-import Instagram from "next-auth/providers/instagram";
-import Twitter from "next-auth/providers/twitter";
-import Credentials from "next-auth/providers/credentials";
+import NextAuth from 'next-auth';
+import Google from 'next-auth/providers/google';
+import Discord from 'next-auth/providers/discord';
+import Instagram from 'next-auth/providers/instagram';
+import Twitter from 'next-auth/providers/twitter';
+import Credentials from 'next-auth/providers/credentials';
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+export const { handlers, signIn, signOut, auth, unstable_update: update } = NextAuth({
   providers: [
     Google,
     Discord,
@@ -14,8 +14,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     Twitter,
     Credentials({
       credentials: {
-        email: { type: "email", label: "Email" },
-        password: { label: "Password", type: "password" },
+        email: { type: 'email', label: 'Email' },
+        password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
@@ -28,7 +28,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // サーバー専用のユーザー検証関数は動的 import する
         // これによりトップレベルで server-only なモジュールが読み込まれず、
         // middleware がこのファイルを import しても Edge ランタイムが壊れない
-        const userModule = await import("@/app/actions/_sqlcall/user");
+        const userModule = await import('@/database/functions/user');
         const isValid = await userModule.validateUserLogin({
           email,
           password,
@@ -54,20 +54,26 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
+    jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
+      }
+      if (trigger === 'update' && session?.user?.email) {
+        token.email = session.user.email;
       }
       return token;
     },
     session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
+        if (token.email) {
+          session.user.email = token.email as string;
+        }
       }
       return session;
     },
   },
   pages: {
-    signOut: "/", // サインアウト後にリダイレクト
+    signOut: '/', // サインアウト後にリダイレクト
   },
 });

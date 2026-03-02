@@ -1,13 +1,12 @@
 'use client';
 
-import { RefObject, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useSetting, useStore, useTools } from './store';
-import { OptionType, TOOL_MAP, ToolType } from './constants';
+import { useSetting, useHistory, useTools, useOther } from './store';
+import { TOOL_MAP, type OptionType, type ToolType } from './constants';
 import { clsx } from 'clsx';
 import { IconContext } from 'react-icons';
-import { LuRedo2, LuUndo2, LuSave, LuSettings2 } from 'react-icons/lu';
-import { motion, AnimatePresence } from 'framer-motion';
+import { LuRedo2, LuUndo2, LuSave } from 'react-icons/lu';
 import { Dnd, SortableItem, type SortableRenderProps } from './dnd';
 import OPTIONS_MAP from './options';
 import Setting from './setting';
@@ -17,8 +16,8 @@ const OTHER_BTN = clsx(BTN, 'transform transition-all duration-100');
 const OTHER_BTN_ABLE = 'cursor-pointer active:scale-90 pointer-events-auto';
 
 function OtherTools() {
-  const { trigger, setTrigger } = useTools.getState();
-  const { undo, redo, canUndo, canRedo } = useStore(
+  const { trigger, setTrigger } = useOther.getState();
+  const { undo, redo, canUndo, canRedo } = useHistory(
     useShallow(s => ({
       undo: s.undo,
       redo: s.redo,
@@ -131,14 +130,16 @@ function Toolbar() {
         <Dnd
           id='toolbar'
           isBeside={isBeside}
-          setArray={setToolsOrder}
+          setItems={setToolsOrder}
           items={toolsOrder}
         >
-          {toolsOrder.map(t => (
-            <SortableItem key={t} id={t} >{
-              props => <ToolBtn t={t} {...props} />
-            }</SortableItem>
-          ))}
+          {props =>
+            toolsOrder.map(t => (
+              <SortableItem key={t} id={t} {...props}>{
+                props => <ToolBtn t={t} {...props} />
+              }</SortableItem>
+            ))
+          }
         </Dnd>
       </div>
       <OtherTools />
@@ -148,20 +149,6 @@ function Toolbar() {
 
 interface OptionBtnProps extends SortableRenderProps {
   op: OptionType;
-}
-
-function OptionFade({ children }: {
-  children: React.JSX.Element;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, transition: { duration: 0.05 } }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.05 } }}
-    >
-      {children}
-    </motion.div>
-  )
 }
 
 function OptionBtn({ op, isDragging, attributes, listeners, disabled, setDisabled }: OptionBtnProps) {
@@ -206,17 +193,7 @@ function OptionBtn({ op, isDragging, attributes, listeners, disabled, setDisable
       }
     >
       <div ref={ref} className='p-3'>
-        <AnimatePresence mode='wait'>
-          {isOpen ? (
-            <OptionFade key='children'>
-              <Children setDisabled={setDisabled!} />
-            </OptionFade>
-          ) : (
-            <OptionFade key='icon'>
-              <Icon />
-            </OptionFade>
-          )}
-        </AnimatePresence>
+        {isOpen ? <Children setDisabled={setDisabled} /> : <Icon />}
       </div>
     </div>
   );
@@ -246,33 +223,30 @@ function OptionBar() {
   return (
     <div className={containerClasses}>
       <div className={clsx(
-        'flex justify-center gap-4 p-1',
+        'text-neutral-100 flex justify-center gap-4 p-1',
         isBeside ? 'h-full flex-row' : 'w-full flex-col',
         isStart ? 'items-start' : 'items-end',
       )}>
-        <AnimatePresence>
-          <Dnd
-            id='optionbar'
-            isBeside={isBeside}
-            setArray={e => setToolOptionsOrder(tool, e)}
-            items={items}
-          >
-            <AnimatePresence>
-              {items.map(o => (
-                <SortableItem key={o} id={o} animation>{
-                  props => <OptionBtn op={o} {...props} />
-                }</SortableItem>
-              ))}
-            </AnimatePresence>
-          </Dnd>
-        </AnimatePresence>
+        <Dnd
+          id='optionbar'
+          isBeside={isBeside}
+          setItems={e => setToolOptionsOrder(tool, e)}
+          items={items}
+        >
+          {props =>
+            items.map(o => (
+              <SortableItem key={o} id={o} {...props}>
+                {props => <OptionBtn op={o} {...props} />}
+              </SortableItem>
+            ))
+          }
+        </Dnd>
       </div>
     </div>
   );
 }
 
-
-export function HtmlUI() {
+export default function HtmlUI() {
   const { toolBarPos } = useSetting(useShallow(s => ({ ...s })));
   return (
     <IconContext.Provider value={{ color: '#fff', size: '24px' }}>

@@ -5,27 +5,27 @@ import { DndContext, closestCenter, DragEndEvent, useSensors, useSensor, Pointer
 import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { restrictToHorizontalAxis, restrictToVerticalAxis, restrictToParentElement } from '@dnd-kit/modifiers';
 import { CSS } from '@dnd-kit/utilities';
-import { motion } from 'framer-motion';
 import { type SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
-import { OptionType } from './constants';
 
-export type SortableRenderProps = {
+
+
+type DisabledState = {
+  disabled: boolean;
+  setDisabled: Dispatch<SetStateAction<boolean>>;
+}
+
+export interface SortableRenderProps extends DisabledState {
   isDragging: boolean;
   listeners: SyntheticListenerMap | undefined;
   attributes: DraggableAttributes;
-  disabled?: boolean;
-  setDisabled?: Dispatch<SetStateAction<boolean>>;
 };
 
-type SortableItemProps = {
+interface SortableItemProps extends DisabledState {
   id: string;
-  animation?: boolean;
   children: (props: SortableRenderProps) => React.JSX.Element;
 }
 
-export function SortableItem({ id, animation = false, children }: SortableItemProps) {
-  const [disabled, setDisabled] = useState<boolean>(false);
-
+export function SortableItem({ id, disabled, setDisabled, children }: SortableItemProps) {
   const {
     attributes,
     listeners,
@@ -42,29 +42,8 @@ export function SortableItem({ id, animation = false, children }: SortableItemPr
   };
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className='pointer-events-auto'
-
-    >
-      {animation ? (
-        <motion.div
-          initial={{ opacity: 0, width: 0, height: 0, transition: { duration: 0.2 } }}
-          animate={{ opacity: 1, width: 'auto', height: 'auto' }}
-          exit={{
-            opacity: 0,
-            width: 0,
-            height: 0,
-            transition: { duration: 0.2 }
-          }}
-          className='center'
-        >
-          {children({ isDragging, attributes, listeners, disabled, setDisabled })}
-        </motion.div>
-      ) : (
-        children({ isDragging, attributes, listeners })
-      )}
+    <div ref={setNodeRef} style={style} className='pointer-events-auto'>
+      {children({ isDragging, attributes, listeners, disabled, setDisabled })}
     </div>
   );
 }
@@ -72,12 +51,14 @@ export function SortableItem({ id, animation = false, children }: SortableItemPr
 type DndProps = {
   id: string;
   isBeside: boolean;
-  setArray?: (a: any[]) => void;
   items: string[];
-  children: React.JSX.Element | React.JSX.Element[];
+  setItems: (a: any[]) => void;
+  children: (props: DisabledState) => React.JSX.Element[];
 }
 
-export function Dnd({ id, isBeside, setArray, items, children }: DndProps) {
+export function Dnd({ id, isBeside, setItems, items, children }: DndProps) {
+  const [disabled, setDisabled] = useState<boolean>(false);
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -103,14 +84,14 @@ export function Dnd({ id, isBeside, setArray, items, children }: DndProps) {
         const oldIndex = items.findIndex(t => t === active.id);
         const newIndex = items.findIndex(t => t === over.id);
         const newItems = arrayMove(items, oldIndex, newIndex);
-        if (setArray) setArray(newItems);
+        setItems(newItems);
       }}
     >
       <SortableContext
         items={items}
         strategy={isBeside ? horizontalListSortingStrategy : verticalListSortingStrategy}
       >
-        {children}
+        {children({ disabled, setDisabled })}
       </SortableContext>
     </DndContext>
   );

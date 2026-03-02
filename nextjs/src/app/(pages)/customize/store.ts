@@ -1,98 +1,120 @@
 import { create } from 'zustand';
 import { BarPos, OptionType, TOOL_MAP, ToolType } from './constants';
+import { Vector3Like } from 'three';
 
-export interface Command {
-  undo: () => void;
-  redo: () => void;
+export type History = {
+  undo: () => void | Promise<void>;
+  redo: () => void | Promise<void>;
   dispose?: () => void;
 }
 
-type StoreState = {
-  undoStack: Command[];
-  redoStack: Command[];
-  pushCommand: (cmd: Command) => void;
-  undo: () => void;
-  redo: () => void;
+type HistoryState = {
+  undoStack: History[];
+  redoStack: History[];
+  pushHistory: (cmd: History) => void;
+  undo: () => Promise<void>;
+  redo: () => Promise<void>;
+  clearHistory: () => void;
 };
 
-export const useStore = create<StoreState>((set, get) => ({
+const MAX_HISTORY = 50;
+
+export const useHistory = create<HistoryState>((set, get) => ({
   undoStack: [],
   redoStack: [],
-  pushCommand: cmd => {
-    const { redoStack } = get();
+
+  pushHistory: cmd => {
+    const { undoStack, redoStack } = get();
     redoStack.forEach(c => c.dispose?.());
-    set(state => ({
-      undoStack: [...state.undoStack, cmd],
+    const newUndoStack = [...undoStack, cmd];
+    if (newUndoStack.length > MAX_HISTORY) {
+      const removed = newUndoStack.shift();
+      removed?.dispose?.();
+    }
+
+    set({
+      undoStack: newUndoStack,
       redoStack: [],
-    }));
+    });
   },
-  undo: () => {
+
+  undo: async () => {
     const { undoStack, redoStack } = get();
     if (undoStack.length === 0) return;
+
     const cmd = undoStack[undoStack.length - 1];
-    cmd.undo();
+    await cmd.undo();
+
     set({
       undoStack: undoStack.slice(0, -1),
       redoStack: [...redoStack, cmd],
     });
   },
-  redo: () => {
+
+  redo: async () => {
     const { undoStack, redoStack } = get();
     if (redoStack.length === 0) return;
+
     const cmd = redoStack[redoStack.length - 1];
-    cmd.redo();
+    await cmd.redo();
+
     set({
       redoStack: redoStack.slice(0, -1),
       undoStack: [...undoStack, cmd],
     });
   },
-}));
 
+  clearHistory: () => {
+    const { undoStack, redoStack } = get();
+    [...undoStack, ...redoStack].forEach(c => c.dispose?.());
+    set({ undoStack: [], redoStack: [] });
+  },
+}));
 
 type ToolsState = {
   tool: ToolType;
+  lineChaikin: boolean;
+  lineSmooth: boolean;
   width: number;
   baseColor: string;
   color: string;
   colors: string[];
   hue: number;
-  trigger: boolean;
 
   setTool: (t: ToolType) => void;
-
-  setWidth: (w: number) => void;
+  setLineChaikin: (b: boolean) => void;
+  setLineSmooth: (b: boolean) => void;
+  setWidth: (w: number | ((prev: number) => number)) => void;
   setBaseColor: (c: string) => void;
   setColor: (c: string) => void;
   setHue: (h: number) => void;
   setColors: (c: string[]) => void;
   pushColors: (c: string) => void;
-
-  setTrigger: (t: boolean) => void;
 };
 
 const maxClrLen = 5;
 
 const getRandomColor = () => {
-  const letters = '0123456789ABCDEF';
-  let color = '#';
-  for (let i = 0; i < 6; i++) color += letters[Math.floor(Math.random() * 16)];
-  return color;
+  const letters = '0123456789abcdef';
+  const color = ['#'];
+  for (let i = 0; i < 6; i++) color.push(letters[Math.floor(Math.random() * letters.length)]);
+  return color.join('');
 };
 
 export const useTools = create<ToolsState>((set, get) => ({
   tool: 'preview',
-
+  lineChaikin: false,
+  lineSmooth: false,
   width: 1,
   baseColor: null!,
   color: getRandomColor(),
   hue: 0,
   colors: Array.from({ length: maxClrLen }, getRandomColor),
 
-  trigger: false,
-
   setTool: tool => set({ tool }),
-
-  setWidth: width => set({ width }),
+  setLineChaikin: (lineChaikin: boolean) => set({ lineChaikin }),
+  setLineSmooth: (lineSmooth: boolean) => set({ lineSmooth }),
+  setWidth: w => set(state => ({ width: typeof w === 'function' ? w(state.width) : w })),
   setBaseColor: baseColor => set({ baseColor }),
   setColor: color => set({ color }),
   setHue: hue => set({ hue }),
@@ -100,14 +122,10 @@ export const useTools = create<ToolsState>((set, get) => ({
   pushColors: color => {
     if (color === get().baseColor) return;
     if (get().colors.find(c => c === color)) return;
-    const colors = [color, ...get().colors.filter(c => c !== color)].slice(
-      0,
-      maxClrLen,
-    );
-    set({ colors });
+    set({
+      colors: [color, ...get().colors.filter(c => c !== color)].slice(0, maxClrLen),
+    });
   },
-
-  setTrigger: trigger => set({ trigger }),
 }));
 
 type OptionsOrder = Record<ToolType, OptionType[]>;
@@ -150,4 +168,28 @@ export const useSetting = create<SettingState>((set, get) => ({
         [tool]: op,
       },
     }),
+}));
+
+type TaskState = {
+  working: string | null;
+  setWorking: (w: string | null) => void;
+}
+
+export const useTasks = create<TaskState>(set => ({
+  working: null,
+  setWorking: working => set({ working }),
+}))
+
+type OtherState = {
+  trigger: boolean;
+  defCamPos: Vector3Like;
+  setTrigger: (t: boolean) => void;
+  setDefCamPos: (v: Vector3Like) => void;
+};
+
+export const useOther = create<OtherState>(set => ({
+  trigger: false,
+  defCamPos: { x: 0, y: 0, z: 0 },
+  setTrigger: trigger => set({ trigger }),
+  setDefCamPos: defCamPos => set({ defCamPos }),
 }));

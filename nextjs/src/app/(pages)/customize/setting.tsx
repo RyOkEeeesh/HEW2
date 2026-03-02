@@ -1,17 +1,16 @@
-
 'use client';
 
-import { RefObject, useEffect, useRef, useState } from 'react';
+import { RefObject, useEffect, useId, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useSetting } from './store';
 import { clsx } from 'clsx';
 import { LuSettings2 } from 'react-icons/lu';
 import { motion, AnimatePresence } from 'framer-motion';
-
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select from '@mui/material/Select';
 import { BarPos } from './constants';
+import InputLabel from '@mui/material/InputLabel';
 
 
 type SettingTableProps = {
@@ -31,7 +30,7 @@ function SettingTable({ contentRef }: SettingTableProps) {
   useEffect(() => {
     if (!contentRef.current) return;
 
-    const container = contentRef.current; // スクロールしている親要素
+    const container = contentRef.current;
     const elements = Array.from(
       container.querySelectorAll('.setting-table-head')
     ) as HTMLHeadingElement[];
@@ -115,32 +114,50 @@ type PosSectionProps = {
 }
 
 function PosSection({ val, setVal }: PosSectionProps) {
+  const baseId = useId();
+  const labelId = `${baseId}-label`;
+
   return (
     <FormControl
       variant='standard'
       sx={{
         display: 'flex',
         flexDirection: 'row',
-        alignItems: 'baseline',
+        alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
       }}
     >
-      <span className='select-none text-[16px]' style={{ color: 'var(--txt-clr)' }}>
+      <InputLabel
+        id={labelId}
+        shrink
+        sx={{
+          position: 'static',
+          transform: 'none',
+          color: 'var(--txt-clr)',
+          fontSize: '16px',
+          cursor: 'pointer'
+        }}
+      >
         位置
-      </span>
+      </InputLabel>
 
       <Select
+        labelId={labelId}
         value={val}
         onChange={(e) => setVal(e.target.value as BarPos)}
+        inputProps={{
+          id: baseId,
+        }}
         sx={{
           minWidth: 60,
           color: 'var(--txt-clr)',
           textAlign: 'center',
-          '&:before': { borderBottomColor: 'var(--txt-clr)' },
+          '&:before': {
+            borderBottom: '1px solid var(--txt-clr)',
+          },
           '&:hover:not(.Mui-disabled):before': {
-            borderBottomColor: 'var(--txt-clr)',
-            borderBottomWidth: '2px',
+            borderBottom: '1px solid var(--txt-clr)',
           },
           '& .MuiSelect-icon': { color: 'var(--txt-clr)' },
         }}
@@ -154,7 +171,6 @@ function PosSection({ val, setVal }: PosSectionProps) {
     </FormControl>
   );
 }
-
 
 function ToolBarSetting() {
   const { toolBarPos, setToolBarPos } = useSetting(useShallow(s => ({ ...s })));
@@ -188,7 +204,7 @@ export default function Setting() {
       <AnimatePresence>
         {isOpen && <motion.div
           key='setting'
-          className='absolute h-full w-full top-0 left-0 bg-bgclr/50 text-clr center z-250'
+          className='absolute h-full w-full top-0 left-0 bg-bgclr/50 text-txclr center z-250'
           initial={{ opacity: 0, transition: { duration: 0.05 } }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.05 } }}

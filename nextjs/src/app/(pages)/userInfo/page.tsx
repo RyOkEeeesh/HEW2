@@ -1,11 +1,7 @@
 'use client';
 
-import {
-  chengeProfile,
-  getBuyHistory,
-  info,
-} from '@/app/actions/user/userInfo/action';
-import MainNavgation from '@/app/lib/@MainNavgation/page';
+import { chengeProfile, getBuyHistory, info } from '@/actions/user';
+import { MainNavigation } from '@/app/components';
 import { JapaneseYen } from 'lucide-react';
 import { Session } from 'next-auth';
 import { useSession } from 'next-auth/react';
@@ -34,16 +30,11 @@ export default function Info() {
   const [chAMI, setChAMI] = useState<chenge>();
 
   return (
-    <MainNavgation isLoginWindow={true}>
+    <MainNavigation isLoginWindow={true}>
       {status === 'authenticated' ? (
         <div className="nv w-full bg-gray-100 px-4 py-8">
           <div className="mx-auto max-w-2xl rounded-lg bg-white shadow-sm">
-            <Prof
-              session={session}
-              status={status}
-              setChAMI={setChAMI}
-              chAMI={chAMI}
-            />
+            <Prof session={session} status={status} setChAMI={setChAMI} chAMI={chAMI} />
             <Pref />
             <Paym />
             <Hist session={session} status={status} />
@@ -52,7 +43,7 @@ export default function Info() {
       ) : (
         <></>
       )}
-    </MainNavgation>
+    </MainNavigation>
   );
 }
 
@@ -101,8 +92,8 @@ function Prof({
 
     if (Object.keys(updates).length > 0) {
       const result = await chengeProfile(updates);
-      if (result && result.success === false) {
-        alert('更新に失敗しました: ' + result.error);
+      if (result) {
+        alert('更新に失敗しました: ' + result);
         window.location.reload();
       } else {
         window.location.reload();
@@ -121,9 +112,7 @@ function Prof({
             className="object-cover object-center"
             unoptimized
           />
-        ) : (
-          <></>
-        )}
+        ) : null}
       </div>
       <div className="flex-1">
         <div>
@@ -166,9 +155,7 @@ function Prof({
               className="w-full rounded border p-2"
             />
           ) : (
-            <div className="text-gray-800">
-              {intr?.d || '自己紹介文がここに表示されます'}
-            </div>
+            <div className="text-gray-800">{intr?.d || '自己紹介文がここに表示されます'}</div>
           )}
         </div>
       </div>
@@ -255,13 +242,7 @@ function Hist({ status }: { session: Session; status: string }) {
           >
             {/* 商品画像プレースホルダー */}
             <div className="relative h-20 w-20 shrink-0 rounded bg-gray-300">
-              <Image
-                fill
-                className="object-contain"
-                src={order.img}
-                alt=""
-                unoptimized
-              />
+              <Image fill className="object-contain" src={order.img} alt="" unoptimized />
             </div>
 
             {/* 注文情報 */}
