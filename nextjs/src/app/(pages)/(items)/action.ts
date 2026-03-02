@@ -128,7 +128,7 @@ export async function addCartServerAction(params: {
         objectID: params.itemID,
       });
 
-      if (isProd == null) return;
+      if (isProd === null) return;
       let productDetailID: number;
 
       if (isProd != undefined) {

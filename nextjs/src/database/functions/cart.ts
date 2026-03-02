@@ -209,17 +209,17 @@ export async function confirmOrder(params: {
 
         if (!cartSale) return { success: false, error: 'カートが空です', data: null };
 
-        // salesとdeliveryを同時に更新・挿入
-        const [, newDelivery] = await Promise.all([
-          writeDatabase
+        // salesとdeliveryを同時に更新・挿入 (トランザクションを使用)
+        const newDelivery = await writeDatabase.transaction(async (tx) => {
+          await tx
             .update(sales)
             .set({
               saleDate: new Date().toISOString().split('T')[0],
               isCart: false,
             })
-            .where(eq(sales.salesID, cartSale.salesID))
-            .returning(),
-          writeDatabase
+            .where(eq(sales.salesID, cartSale.salesID));
+
+          const deliveryResult = await tx
             .insert(delivery)
             .values({
               name: params.postName,
@@ -230,8 +230,10 @@ export async function confirmOrder(params: {
               status: 1,
               address: params.address,
             })
-            .returning(),
-        ]);
+            .returning();
+
+          return deliveryResult;
+        });
 
         return {
           success: true,
