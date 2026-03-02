@@ -1,7 +1,7 @@
 'use client';
 
 import * as THREE from 'three';
-import { DENT, MeshType, ToolType } from './constants';
+import { DENT, MeshType, ToolType, Vec2Arr } from './constants';
 import useWebWorker from './worker';
 import { useHistory, useTasks, useTools, type History } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -9,6 +9,7 @@ import { Dispatch, RefObject, SetStateAction, useEffect, useRef, useState } from
 import { ThreeEvent, type EventHandlers } from '@react-three/fiber';
 import { useShallow } from 'zustand/react/shallow';
 import {
+  arrToVec2,
   checkCollision,
   createMesh,
   getMat,
@@ -53,7 +54,7 @@ function useToolOps() {
           newGeo.applyMatrix4(inverseParentMat);
         }
 
-        const newMesh = createMesh(newGeo, targetMesh.material);
+        const newMesh = createMesh(newGeo, targetMesh.material, targetMesh.userData.meshType);
         newMesh.castShadow = true;
         newMesh.receiveShadow = true;
 
@@ -74,7 +75,7 @@ function useToolOps() {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
       geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-      const newMesh = createMesh(geo, [getMat(mesh).clone()]);
+      const newMesh = createMesh(geo, getMat(mesh).clone(), mesh.userData.meshType);
       newMesh.castShadow = true;
       newMesh.receiveShadow = true;
       meshArr.push(newMesh);
@@ -111,7 +112,7 @@ export function usePen(
   groupRef: RefObject<THREE.Group>,
 ): ToolHandlerReturn {
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
-  const pointsRef = useRef<THREE.Vector2Like[]>(null!);
+  const pointsRef = useRef<Vec2Arr[]>(null!);
   const isPointsUpdateRef = useRef<boolean>(false);
 
   const { pushHistory } = useHistory(useShallow(s => ({ ...s })));
@@ -137,7 +138,7 @@ export function usePen(
       return;
     }
 
-    const { lineChaikin, lineSmooth } = useTools.getState();
+    const { width, lineChaikin, lineSmooth } = useTools.getState();
 
     const geo = new THREE.BufferGeometry();
     setWorking('線の角を丸くする');
@@ -145,8 +146,8 @@ export function usePen(
     setWorking('線をなめらかにする');
     if (lineSmooth) pointsRef.current = await postSmoothWorker(pointsRef.current);
     setWorking('ジオメトリを作成');
-    updateGeometryFin(geo, pointsRef.current);
-    const convexMesh = createMesh(geo, getConvexMat());
+    updateGeometryFin(geo, pointsRef.current, width);
+    const convexMesh = createMesh(geo, getConvexMat(), MeshType.Stroke);
     convexMesh.position.copy(preMeshRef.current.position);
     convexMesh.rotation.copy(preMeshRef.current.rotation);
     convexMesh.updateMatrixWorld(true);
@@ -218,7 +219,7 @@ export function usePen(
       setIsDrawing(true);
       pointerEventTmpVec3.copy(e.point);
       baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
-      pointsRef.current = [{ x: pointerEventTmpVec3.x, y: pointerEventTmpVec3.y }];
+      pointsRef.current = [[pointerEventTmpVec3.x, pointerEventTmpVec3.y]];
       isPointsUpdateRef.current = true;
     },
     onPointerUp: handleFinDrawing,
@@ -229,7 +230,7 @@ export function usePen(
       pointerEventTmpVec3.copy(e.point);
       baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
 
-      const lastPoint = pointsRef.current[pointsRef.current.length - 1];
+      const lastPoint = arrToVec2(pointsRef.current[pointsRef.current.length - 1]);
       if (lastPoint) {
         const dist = Math.sqrt(
           Math.pow(pointerEventTmpVec3.x - lastPoint.x, 2) +
@@ -238,10 +239,7 @@ export function usePen(
         if (dist < 0.05) return;
       }
 
-      pointsRef.current.push({
-        x: pointerEventTmpVec3.x,
-        y: pointerEventTmpVec3.y,
-      });
+      pointsRef.current.push([pointerEventTmpVec3.x, pointerEventTmpVec3.y]);
       isPointsUpdateRef.current = true;
     },
     onPointerLeave: handleFinDrawing,
@@ -284,12 +282,11 @@ export function useBucket(setAction: setAction): ToolHandlerReturn {
     },
 
     onPointerDown: (e: ThreeEvent<PointerEvent>) => {
-      console.log('aaa')
       e.stopPropagation();
       if (e.button !== 0) return;
       const mesh = e.object;
-      console.log(mesh)
-      if (!isMeshState(mesh)) return; 
+      console.log(mesh);
+      if (!isMeshState(mesh)) return;
       const { color } = useTools.getState();
       const mat = getMat(mesh);
 
@@ -302,7 +299,7 @@ export function useBucket(setAction: setAction): ToolHandlerReturn {
         id: mesh.userData.id,
         type: 'bucket',
         oldClr,
-        newClr
+        newClr,
       });
 
       delete mesh.userData.originalColor;

@@ -103,9 +103,9 @@ const getRandomColor = () => {
 
 export const useTools = create<ToolsState>((set, get) => ({
   tool: 'preview',
-  lineChaikin: false,
-  lineSmooth: false,
-  width: 1,
+  lineChaikin: true,
+  lineSmooth: true,
+  width: 10,
   baseColor: null!,
   color: getRandomColor(),
   hue: 0,
