@@ -5,19 +5,11 @@ import { DENT, MeshType, ToolType, Vec2Arr } from './constants';
 import useWebWorker from './worker';
 import { useHistory, useTasks, useTools, type History } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Dispatch, RefObject, SetStateAction, useEffect, useRef, useState } from 'react';
+import { act, Dispatch, RefObject, SetStateAction, useEffect, useRef, useState } from 'react';
 import { ThreeEvent, type EventHandlers } from '@react-three/fiber';
+import { arrToVec2, createMesh, getCenter, getMat, isMeshState, MeshState, updateGeometryFin, updateGeometryPre } from './threeUnits';
+import { v4 as uuid } from 'uuid';
 import { useShallow } from 'zustand/react/shallow';
-import {
-  arrToVec2,
-  checkCollision,
-  createMesh,
-  getMat,
-  isMeshState,
-  meshAttrDispose,
-  MeshState,
-  updateGeometryFin,
-} from './threeUnits';
 
 function useToolOps() {
   const { postCsgWorker, postIslWorker } = useWebWorker();
@@ -37,14 +29,8 @@ function useToolOps() {
 
       if (res.success && res.result) {
         const newGeo = new THREE.BufferGeometry();
-        newGeo.setAttribute(
-          'position',
-          new THREE.BufferAttribute(new Float32Array(res.result.position), 3),
-        );
-        newGeo.setAttribute(
-          'normal',
-          new THREE.BufferAttribute(new Float32Array(res.result.normal), 3),
-        );
+        newGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(res.result.position), 3));
+        newGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(res.result.normal), 3));
         if (res.result.index) {
           newGeo.setIndex(new THREE.BufferAttribute(new Uint32Array(res.result.index), 1));
         }
@@ -86,6 +72,8 @@ function useToolOps() {
   return { applySubtraction, getSeparateMeshes };
 }
 
+type setAction = Dispatch<SetStateAction<ActionState | null>>;
+
 type ToolHandlerReturn = {
   editMeshHandlers: Partial<EventHandlers>;
   editGroupHandlers: Partial<EventHandlers>;
@@ -99,114 +87,55 @@ type BaseAction = {
 interface PenAction extends BaseAction {
   type: 'pen';
   points: [number, number][];
-  radius: number;
+  width: number;
 }
 
-type setAction = Dispatch<SetStateAction<ActionState | null>>;
+type ToolProps = {
+  setAction: setAction;
+  editMeshRef: RefObject<THREE.Mesh>;
+  editGroupRef: RefObject<THREE.Group>;
+  baseConcaveRef: RefObject<MeshState>;
+  preMeshRef: RefObject<THREE.Mesh>;
+};
 
-export function usePen(
-  setAction: setAction,
-  baseMat: THREE.MeshStandardMaterial,
-  baseConcaveRef: RefObject<THREE.Mesh>,
-  preMeshRef: RefObject<THREE.Mesh>,
-  groupRef: RefObject<THREE.Group>,
-): ToolHandlerReturn {
+function usePen({ setAction, baseConcaveRef, preMeshRef }: ToolProps): ToolHandlerReturn {
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const pointsRef = useRef<Vec2Arr[]>(null!);
-  const isPointsUpdateRef = useRef<boolean>(false);
 
-  const { pushHistory } = useHistory(useShallow(s => ({ ...s })));
-  const { applySubtraction, getSeparateMeshes } = useToolOps();
   const { postChaikinWorker, postSmoothWorker } = useWebWorker();
   const { setWorking } = useTasks.getState();
 
-  const getConvexMat = () => {
-    const { color } = useTools.getState();
-    const mats = [baseMat.clone(), baseMat];
-    mats[0].color.set(color);
-    return mats;
+  const resetPre = () => {
+    if (!preMeshRef.current) return;
+    preMeshRef.current.geometry.deleteAttribute('position');
+    preMeshRef.current.geometry.setIndex(null);
+    preMeshRef.current.visible = false;
   };
 
   const handleFinDrawing = async () => {
     if (!isDrawing) return;
     if (pointsRef.current.length < 2) {
-      if (preMeshRef.current) {
-        preMeshRef.current.geometry.deleteAttribute('position');
-        preMeshRef.current.geometry.setIndex(null);
-      }
+      resetPre();
       setIsDrawing(false);
       return;
     }
 
     const { width, lineChaikin, lineSmooth } = useTools.getState();
 
-    const geo = new THREE.BufferGeometry();
     setWorking('線の角を丸くする');
     if (lineChaikin) pointsRef.current = await postChaikinWorker(pointsRef.current);
     setWorking('線をなめらかにする');
     if (lineSmooth) pointsRef.current = await postSmoothWorker(pointsRef.current);
-    setWorking('ジオメトリを作成');
-    updateGeometryFin(geo, pointsRef.current, width);
-    const convexMesh = createMesh(geo, getConvexMat(), MeshType.Stroke);
-    convexMesh.position.copy(preMeshRef.current.position);
-    convexMesh.rotation.copy(preMeshRef.current.rotation);
-    convexMesh.updateMatrixWorld(true);
 
-    const parent = groupRef.current;
-
-    const currentMeshes = parent.children.filter(isMeshState);
-    const originalState = [...currentMeshes];
-
-    let anyChanged = false;
-    const nextMeshes: MeshState[] = [];
-    const targetsToRemove: MeshState[] = [];
-
-    for (const mesh of currentMeshes) {
-      if (checkCollision(mesh, convexMesh)) {
-        anyChanged = true;
-        targetsToRemove.push(mesh);
-
-        const subMesh = await applySubtraction(mesh, convexMesh);
-        if (subMesh) {
-          const separated = await getSeparateMeshes(subMesh);
-          if (separated && separated.length > 0) nextMeshes.push(...separated);
-          subMesh.geometry.dispose();
-        }
-      } else {
-        nextMeshes.push(mesh);
-      }
-    }
-
-    if (anyChanged) {
-      parent.remove(...targetsToRemove);
-      parent.add(...nextMeshes);
-      groupRef.current.add(convexMesh);
-      setIsDrawing(false);
-
-      const history: History = {
-        undo: () => {
-          groupRef.current.remove(convexMesh);
-          parent.remove(...nextMeshes);
-          parent.add(...originalState);
-        },
-        redo: () => {
-          groupRef.current.add(convexMesh);
-          parent.remove(...originalState);
-          parent.add(...nextMeshes);
-        },
-        dispose: () => {
-          nextMeshes.forEach(m => meshAttrDispose(m));
-          convexMesh.geometry.dispose();
-        },
-      };
-      pushHistory(history);
-    } else {
-      geo.dispose();
-    }
-
+    setAction({
+      id: uuid(),
+      type: 'pen',
+      points: pointsRef.current,
+      width,
+    });
+    setIsDrawing(false);
     pointsRef.current = [];
-    preMeshRef.current.geometry.deleteAttribute('position');
-    preMeshRef.current.geometry.setIndex(null);
+    resetPre();
     setWorking(null);
   };
 
@@ -220,27 +149,25 @@ export function usePen(
       pointerEventTmpVec3.copy(e.point);
       baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
       pointsRef.current = [[pointerEventTmpVec3.x, pointerEventTmpVec3.y]];
-      isPointsUpdateRef.current = true;
     },
     onPointerUp: handleFinDrawing,
-    onPointerEnter: (e: ThreeEvent<PointerEvent>) => {},
     onPointerMove: (e: ThreeEvent<PointerEvent>) => {
-      if (!isDrawing) return;
       e.stopPropagation();
       pointerEventTmpVec3.copy(e.point);
-      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
-
-      const lastPoint = arrToVec2(pointsRef.current[pointsRef.current.length - 1]);
-      if (lastPoint) {
-        const dist = Math.sqrt(
-          Math.pow(pointerEventTmpVec3.x - lastPoint.x, 2) +
-            Math.pow(pointerEventTmpVec3.y - lastPoint.y, 2),
-        );
-        if (dist < 0.05) return;
+      preMeshRef.current.visible = true;
+      if (isDrawing) {
+        const { width, color } = useTools.getState();
+        baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
+        if (pointsRef.current.length) {
+          const lastPoint = pointsRef.current[pointsRef.current.length - 1];
+          const dist = Math.sqrt(Math.pow(pointerEventTmpVec3.x - lastPoint[0], 2) + Math.pow(pointerEventTmpVec3.y - lastPoint[1], 2));
+          if (dist < 0.05) return;
+        }
+        pointsRef.current.push([pointerEventTmpVec3.x, pointerEventTmpVec3.y]);
+        getMat(preMeshRef.current as MeshState).color.set(color);
+        updateGeometryPre(preMeshRef.current.geometry, pointsRef.current, width);
+      } else {
       }
-
-      pointsRef.current.push([pointerEventTmpVec3.x, pointerEventTmpVec3.y]);
-      isPointsUpdateRef.current = true;
     },
     onPointerLeave: handleFinDrawing,
   };
@@ -254,7 +181,7 @@ interface BucketAction extends BaseAction {
   newClr: THREE.Color;
 }
 
-export function useBucket(setAction: setAction): ToolHandlerReturn {
+function useBucket({ setAction }: ToolProps): ToolHandlerReturn {
   const editGroupHandlers = {
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
@@ -307,6 +234,167 @@ export function useBucket(setAction: setAction): ToolHandlerReturn {
   };
 
   return { editMeshHandlers: {}, editGroupHandlers };
+}
+
+type BaseConvexType = {
+  id: string;
+  matrix: Float32Array;
+};
+
+interface StrokeType extends BaseConvexType {
+  type: MeshType.Stroke;
+  points: Vec2Arr[];
+  radius: number;
+}
+
+type ConvexType = StrokeType;
+
+type ColorMap = {
+  center: Vec2Arr;
+  color: THREE.Color;
+};
+
+export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
+  const editMeshRef = useRef<THREE.Mesh>(null!);
+  const editGroupRef = useRef<THREE.Group>(null!);
+  const preMeshRef = useRef<THREE.Mesh>(null!);
+  const baseConcaveRef = useRef<MeshState>(null!);
+
+  const [action, setAction] = useState<ActionState | null>(null);
+  const EMPTY = { editMeshHandlers: {}, editGroupHandlers: {} };
+  const ToolProps: ToolProps = { setAction, editMeshRef, editGroupRef, preMeshRef, baseConcaveRef };
+  const handler: Record<Partial<ToolType>, ToolHandlerReturn> = {
+    preview: EMPTY,
+    pen: usePen(ToolProps),
+    bucket: useBucket(ToolProps),
+  };
+
+  const { pushHistory } = useHistory.getState();
+  const { tool } = useTools(useShallow(s => ({ ...s })));
+
+  const convexListRef = useRef<ConvexType[]>([]);
+  const colorMapRef = useRef<ColorMap[]>([]);
+
+  const tmpCenterVec2Ref = useRef<THREE.Vector2>(new THREE.Vector2());
+  const tmpCenterVec3Ref = useRef<THREE.Vector3>(new THREE.Vector3());
+
+  const suncRotation = (mesh: THREE.Mesh) => mesh.quaternion.copy(baseConcaveRef.current.quaternion);
+
+  const getConvexMat = () => {
+    const { color } = useTools.getState();
+    const mats = [baseMat.clone(), baseMat];
+    mats[0].color.set(color);
+    return mats;
+  };
+
+  const setColorMap = (map?: ColorMap[]) => {
+    if (!editGroupRef.current) return;
+    colorMapRef.current = map
+      ? map
+      : editGroupRef.current.children.reduce<ColorMap[]>((acc, cur) => {
+          if (isMeshState(cur) && cur.userData.meshType === MeshType.Concave) {
+            tmpCenterVec3Ref.current.copy(getCenter(cur));
+            const { x, y } = editMeshRef.current.worldToLocal(tmpCenterVec3Ref.current);
+
+            acc.push({
+              center: [x, y],
+              color: getMat(cur).color.clone(),
+            });
+          }
+          return acc;
+        }, []);
+    console.log(colorMapRef.current);
+  };
+
+  const RePaintConcave = () => {
+    if (!editGroupRef.current || !editMeshRef.current) return;
+
+    const findColor = (mesh: THREE.Mesh) => {
+      if (colorMapRef.current.length === 0) return baseMat.color.clone();
+
+      tmpCenterVec3Ref.current.copy(getCenter(mesh));
+      editMeshRef.current.worldToLocal(tmpCenterVec3Ref.current);
+
+      const targetLocalPos = tmpCenterVec2Ref.current.set(tmpCenterVec3Ref.current.x, tmpCenterVec3Ref.current.y);
+
+      return colorMapRef.current.reduce((prev, curr) => {
+        const distPrev = targetLocalPos.distanceToSquared(arrToVec2(prev.center));
+        const distCurr = targetLocalPos.distanceToSquared(arrToVec2(curr.center));
+
+        return distCurr < distPrev ? curr : prev;
+      }).color;
+    };
+
+    const setColor = (mesh: THREE.Object3D) => {
+      if (!isMeshState(mesh) || mesh.userData.meshType !== MeshType.Concave) return;
+
+      const color = findColor(mesh);
+      getMat(mesh).color.copy(color);
+    };
+
+    editGroupRef.current.children.forEach(setColor);
+    setColorMap();
+  };
+
+  useEffect(() => {
+    if (!editMeshRef.current || !editGroupRef.current) return;
+    baseConcaveRef.current = createMesh(editMeshRef.current.geometry.clone(), baseMat.clone(), MeshType.Concave);
+    baseConcaveRef.current.position.copy(editMeshRef.current.position);
+    baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
+    baseConcaveRef.current.updateMatrix();
+    baseConcaveRef.current.updateMatrixWorld();
+    editGroupRef.current.add(baseConcaveRef.current);
+    setColorMap();
+  }, [editMeshRef]);
+
+  useEffect(() => {
+    if (!action) return;
+
+    const command = ((): History | null => {
+      if (action.type === 'pen') {
+        console.log(action);
+        const geo = new THREE.BufferGeometry();
+        updateGeometryFin(geo, action.points, action.width);
+        const mesh = createMesh(geo, getConvexMat(), MeshType.Stroke, action.id);
+        suncRotation(mesh);
+        editGroupRef.current.add(mesh);
+      }
+      if (action.type === 'bucket') {
+        const { id, newClr, oldClr } = action;
+        const mesh = editGroupRef.current.children.filter(isMeshState).find(m => m.userData.id === id && m.userData.meshType === MeshType.Concave);
+        if (!mesh) return null;
+
+        getMat(mesh).color.copy(newClr);
+        setColorMap();
+
+        return {
+          undo: () => {
+            getMat(mesh).color.copy(oldClr);
+            setColorMap();
+          },
+          redo: () => {
+            getMat(mesh).color.copy(newClr);
+            setColorMap();
+          },
+        };
+      }
+      return null;
+    })();
+
+    if (!command) {
+      setAction(null);
+      return;
+    }
+
+    pushHistory(command);
+    setAction(null);
+  }, [action]);
+
+  return {
+    refs: { editMeshRef, editGroupRef, preMeshRef },
+    handlers: handler[tool],
+    camControlsEnabled: tool === 'preview',
+  };
 }
 
 export type ActionState = PenAction | BucketAction;

@@ -19,10 +19,11 @@ export function createMesh(
   geometry: THREE.BufferGeometry,
   materials: MatType,
   meshType: MeshType,
+  id?: string
 ): MeshState {
   const mesh = new THREE.Mesh(geometry, materials) as MeshState;
   mesh.userData.isMesh = true;
-  mesh.userData.id = uuid();
+  mesh.userData.id = id ?? uuid();
   mesh.userData.meshType = meshType;
   return mesh;
 }
@@ -82,7 +83,7 @@ export function updateGeometryPre(geo: THREE.BufferGeometry, points: Vec2Arr[], 
     return;
   }
 
-  const radius = width / 2;
+  const radius = normalizeWidth(width) / 2;
   const depth = DENT;
   const vertices: number[] = [];
 

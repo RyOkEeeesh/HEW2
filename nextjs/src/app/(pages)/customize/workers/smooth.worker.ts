@@ -68,7 +68,7 @@ async function smooth(
     result[writeIdx++] = points[(len - 1) * 2 + 1];
   }
 
-  return result;
+  return result.slice(0, writeIdx);
 }
 
 const taskTracker = { id: 0 };
