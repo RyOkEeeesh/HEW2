@@ -1,12 +1,12 @@
 'use client';
 
 import { Canvas } from '@react-three/fiber';
-import { Scene } from './scene';
 import { Loader2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { MainNavigation } from '@/app/components';
 import HtmlUI from './html';
 import Taskbar from './taskbar';
+import Scene from './scene';
 import { useOther } from './store';
 import { useShallow } from 'zustand/react/shallow';
 

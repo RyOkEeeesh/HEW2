@@ -9,7 +9,7 @@ import { History, useHistory, useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
 import { type ActionState, useBucket, usePen } from './tools';
-import { createMesh, getCenter, getMat, isMeshState, arrToVec2 } from './threeUnits';
+import { createMesh, getCenter, getMat, isMeshState, arrToVec2, MeshState } from './threeUnits';
 
 type Material = 'metal' | 'plastic';
 
@@ -50,7 +50,7 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
   const editMeshRef = useRef<THREE.Mesh>(null!);
   const editGroupRef = useRef<THREE.Group>(null!);
   const preMeshRef = useRef<THREE.Mesh>(null!);
-  const baseConcaveRef = useRef<THREE.Mesh>(null!);
+  const baseConcaveRef = useRef<MeshState>(null!);
 
   const { pushHistory } = useHistory.getState();
   const convexListRef = useRef<ConvexType[]>([]);
@@ -241,7 +241,7 @@ type SceneProps = {
   material?: Material;
 };
 
-export function Scene({ material = 'metal' }: SceneProps) {
+export default function Scene({ material = 'metal' }: SceneProps) {
   const baseMat = useMemo<THREE.MeshStandardMaterial>(
     () => new THREE.MeshStandardMaterial({ ...materialOfColor[material] }),
     [material],
