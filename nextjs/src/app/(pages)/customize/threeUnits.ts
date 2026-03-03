@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DENT, RANGE_MIN, RANGE_MAX, SOURCE_MIN, SOURCE_MAX, MeshType } from './constants';
+import { DENT, RANGE_MIN, RANGE_MAX, SOURCE_MIN, SOURCE_MAX, MeshType, Vec2Arr } from './constants';
 import { v4 as uuid } from 'uuid';
 
 export type MeshUserData = {
@@ -9,28 +9,21 @@ export type MeshUserData = {
   originalColor?: THREE.Color;
 };
 
-export type MeshState = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[]> & {
+type MatType = THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[];
+
+export type MeshState = THREE.Mesh<THREE.BufferGeometry, MatType> & {
   userData: MeshUserData;
 };
 
-export function createConcaveMesh(
-  geometry: THREE.BufferGeometry,
-  material: THREE.MeshStandardMaterial
-): MeshState {
-  const mesh = new THREE.Mesh(geometry, material) as MeshState;
-  mesh.userData.isMesh = true;
-  mesh.userData.id = uuid();
-  mesh.userData.meshType = MeshType.Concave;
-  return mesh;
-}
-
 export function createMesh(
   geometry: THREE.BufferGeometry,
-  materials: THREE.MeshStandardMaterial[],
+  materials: MatType,
+  meshType: MeshType,
 ): MeshState {
   const mesh = new THREE.Mesh(geometry, materials) as MeshState;
   mesh.userData.isMesh = true;
   mesh.userData.id = uuid();
+  mesh.userData.meshType = meshType;
   return mesh;
 }
 
@@ -59,7 +52,7 @@ export function getCenter(obj: THREE.Object3D): THREE.Vector3Like {
 }
 
 export function getMat(m: MeshState): THREE.MeshStandardMaterial {
-  return Array.isArray(m.material) ? m.material[0] : m.material ;
+  return Array.isArray(m.material) ? m.material[0] : m.material;
 }
 
 export function meshAttrDispose(mesh: MeshState): void {
@@ -67,30 +60,29 @@ export function meshAttrDispose(mesh: MeshState): void {
   getMat(mesh).dispose();
 }
 
-export function numToVec2(nums: [number, number]): THREE.Vector2Like {
+export function arrToVec2(nums: Vec2Arr): THREE.Vector2Like {
   return { x: nums[0], y: nums[1] };
 }
 
-
-export function  normalize(value: number): number{
+export function normalizeWidth(value: number): number {
   return ((value - SOURCE_MIN) / (SOURCE_MAX - SOURCE_MIN)) * (RANGE_MAX - RANGE_MIN) + RANGE_MIN;
-};
+}
 
-export function denormalize (value: number): number {
+export function denormalizeWidth(value: number): number {
   return ((value - RANGE_MIN) / (RANGE_MAX - RANGE_MIN)) * (SOURCE_MAX - SOURCE_MIN) + SOURCE_MIN;
-};
+}
 
 const tmpDir = new THREE.Vector2();
 const tmpNormal = new THREE.Vector2();
 
-export function updateGeometryPre(geo: THREE.BufferGeometry, points: THREE.Vector2Like[]) {
+export function updateGeometryPre(geo: THREE.BufferGeometry, points: Vec2Arr[], width: number) {
   if (points.length < 2) {
     geo.deleteAttribute('position');
     geo.setIndex(null);
     return;
   }
 
-  const radius = 0.1;
+  const radius = width / 2;
   const depth = DENT;
   const vertices: number[] = [];
 
@@ -98,11 +90,12 @@ export function updateGeometryPre(geo: THREE.BufferGeometry, points: THREE.Vecto
   const otherIndices: number[] = [];
 
   for (let i = 0; i < points.length; i++) {
-    const curr = points[i];
+    const curr = arrToVec2(points[i]);
     if (i < points.length - 1) {
-      tmpDir.set(points[i + 1].x - curr.x, points[i + 1].y - curr.y).normalize();
+      tmpDir.set(points[i + 1][0] - curr.x, points[i + 1][1] - curr.y).normalize();
     } else if (i > 0) {
-      tmpDir.set(curr.x - points[i - 1].x, curr.y - points[i - 1].y).normalize();
+      const p = arrToVec2(points[i - 1]);
+      tmpDir.set(points[i - 1][0] - p.x, points[i - 1][1] - p.y).normalize();
     }
     tmpNormal.set(-tmpDir.y, tmpDir.x).multiplyScalar(radius);
 
@@ -146,10 +139,32 @@ export function updateGeometryPre(geo: THREE.BufferGeometry, points: THREE.Vecto
   geo.computeVertexNormals();
 }
 
+const _CURR = new THREE.Vector2();
+const _NEXT = new THREE.Vector2();
+const _DIR = new THREE.Vector2();
+const _NORMAL = new THREE.Vector2();
+
+function calculateNormal(i: number, points: Vec2Arr[], radius: number) {
+  const p = points[i];
+  _CURR.set(p[0], p[1]);
+
+  if (i < points.length - 1) {
+    const pNext = points[i + 1];
+    _NEXT.set(pNext[0], pNext[1]);
+    _DIR.subVectors(_NEXT, _CURR).normalize();
+  } else {
+    const pPrev = points[i - 1];
+    _NEXT.set(pPrev[0], pPrev[1]);
+    _DIR.subVectors(_CURR, _NEXT).normalize();
+  }
+
+  _NORMAL.set(-_DIR.y, _DIR.x).multiplyScalar(radius);
+}
+
 export function updateGeometryFin(
   geo: THREE.BufferGeometry,
-  points: THREE.Vector2Like[],
-  radius: number = 0.1,
+  points: Vec2Arr[],
+  width: number,
 ) {
   if (points.length < 2) {
     geo.deleteAttribute('position');
@@ -157,34 +172,24 @@ export function updateGeometryFin(
     return;
   }
 
-  const leftPoints: THREE.Vector2[] = [];
-  const rightPoints: THREE.Vector2[] = [];
+  const radius = normalizeWidth(width) / 2;
+  const shape = new THREE.Shape();
 
   for (let i = 0; i < points.length; i++) {
-    const curr = new THREE.Vector2(points[i].x, points[i].y);
-    const dir = new THREE.Vector2();
-
-    if (i < points.length - 1) {
-      dir.subVectors(new THREE.Vector2(points[i + 1].x, points[i + 1].y), curr).normalize();
-    } else {
-      dir.subVectors(curr, new THREE.Vector2(points[i - 1].x, points[i - 1].y)).normalize();
-    }
-
-    const normal = new THREE.Vector2(-dir.y, dir.x).multiplyScalar(radius);
-
-    leftPoints.push(new THREE.Vector2().addVectors(curr, normal));
-    rightPoints.push(new THREE.Vector2().subVectors(curr, normal));
+    calculateNormal(i, points, radius);
+    const x = _CURR.x + _NORMAL.x;
+    const y = _CURR.y + _NORMAL.y;
+    
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
   }
 
-  const shape = new THREE.Shape();
-  shape.moveTo(leftPoints[0].x, leftPoints[0].y);
-
-  for (let i = 1; i < leftPoints.length; i++) {
-    shape.lineTo(leftPoints[i].x, leftPoints[i].y);
-  }
-
-  for (let i = rightPoints.length - 1; i >= 0; i--) {
-    shape.lineTo(rightPoints[i].x, rightPoints[i].y);
+  for (let i = points.length - 1; i >= 0; i--) {
+    calculateNormal(i, points, radius);
+    const x = _CURR.x - _NORMAL.x;
+    const y = _CURR.y - _NORMAL.y;
+    
+    shape.lineTo(x, y);
   }
 
   shape.closePath();
@@ -192,15 +197,10 @@ export function updateGeometryFin(
   const extrudeSettings = {
     depth: DENT,
     bevelEnabled: false,
-    bevelThickness: 0.02,
-    bevelSize: 0.02,
-    bevelSegments: 3,
   };
 
   const newGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-
-  newGeo.translate(0, 0, 0);
-
+  
   geo.copy(newGeo);
   newGeo.dispose();
 }

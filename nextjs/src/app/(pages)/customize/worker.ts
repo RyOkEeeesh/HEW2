@@ -8,31 +8,32 @@ import {
   IslResult,
   LineHelperResult,
   SmoothRange,
+  Vec2Arr,
 } from './constants';
 
 const CORES = 1;
 // const CORES = navigator.hardwareConcurrency || 4;
 
-export function Vec2ToArray32(vec2: THREE.Vector2Like[]) {
-  const arr = new Float32Array(vec2.length * 2);
-  for (let i = 0; i < vec2.length; i++) {
-    arr[i * 2] = vec2[i].x;
-    arr[i * 2 + 1] = vec2[i].y;
+export function Vec2ToArray32(points: Vec2Arr[]): Float32Array {
+  const len = points.length;
+  const arr = new Float32Array(len * 2);
+  for (let i = 0; i < len; i++) {
+    const p = points[i];
+    arr[i * 2] = p[0];
+    arr[i * 2 + 1] = p[1];
   }
   return arr;
 }
 
-export function array32ToVec2(arr: Float32Array) {
-  const vec2arr: THREE.Vector2Like[] = [];
-  for (let i = 0; i < arr.length; i += 2) {
-    vec2arr.push({
-      x: arr[i],
-      y: arr[i + 1],
-    });
+// Float32Array -> points ([x, y][])
+export function array32ToVec2Arr(arr: Float32Array): Vec2Arr[] {
+  const count = arr.length / 2;
+  const result: Vec2Arr[] = new Array(count);
+  for (let i = 0; i < count; i++) {
+    result[i] = [arr[i * 2], arr[i * 2 + 1]];
   }
-  return vec2arr;
+  return result;
 }
-
 export default function useWebWorker() {
   const csgWorkerRef = useRef<Worker>(null!);
   const islWorkerRef = useRef<Worker>(null!);
@@ -40,14 +41,8 @@ export default function useWebWorker() {
   const chaikinWorkerRef = useRef<Worker>(null!);
 
   useEffect(() => {
-    const csg = new Worker(
-      new URL('./workers/csg.worker.ts', import.meta.url),
-      { type: 'module' },
-    );
-    const isl = new Worker(
-      new URL('./workers/isl.worker.ts', import.meta.url),
-      { type: 'module' },
-    );
+    const csg = new Worker(new URL('./workers/csg.worker.ts', import.meta.url), { type: 'module' });
+    const isl = new Worker(new URL('./workers/isl.worker.ts', import.meta.url), { type: 'module' });
     const smooth = Array.from(
       { length: CORES },
       () =>
@@ -55,10 +50,9 @@ export default function useWebWorker() {
           type: 'module',
         }),
     );
-    const chaikin = new Worker(
-      new URL('./workers/chaikin.worker.ts', import.meta.url),
-      { type: 'module' },
-    );
+    const chaikin = new Worker(new URL('./workers/chaikin.worker.ts', import.meta.url), {
+      type: 'module',
+    });
     csgWorkerRef.current = csg;
     islWorkerRef.current = isl;
     smoothWorkersRef.current = smooth;
@@ -151,10 +145,7 @@ export default function useWebWorker() {
         positions: geo.attributes.position.array.slice(),
         normals: geo.attributes.normal.array.slice(),
       };
-      const transfer: ArrayBufferLike[] = [
-        msg.positions.buffer,
-        msg.normals.buffer,
-      ];
+      const transfer: ArrayBufferLike[] = [msg.positions.buffer, msg.normals.buffer];
 
       islWorker.postMessage(msg, transfer);
     });
@@ -181,29 +172,29 @@ export default function useWebWorker() {
     return await useSmoothWorker(worker, arr);
   }
 
-  async function postSmoothWorker(points: THREE.Vector2Like[]): Promise<THREE.Vector2Like[]> {
+  async function postSmoothWorker(points: Vec2Arr[]): Promise<Vec2Arr[]> {
     const arr = Vec2ToArray32(points);
-    const totalPoints = arr.length / 2;
+    const totalPoints = points.length;
+
     if (totalPoints < 100) {
       const result = await singleSmooth(arr);
-      return array32ToVec2(result);
+      return array32ToVec2Arr(result);
     }
 
     const workers = smoothWorkersRef.current;
-    if (workers.find(w => w === null)) return points;
+    if (workers.some(w => w === null)) return points;
+
     const pointsPerWorker = Math.ceil(totalPoints / CORES);
-    const promises = [];
+    const promises: Promise<Float32Array>[] = [];
 
     for (let i = 0; i < CORES; i++) {
       const startIdx = Math.max(0, i * pointsPerWorker - 2);
       const endIdx = Math.min(totalPoints - 1, (i + 1) * pointsPerWorker + 1);
+
       const subPoints = arr.slice(startIdx * 2, (endIdx + 1) * 2);
 
       const cutStart = i === 0 ? 0 : i * pointsPerWorker - startIdx;
-      const count =
-        i === CORES - 1
-          ? totalPoints - 1 - i * pointsPerWorker
-          : pointsPerWorker;
+      const count = i === CORES - 1 ? totalPoints - i * pointsPerWorker : pointsPerWorker;
 
       const range: SmoothRange = {
         cutStart,
@@ -215,6 +206,7 @@ export default function useWebWorker() {
     }
 
     const results = await Promise.all(promises);
+
     const totalLen = results.reduce((acc, r) => acc + r.length, 0);
     const combined = new Float32Array(totalLen);
     let offset = 0;
@@ -223,22 +215,26 @@ export default function useWebWorker() {
       offset += res.length;
     }
 
-    return array32ToVec2(combined);
+    return array32ToVec2Arr(combined);
   }
 
-  function postChaikinWorker(points: THREE.Vector2Like[]): Promise<THREE.Vector2Like[]> {
+  function postChaikinWorker(points: Vec2Arr[]): Promise<Vec2Arr[]> {
     return new Promise(resolve => {
       const chaikinWorker = chaikinWorkerRef.current;
-      if (!chaikinWorker) resolve(points);
+      if (!chaikinWorker) {
+        resolve(points);
+        return;
+      }
+
       const arr = Vec2ToArray32(points);
       const handleMessage = (e: MessageEvent<LineHelperResult>) => {
         chaikinWorker.removeEventListener('message', handleMessage);
-        resolve(array32ToVec2(e.data.result));
+        resolve(array32ToVec2Arr(e.data.result));
       };
       chaikinWorker.addEventListener('message', handleMessage);
-      chaikinWorker.postMessage({ points: arr }, [arr.buffer]);
-    })
-  }
 
+      chaikinWorker.postMessage({ points: arr }, [arr.buffer]);
+    });
+  }
   return { postCsgWorker, postIslWorker, postSmoothWorker, postChaikinWorker };
 }

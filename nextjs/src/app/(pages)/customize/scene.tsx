@@ -3,13 +3,13 @@
 import { useRef, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { PresentationControls } from '@react-three/drei';
-import { DENT, DIFFERENCE, EXTERNAL_SHAPE, MeshType, THICKNESS } from './constants';
+import { DENT, DIFFERENCE, EXTERNAL_SHAPE, MeshType, THICKNESS, Vec2Arr } from './constants';
 import { CamCtrl } from './camCtrl';
 import { History, useHistory, useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
 import { type ActionState, useBucket, usePen } from './tools';
-import { createConcaveMesh, createMesh, getCenter, getMat, isMeshState, numToVec2 } from './threeUnits';
+import { createMesh, getCenter, getMat, isMeshState, arrToVec2 } from './threeUnits';
 
 type Material = 'metal' | 'plastic';
 
@@ -34,14 +34,14 @@ type BaseConvexType = {
 
 interface StrokeType extends BaseConvexType {
   type: MeshType.Stroke;
-  points: [number, number][];
+  points: Vec2Arr[];
   radius: number;
 }
 
 type ConvexType = StrokeType;
 
 type ColorMap = {
-  center: [number, number];
+  center: Vec2Arr;
   color: THREE.Color;
 };
 
@@ -94,8 +94,8 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
       );
 
       return colorMapRef.current.reduce((prev, curr) => {
-        const distPrev = targetLocalPos.distanceToSquared(numToVec2(prev.center));
-        const distCurr = targetLocalPos.distanceToSquared(numToVec2(curr.center));
+        const distPrev = targetLocalPos.distanceToSquared(arrToVec2(prev.center));
+        const distCurr = targetLocalPos.distanceToSquared(arrToVec2(curr.center));
 
         return distCurr < distPrev ? curr : prev;
       }).color;
@@ -129,7 +129,7 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
 
   useEffect(() => {
     if (!editMeshRef.current || !editGroupRef.current) return;
-    baseConcaveRef.current = createConcaveMesh(editMeshRef.current.geometry.clone(), baseMat.clone());
+    baseConcaveRef.current = createMesh(editMeshRef.current.geometry.clone(), baseMat.clone(), MeshType.Concave);
 
     console.log(baseConcaveRef.current);
 

@@ -61,19 +61,21 @@ export type LineHelperResult = {
   result: Float32Array;
 };
 
+export type Vec2Arr = [number, number];
+
 export type ToolType = 'preview' | 'pen' | 'bucket';
 export type OptionType = 'width' | 'color' | 'lineHelper';
 
 export type BarPos = 't' | 'r' | 'b' | 'l';
 
-export const EXTERNAL_SHAPE = 6.5;
-export const THICKNESS = 0.5;
-export const DENT = 0.2;
-export const DIFFERENCE = 0.4;
-export const RANGE_MIN = 0.1;
-export const RANGE_MAX = EXTERNAL_SHAPE - DIFFERENCE;
-export const SOURCE_MIN = 1;
-export const SOURCE_MAX = 100;
+export const EXTERNAL_SHAPE = 6.5,
+  THICKNESS = 0.5,
+  DENT = 0.2,
+  DIFFERENCE = 0.4,
+  RANGE_MIN = 0.05,
+  RANGE_MAX = 1,
+  SOURCE_MIN = 1,
+  SOURCE_MAX = 100;
 
 export type ToolMapType = Record<
   ToolType,
@@ -106,5 +108,5 @@ export enum MeshType {
   Concave,
   Stroke,
   Paint,
-  Erase
+  Erase,
 }
