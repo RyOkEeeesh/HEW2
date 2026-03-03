@@ -129,18 +129,25 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
 
   useEffect(() => {
     if (!editMeshRef.current || !editGroupRef.current) return;
-    baseConcaveRef.current = createMesh(editMeshRef.current.geometry.clone(), baseMat.clone(), MeshType.Concave);
-
-    console.log(baseConcaveRef.current);
-
+    const geo = new THREE.CylinderGeometry(
+      EXTERNAL_SHAPE - DIFFERENCE,
+      EXTERNAL_SHAPE - DIFFERENCE,
+      0.01,
+      128
+    );
+    geo.rotateX(Math.PI / 2);
+    baseConcaveRef.current = createMesh(
+      geo,
+      baseMat.clone(),
+      MeshType.Concave
+    );
     baseConcaveRef.current.position.copy(editMeshRef.current.position);
-    baseConcaveRef.current.rotation.copy(editMeshRef.current.rotation);
+    baseConcaveRef.current.quaternion.copy(editMeshRef.current.quaternion);
     baseConcaveRef.current.updateMatrix();
     baseConcaveRef.current.updateMatrixWorld();
     editGroupRef.current.add(baseConcaveRef.current);
     setColorMap();
 
-    console.log(editGroupRef.current)
   }, [editMeshRef]);
 
   useEffect(() => {
