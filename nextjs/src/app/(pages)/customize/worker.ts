@@ -1,17 +1,10 @@
+'use client';
+
 import * as THREE from 'three';
 import { useRef, useEffect } from 'react';
-import {
-  CSGMsg,
-  CSGResult,
-  CSGType,
-  IslMsg,
-  IslResult,
-  LineHelperResult,
-  SmoothRange,
-  Vec2Arr,
-} from './constants';
+import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult, LineHelperResult, SmoothRange, Vec2Arr } from './constants';
 
-const CORES = 1;
+const CORES = 8;
 // const CORES = navigator.hardwareConcurrency || 4;
 
 export function Vec2ToArray32(points: Vec2Arr[]): Float32Array {
@@ -25,7 +18,6 @@ export function Vec2ToArray32(points: Vec2Arr[]): Float32Array {
   return arr;
 }
 
-// Float32Array -> points ([x, y][])
 export function array32ToVec2Arr(arr: Float32Array): Vec2Arr[] {
   const count = arr.length / 2;
   const result: Vec2Arr[] = new Array(count);
@@ -34,6 +26,7 @@ export function array32ToVec2Arr(arr: Float32Array): Vec2Arr[] {
   }
   return result;
 }
+
 export default function useWebWorker() {
   const csgWorkerRef = useRef<Worker>(null!);
   const islWorkerRef = useRef<Worker>(null!);
@@ -43,20 +36,14 @@ export default function useWebWorker() {
   useEffect(() => {
     const csg = new Worker(new URL('./workers/csg.worker.ts', import.meta.url), { type: 'module' });
     const isl = new Worker(new URL('./workers/isl.worker.ts', import.meta.url), { type: 'module' });
-    const smooth = Array.from(
-      { length: CORES },
-      () =>
-        new Worker(new URL('./workers/smooth.worker.ts', import.meta.url), {
-          type: 'module',
-        }),
-    );
-    const chaikin = new Worker(new URL('./workers/chaikin.worker.ts', import.meta.url), {
-      type: 'module',
-    });
+    const smooth = Array.from({ length: CORES }, () => new Worker(new URL('./workers/smooth.worker.ts', import.meta.url), { type: 'module' }));
+    const chaikin = new Worker(new URL('./workers/chaikin.worker.ts', import.meta.url), { type: 'module' });
+
     csgWorkerRef.current = csg;
     islWorkerRef.current = isl;
     smoothWorkersRef.current = smooth;
     chaikinWorkerRef.current = chaikin;
+
     return () => {
       csg.terminate();
       isl.terminate();
@@ -65,11 +52,7 @@ export default function useWebWorker() {
     };
   }, []);
 
-  function postCsgWorker(
-    geoA: THREE.BufferGeometry,
-    geoB: THREE.BufferGeometry,
-    type: CSGType,
-  ): Promise<CSGResult> {
+  function postCsgWorker(geoA: THREE.BufferGeometry, geoB: THREE.BufferGeometry, type: CSGType): Promise<CSGResult> {
     return new Promise((resolve, reject) => {
       const CSGWorker = csgWorkerRef.current;
       if (!CSGWorker) return reject(new Error('CSGWorker not initialized'));
@@ -90,27 +73,19 @@ export default function useWebWorker() {
       CSGWorker.addEventListener('message', handleMessage);
       CSGWorker.addEventListener('error', handleError);
 
-      const indexA = geoA.index ? geoA.index.array.slice() : undefined;
-      const indexB = geoB.index ? geoB.index.array.slice() : undefined;
-
       const msg: CSGMsg = {
         type,
         obj: {
           positionA: geoA.attributes.position.array.slice(),
           normalA: geoA.attributes.normal.array.slice(),
-          indexA: indexA,
+          indexA: geoA.index ? geoA.index.array.slice() : undefined,
           positionB: geoB.attributes.position.array.slice(),
           normalB: geoB.attributes.normal.array.slice(),
-          indexB: indexB,
+          indexB: geoB.index ? geoB.index.array.slice() : undefined,
         },
       };
 
-      const transfer: ArrayBufferLike[] = [
-        msg.obj.positionA.buffer,
-        msg.obj.normalA.buffer,
-        msg.obj.positionB.buffer,
-        msg.obj.normalB.buffer,
-      ];
+      const transfer: ArrayBufferLike[] = [msg.obj.positionA.buffer, msg.obj.normalA.buffer, msg.obj.positionB.buffer, msg.obj.normalB.buffer];
       if (msg.obj.indexA) transfer.push(msg.obj.indexA.buffer);
       if (msg.obj.indexB) transfer.push(msg.obj.indexB.buffer);
 
@@ -151,11 +126,7 @@ export default function useWebWorker() {
     });
   }
 
-  function useSmoothWorker(
-    worker: Worker,
-    points: Float32Array,
-    range?: SmoothRange,
-  ): Promise<Float32Array> {
+  function useSmoothWorker(worker: Worker, points: Float32Array, range?: SmoothRange): Promise<Float32Array> {
     return new Promise(resolve => {
       const handleMessage = (e: MessageEvent<LineHelperResult>) => {
         worker.removeEventListener('message', handleMessage);

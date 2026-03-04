@@ -1,14 +1,19 @@
-import { useThree } from '@react-three/fiber';
-import { RefObject, useLayoutEffect } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { RefObject, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useOther } from './store';
+import { useShallow } from 'zustand/react/shallow';
+import { getCenter } from './threeUnits';
 
 const _box = new THREE.Box3();
 const _center = new THREE.Vector3();
 const _size = new THREE.Vector3();
 const _v3 = new THREE.Vector3();
 const _dir = new THREE.Vector3();
+
+const initComPosY = 100;
 
 const _vertices = Array.from({ length: 8 }, () => new THREE.Vector3());
 
@@ -71,19 +76,168 @@ type CamCtrlProps = {
 }
 
 export function CamCtrl({ targetRef }: CamCtrlProps) {
-  const { setDefCamPos } = useOther.getState();
+  const [ctrlEnable, setCtrlEnable] = useState<boolean>(false);
+  const { defCamPos, setDefCamPos } = useOther(useShallow(s => ({ ...s })));
   const { camera } = useThree();
+  const controlsRef = useRef<OrbitControlsImpl>(null!);
+  const bounds = useRef(new THREE.Box3());
+  const animateFlagRef = useRef<boolean>(false);
+
+  const { gl } = useThree();
+  const lastRightClickTime = useRef<number>(0);
+
+  const handleRightDblClick = (e: MouseEvent) => {
+    if (e.button !== 2) return;
+
+    const now = performance.now();
+    const diff = now - lastRightClickTime.current;
+    if (diff < 300) {
+      animateFlagRef.current = true;
+    }
+
+    lastRightClickTime.current = now;
+  };
 
   useLayoutEffect(() => {
-    if (!targetRef.current) return;
+    const dom = gl.domElement;
+    dom.addEventListener('mousedown', handleRightDblClick);
+    const preventDefault = (e: Event) => e.preventDefault();
+    dom.addEventListener('contextmenu', preventDefault);
+
+    return () => {
+      dom.removeEventListener('mousedown', handleRightDblClick);
+      dom.removeEventListener('contextmenu', preventDefault);
+    };
+  }, [gl]);
+
+  useLayoutEffect(() => {
+    if (!targetRef.current || !controlsRef.current) return;
     fitObject(camera as THREE.PerspectiveCamera, targetRef.current, 1.1);
-    setDefCamPos({ x: camera.position.x, y: camera.position.y, z: camera.position.z });
-  }, [targetRef, camera]);
+
+    const targetX = camera.position.x;
+    const targetY = camera.position.y;
+    const targetZ = camera.position.z;
+    setDefCamPos({ x: targetX, y: targetY, z: targetZ });
+
+    camera.position.set(targetX, initComPosY, targetZ);
+    camera.lookAt(_center);
+
+    animateFlagRef.current = true;
+
+    targetRef.current.updateMatrixWorld(true);
+    bounds.current.setFromObject(targetRef.current);
+    controlsRef.current.target.copy(_center);
+    controlsRef.current.maxDistance = targetY + 10;
+    controlsRef.current.update();
+  }, [targetRef, camera])
+
+  const stiffness = 10;
+  const isdragging = useRef(false);
+
+  const ctrlClamp = (delta: number) => {
+    const controls = controlsRef.current;
+    const target = controls.target;
+    const b = bounds.current;
+    if (b.isEmpty()) return;
+
+    const clampedX = THREE.MathUtils.clamp(target.x, b.min.x, b.max.x);
+    const clampedZ = THREE.MathUtils.clamp(target.z, b.min.z, b.max.z);
+
+    const offsetX = target.x - clampedX;
+    const offsetZ = target.z - clampedZ;
+
+    if (isdragging.current) {
+      const limit = 2;
+      const hardClampedX = THREE.MathUtils.clamp(target.x, b.min.x - limit, b.max.x + limit);
+      const hardClampedZ = THREE.MathUtils.clamp(target.z, b.min.z - limit, b.max.z + limit);
+
+      if (target.x !== hardClampedX || target.z !== hardClampedZ) {
+        const diffX = hardClampedX - target.x;
+        const diffZ = hardClampedZ - target.z;
+        target.x = hardClampedX;
+        camera.position.x += diffX;
+        target.z = hardClampedZ;
+        camera.position.z += diffZ;
+
+        controls.update();
+      }
+    } else {
+      if (Math.abs(offsetX) > 0.001 || Math.abs(offsetZ) > 0.001) {
+        const ratio = 1 - Math.exp(-stiffness * delta);
+        const moveX = offsetX * ratio;
+        const moveZ = offsetZ * ratio;
+
+        target.x -= moveX;
+        camera.position.x -= moveX;
+        target.z -= moveZ;
+        camera.position.z -= moveZ;
+
+        controls.update();
+      }
+    }
+  }
+
+  const camMoveDefPos = (delta: number) => {
+    setCtrlEnable(false);
+    const smoothness = 5;
+    const threshold = 0.05;
+
+    _center.copy(getCenter(targetRef.current));
+
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, defCamPos.x, smoothness, delta);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, defCamPos.y, smoothness, delta);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, defCamPos.z, smoothness, delta);
+
+    const controls = controlsRef.current;
+    if (controls) {
+      controls.target.x = THREE.MathUtils.damp(controls.target.x, _center.x, smoothness, delta);
+      controls.target.y = THREE.MathUtils.damp(controls.target.y, _center.y, smoothness, delta);
+      controls.target.z = THREE.MathUtils.damp(controls.target.z, _center.z, smoothness, delta);
+
+      controls.update();
+    }
+
+    const distance = camera.position.distanceTo(defCamPos);
+    const targetDistance = controls.target.distanceTo(_center);
+
+    if (distance < threshold && targetDistance < threshold) {
+      camera.position.copy(defCamPos);
+      controls.target.copy(_center);
+      controls.update();
+      setCtrlEnable(true);
+      return true;
+    }
+
+    return false;
+  }
+
+  useFrame((_, delta) => {
+    if (animateFlagRef.current) {
+      if (camMoveDefPos(delta)) animateFlagRef.current = false;
+    }
+
+    if (!controlsRef.current) return;
+    ctrlClamp(delta);
+  });
 
   return (
     <>
-      <PerspectiveCamera makeDefault position={[0, 20, 0]} fov={45} />
-      <OrbitControls makeDefault enableRotate={false} />
+      <PerspectiveCamera makeDefault position={[0, initComPosY, 0]} fov={45} />
+      <OrbitControls
+        enabled={ctrlEnable}
+        ref={controlsRef}
+        makeDefault
+        enableRotate={false}
+        mouseButtons={{
+          LEFT: undefined,
+          MIDDLE: THREE.MOUSE.DOLLY,
+          RIGHT: THREE.MOUSE.PAN,
+        }}
+        onStart={() => (isdragging.current = true)}
+        onEnd={() => (isdragging.current = false)}
+        maxDistance={initComPosY}
+        minDistance={1}
+      />
     </>
   );
 }
