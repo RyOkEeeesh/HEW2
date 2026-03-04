@@ -15,12 +15,7 @@ export type MeshState = THREE.Mesh<THREE.BufferGeometry, MatType> & {
   userData: MeshUserData;
 };
 
-export function createMesh(
-  geometry: THREE.BufferGeometry,
-  materials: MatType,
-  meshType: MeshType,
-  id?: string
-): MeshState {
+export function createMesh(geometry: THREE.BufferGeometry, materials: MatType, meshType: MeshType, id?: string): MeshState {
   const mesh = new THREE.Mesh(geometry, materials) as MeshState;
   mesh.userData.isMesh = true;
   mesh.userData.id = id ?? uuid();
@@ -138,6 +133,8 @@ export function updateGeometryPre(geo: THREE.BufferGeometry, points: Vec2Arr[], 
   geo.addGroup(0, topIndices.length, 0);
   geo.addGroup(topIndices.length, otherIndices.length, 1);
   geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
 }
 
 const _CURR = new THREE.Vector2();
@@ -162,11 +159,7 @@ function calculateNormal(i: number, points: Vec2Arr[], radius: number) {
   _NORMAL.set(-_DIR.y, _DIR.x).multiplyScalar(radius);
 }
 
-export function updateGeometryFin(
-  geo: THREE.BufferGeometry,
-  points: Vec2Arr[],
-  width: number,
-) {
+export function updateGeometryFin(geo: THREE.BufferGeometry, points: Vec2Arr[], width: number) {
   if (points.length < 2) {
     geo.deleteAttribute('position');
     geo.setIndex(null);
@@ -180,7 +173,7 @@ export function updateGeometryFin(
     calculateNormal(i, points, radius);
     const x = _CURR.x + _NORMAL.x;
     const y = _CURR.y + _NORMAL.y;
-    
+
     if (i === 0) shape.moveTo(x, y);
     else shape.lineTo(x, y);
   }
@@ -189,7 +182,7 @@ export function updateGeometryFin(
     calculateNormal(i, points, radius);
     const x = _CURR.x - _NORMAL.x;
     const y = _CURR.y - _NORMAL.y;
-    
+
     shape.lineTo(x, y);
   }
 
@@ -201,7 +194,7 @@ export function updateGeometryFin(
   };
 
   const newGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-  
+
   geo.copy(newGeo);
   newGeo.dispose();
 }

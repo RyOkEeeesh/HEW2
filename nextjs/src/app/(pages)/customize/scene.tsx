@@ -13,7 +13,7 @@ import { useToolHandlers } from './tools';
 type Material = 'metal' | 'plastic';
 
 const materialOfColor: Record<Material, THREE.MeshStandardMaterialParameters> = {
-  metal: { color: '#666666', metalness: 0.6, roughness: 0.4 },
+  metal: { color: '#666666', metalness: 0.6, roughness: 0.4, flatShading: true },
   plastic: { color: '#eeeeee', metalness: 0.1, roughness: 0.8 },
 };
 
@@ -71,7 +71,7 @@ function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
             visible={false}
             position={[0, THICKNESS / 2 - DENT, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
-            material={[baseMat.clone(), baseMat]}
+            material={baseMat.clone()}
           >
             <bufferGeometry />
           </mesh>

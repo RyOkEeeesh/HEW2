@@ -7,14 +7,14 @@ import { useHistory, useTasks, useTools } from './store';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Dispatch, RefObject, SetStateAction, useEffect, useRef, useState } from 'react';
 import { ThreeEvent, type EventHandlers } from '@react-three/fiber';
-import { createMesh, getCenter, getMat, isMeshState, meshDispose, MeshState, updateGeometryFin, updateGeometryPre } from './threeUnits';
+import { checkCollision, createMesh, getCenter, getMat, isMeshState, meshDispose, MeshState, updateGeometryFin, updateGeometryPre } from './threeUnits';
 import { v4 as uuid } from 'uuid';
 import { useShallow } from 'zustand/react/shallow';
 
 function useToolOps() {
   const { postCsgWorker, postIslWorker } = useWebWorker();
 
-  const applySubtraction = async (targetMesh: MeshState, convexMesh: MeshState) => {
+  const applySubtraction = async (targetMesh: MeshState, convexMesh: THREE.Mesh) => {
     targetMesh.updateMatrixWorld(true);
     convexMesh.updateMatrixWorld(true);
 
@@ -92,6 +92,7 @@ interface PenAction extends BaseAction {
 
 type ToolProps = {
   setAction: setAction;
+  baseMat: THREE.MeshStandardMaterial;
   editMeshRef: RefObject<THREE.Mesh>;
   editGroupRef: RefObject<THREE.Group>;
   baseConcaveRef: RefObject<MeshState>;
@@ -155,19 +156,18 @@ function usePen({ setAction, baseConcaveRef, preMeshRef }: ToolProps): ToolHandl
       e.stopPropagation();
       pointerEventTmpVec3.copy(e.point);
       preMeshRef.current.visible = true;
-      if (isDrawing) {
-        const { width, color } = useTools.getState();
-        baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
-        if (pointsRef.current.length) {
-          const lastPoint = pointsRef.current[pointsRef.current.length - 1];
-          const dist = Math.sqrt(Math.pow(pointerEventTmpVec3.x - lastPoint[0], 2) + Math.pow(pointerEventTmpVec3.y - lastPoint[1], 2));
-          if (dist < 0.05) return;
-        }
-        pointsRef.current.push([pointerEventTmpVec3.x, pointerEventTmpVec3.y]);
-        getMat(preMeshRef.current as MeshState).color.set(color);
-        updateGeometryPre(preMeshRef.current.geometry, pointsRef.current, width);
-      } else {
+      if (!isDrawing) return;
+
+      const { width, color } = useTools.getState();
+      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
+      if (pointsRef.current.length) {
+        const lastPoint = pointsRef.current[pointsRef.current.length - 1];
+        const dist = Math.sqrt(Math.pow(pointerEventTmpVec3.x - lastPoint[0], 2) + Math.pow(pointerEventTmpVec3.y - lastPoint[1], 2));
+        if (dist < 0.05) return;
       }
+      pointsRef.current.push([pointerEventTmpVec3.x, pointerEventTmpVec3.y]);
+      getMat(preMeshRef.current as MeshState).color.set(color);
+      updateGeometryPre(preMeshRef.current.geometry, pointsRef.current, width);
     },
     onPointerLeave: handleFinDrawing,
   };
@@ -212,7 +212,6 @@ function useBucket({ setAction }: ToolProps): ToolHandlerReturn {
       e.stopPropagation();
       if (e.button !== 0) return;
       const mesh = e.object;
-      console.log(mesh);
       if (!isMeshState(mesh)) return;
       const { color } = useTools.getState();
       const mat = getMat(mesh);
@@ -236,10 +235,82 @@ function useBucket({ setAction }: ToolProps): ToolHandlerReturn {
   return { editMeshHandlers: {}, editGroupHandlers };
 }
 
-type ColorMap = {
-  center: Vec2Arr;
-  color: THREE.Color;
-};
+interface EraserAction extends BaseAction {
+  type: 'eraser';
+  points: [number, number][];
+  width: number;
+}
+
+function useEraser({ setAction, baseMat, baseConcaveRef, preMeshRef }: ToolProps): ToolHandlerReturn {
+  const [isDrawing, setIsDrawing] = useState<boolean>(false);
+  const pointsRef = useRef<Vec2Arr[]>(null!);
+
+  const { setWorking } = useTasks.getState();
+
+  const resetPre = () => {
+    if (!preMeshRef.current) return;
+    preMeshRef.current.geometry.deleteAttribute('position');
+    preMeshRef.current.geometry.setIndex(null);
+    preMeshRef.current.visible = false;
+  };
+
+  const handleFinDrawing = () => {
+    if (!isDrawing) return;
+    if (pointsRef.current.length < 2) {
+      resetPre();
+      setIsDrawing(false);
+      return;
+    }
+
+    const { width } = useTools.getState();
+
+    setAction({
+      id: uuid(),
+      type: 'eraser',
+      points: pointsRef.current,
+      width,
+    });
+    setIsDrawing(false);
+    pointsRef.current = [];
+    resetPre();
+    setWorking(null);
+  };
+
+  const pointerEventTmpVec3 = new THREE.Vector3();
+
+  const editMeshHandlers = {
+    onPointerDown: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      if (e.button !== 0) return;
+      setIsDrawing(true);
+      pointerEventTmpVec3.copy(e.point);
+      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
+      pointsRef.current = [[pointerEventTmpVec3.x, pointerEventTmpVec3.y]];
+    },
+    onPointerUp: handleFinDrawing,
+    onPointerMove: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      pointerEventTmpVec3.copy(e.point);
+      preMeshRef.current.visible = true;
+      if (!isDrawing) return;
+      const { width } = useTools.getState();
+      baseConcaveRef.current.worldToLocal(pointerEventTmpVec3);
+      if (pointsRef.current.length) {
+        const lastPoint = pointsRef.current[pointsRef.current.length - 1];
+        const dist = Math.sqrt(Math.pow(pointerEventTmpVec3.x - lastPoint[0], 2) + Math.pow(pointerEventTmpVec3.y - lastPoint[1], 2));
+        if (dist < 0.05) return;
+      }
+      pointsRef.current.push([pointerEventTmpVec3.x, pointerEventTmpVec3.y]);
+      getMat(preMeshRef.current as MeshState).color.copy(baseMat.color);
+      updateGeometryPre(preMeshRef.current.geometry, pointsRef.current, width);
+    },
+    onPointerLeave: handleFinDrawing,
+  };
+
+  return { editMeshHandlers, editGroupHandlers: {} };
+}
+
+type ActionState = PenAction | BucketAction | EraserAction;
 
 export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
   const editMeshRef = useRef<THREE.Mesh>(null!);
@@ -249,12 +320,13 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
 
   const { working, setWorking } = useTasks(useShallow(s => ({ ...s })));
   const [action, setAction] = useState<ActionState | null>(null);
-  const ToolProps: ToolProps = { setAction, editMeshRef, editGroupRef, preMeshRef, baseConcaveRef };
+  const toolProps: ToolProps = { setAction, baseMat, editMeshRef, editGroupRef, preMeshRef, baseConcaveRef };
   const EMPTY = { editMeshHandlers: {}, editGroupHandlers: {} };
   const handler: Record<Partial<ToolType>, ToolHandlerReturn> = {
     preview: EMPTY,
-    pen: usePen(ToolProps),
-    bucket: useBucket(ToolProps),
+    pen: usePen(toolProps),
+    bucket: useBucket(toolProps),
+    eraser: useEraser(toolProps),
   };
 
   const { pushHistory } = useHistory.getState();
@@ -265,14 +337,15 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
 
   const raycasterRef = useRef<THREE.Raycaster>(new THREE.Raycaster());
   const downVecRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0, -1));
+  const originRef = useRef<THREE.Vector3>(new THREE.Vector3());
 
   const inheritColors = (newMeshes: MeshState[], oldMeshes: MeshState[]) => {
     if (oldMeshes.length === 0) return;
 
     for (const target of newMeshes) {
       const targetCenter = tmpCenterVec3Ref.current.copy(getCenter(target));
-      const rayOrigin = targetCenter.clone().setZ(10);
-      raycasterRef.current.set(rayOrigin, downVecRef.current);
+      originRef.current.copy(tmpCenterVec3Ref.current).setZ(10);
+      raycasterRef.current.set(originRef.current, downVecRef.current);
 
       const intersects = raycasterRef.current.intersectObjects(oldMeshes);
 
@@ -349,7 +422,6 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
         group.add(mesh);
 
         setWorking('カラーマッピング中');
-
         const oldConcaves: MeshState[] = [];
         for (const child of group.children) {
           if (isMeshState(child) && child.userData.meshType === MeshType.Concave) {
@@ -366,12 +438,12 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
 
         return {
           undo: () => {
-            editGroupRef.current.remove(mesh);
+            group.remove(mesh);
             group.remove(...newConcaves);
             group.add(...oldConcaves);
           },
           redo: () => {
-            editGroupRef.current.add(mesh);
+            group.add(mesh);
             group.remove(...oldConcaves);
             group.add(...newConcaves);
           },
@@ -398,6 +470,86 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
           },
         };
       }
+      // Eraser Action
+      if (action.type === 'eraser') {
+        const group = editGroupRef.current;
+        const { points, width } = action;
+
+        setWorking('消すオブジェクトを探索中');
+
+        const targets: Set<MeshState> = new Set();
+
+        const len = points.length;
+        for (let i = 0; i < len; i++) {
+          if (i % 3 !== 0) continue;
+          originRef.current.set(points[i][0], 0, 10);
+          raycasterRef.current.set(originRef.current, downVecRef.current);
+
+          const intersects = raycasterRef.current.intersectObjects(group.children, true);
+          for (const hit of intersects) {
+            const obj = hit.object;
+            if (isMeshState(obj) && obj.userData.meshType !== MeshType.Concave) {
+              targets.add(obj);
+            }
+          }
+        }
+
+        if (targets.size === 0) return;
+
+        const geo = new THREE.BufferGeometry();
+        updateGeometryFin(geo, points, width);
+        const eraserMesh = new THREE.Mesh(geo);
+        syncRotation(eraserMesh);
+        eraserMesh.updateMatrixWorld(true);
+
+        const oldConvex: MeshState[] = [];
+        const newConvex: MeshState[] = [];
+
+        setWorking('消しゴム実行中');
+        for (const target of targets) {
+          const result = await applySubtraction(target, eraserMesh);
+          if (result) {
+            const isl = await getSeparateMeshes(result);
+            oldConvex.push(target);
+            newConvex.push(...isl);
+          }
+        }
+
+        group.remove(...oldConvex);
+        group.add(...newConvex);
+
+        setWorking('カラーマッピング中');
+        const oldConcaves: MeshState[] = [];
+        for (const child of group.children) {
+          if (isMeshState(child) && child.userData.meshType === MeshType.Concave) {
+            oldConcaves.push(child);
+          }
+        }
+
+        const newConcaves = await buildConcave();
+
+        inheritColors(newConcaves, oldConcaves);
+        group.remove(...oldConcaves);
+        group.add(...newConcaves);
+
+        geo.dispose();
+        setWorking(null);
+
+        return {
+          undo: () => {
+            group.remove(...newConvex, ...newConcaves);
+            group.add(...oldConvex, ...oldConvex);
+          },
+          redo: () => {
+            group.remove(...oldConvex, ...oldConvex);
+            group.add(...newConvex, ...newConcaves);
+          },
+          dispose: () => {
+            for (const m of newConvex) meshDispose(m);
+            for (const m of newConcaves) meshDispose(m);
+          },
+        };
+      }
       return null;
     };
 
@@ -416,5 +568,3 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
     camControlsEnabled: tool === 'preview',
   };
 }
-
-export type ActionState = PenAction | BucketAction;

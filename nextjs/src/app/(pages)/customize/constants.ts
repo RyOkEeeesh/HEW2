@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { type IconType } from 'react-icons';
+import { Eraser } from 'lucide-react';
 import { FaRegHand } from 'react-icons/fa6';
 import { LuPen, LuPaintBucket } from 'react-icons/lu';
 
@@ -63,7 +64,7 @@ export type LineHelperResult = {
 
 export type Vec2Arr = [number, number];
 
-export type ToolType = 'preview' | 'pen' | 'bucket';
+export type ToolType = 'preview' | 'pen' | 'bucket' | 'eraser';
 export type OptionType = 'width' | 'color' | 'lineHelper';
 
 export type BarPos = 't' | 'r' | 'b' | 'l';
@@ -102,7 +103,12 @@ export const TOOL_MAP: ToolMapType = {
     title: 'ペイント',
     Icon: LuPaintBucket,
   },
-} as const;
+  eraser: {
+    option: ['width'],
+    title: '消しゴム',
+    Icon: Eraser,
+  }
+};
 
 export enum MeshType {
   Concave,
