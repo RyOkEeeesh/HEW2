@@ -1,11 +1,11 @@
 'use client';
 
-import { useRef, useEffect, useMemo, useState } from 'react';
+import { useRef, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { PresentationControls } from '@react-three/drei';
 import { DENT, DIFFERENCE, EXTERNAL_SHAPE, THICKNESS } from './constants';
 import { CamCtrl } from './camCtrl';
-import {  useOther, useTools } from './store';
+import { useOther, useTasks, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
 import { useToolHandlers } from './tools';
@@ -86,24 +86,33 @@ type SceneProps = {
 };
 
 export default function Scene({ material = 'metal' }: SceneProps) {
-  const baseMat = useMemo<THREE.MeshStandardMaterial>(
-    () => new THREE.MeshStandardMaterial({ ...materialOfColor[material] }),
-    [material],
-  );
+  const baseMat = useMemo<THREE.MeshStandardMaterial>(() => new THREE.MeshStandardMaterial({ ...materialOfColor[material] }), [material]);
   const { setColor, setBaseColor } = useTools.getState();
+  const { defCamPos } = useOther(useShallow(s => ({ ...s })));
+  const { setWorking } = useTasks.getState();
+
+  const fogRef = useRef<THREE.Fog>(null!);
 
   useEffect(() => {
     const hex = `#${baseMat.color.getHexString()}`;
     setColor(hex);
     setBaseColor(hex);
+    setWorking(null);
   }, []);
+
+  useEffect(() => {
+    if (!fogRef.current) return;
+    const dir = defCamPos.y
+    fogRef.current.near = dir + 3;
+    fogRef.current.far = dir + 20;
+  }, [defCamPos]);
 
   return (
     <>
       <ambientLight color={0xffffff} intensity={1} />
       <directionalLight position={[0, 5, 0]} intensity={1} />
       <color attach="background" args={['#f0f0f0']} />
-      <fog attach="fog" args={['#f0f0f0', 20, 50]} />
+      <fog ref={fogRef} attach="fog" args={['#f0f0f0']} />
       <Manhole baseMat={baseMat} />
     </>
   );

@@ -105,7 +105,7 @@ export const useTools = create<ToolsState>((set, get) => ({
   tool: 'preview',
   lineChaikin: true,
   lineSmooth: true,
-  width: 10,
+  width: 20,
   baseColor: null!,
   color: getRandomColor(),
   hue: 0,
@@ -176,7 +176,7 @@ type TaskState = {
 }
 
 export const useTasks = create<TaskState>(set => ({
-  working: null,
+  working: 'ロード中',
   setWorking: working => set({ working }),
 }))
 

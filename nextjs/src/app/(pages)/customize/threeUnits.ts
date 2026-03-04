@@ -56,7 +56,7 @@ export function getMat(m: MeshState): THREE.MeshStandardMaterial {
   return Array.isArray(m.material) ? m.material[0] : m.material;
 }
 
-export function meshAttrDispose(mesh: MeshState): void {
+export function meshDispose(mesh: MeshState): void {
   mesh.geometry.dispose();
   getMat(mesh).dispose();
 }

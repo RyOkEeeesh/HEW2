@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useRef, useEffect } from 'react';
 import type { CSGMsg, CSGResult, CSGType, IslMsg, IslResult, LineHelperResult, SmoothRange, Vec2Arr } from './constants';
 
-const CORES = 1;
+const CORES = 8;
 // const CORES = navigator.hardwareConcurrency || 4;
 
 export function Vec2ToArray32(points: Vec2Arr[]): Float32Array {
@@ -45,7 +45,6 @@ export default function useWebWorker() {
     chaikinWorkerRef.current = chaikin;
 
     return () => {
-      // mani.terminate();
       csg.terminate();
       isl.terminate();
       smooth.forEach(w => w.terminate());
