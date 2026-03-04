@@ -260,9 +260,10 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
   const preMeshRef = useRef<THREE.Mesh>(null!);
   const baseConcaveRef = useRef<MeshState>(null!);
 
+  const { setWorking } = useTasks.getState();
   const [action, setAction] = useState<ActionState | null>(null);
-  const EMPTY = { editMeshHandlers: {}, editGroupHandlers: {} };
   const ToolProps: ToolProps = { setAction, editMeshRef, editGroupRef, preMeshRef, baseConcaveRef };
+  const EMPTY = { editMeshHandlers: {}, editGroupHandlers: {} };
   const handler: Record<Partial<ToolType>, ToolHandlerReturn> = {
     preview: EMPTY,
     pen: usePen(ToolProps),
@@ -271,8 +272,9 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
 
   const { pushHistory } = useHistory.getState();
   const { tool } = useTools(useShallow(s => ({ ...s })));
+  const { applySubtraction, getSeparateMeshes } = useToolOps();
 
-  const convexListRef = useRef<ConvexType[]>([]);
+  // const convexListRef = useRef<ConvexType[]>([]);
   const colorMapRef = useRef<ColorMap[]>([]);
 
   const tmpCenterVec2Ref = useRef<THREE.Vector2>(new THREE.Vector2());
@@ -289,20 +291,24 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
 
   const setColorMap = (map?: ColorMap[]) => {
     if (!editGroupRef.current) return;
-    colorMapRef.current = map
-      ? map
-      : editGroupRef.current.children.reduce<ColorMap[]>((acc, cur) => {
-          if (isMeshState(cur) && cur.userData.meshType === MeshType.Concave) {
-            tmpCenterVec3Ref.current.copy(getCenter(cur));
-            const { x, y } = editMeshRef.current.worldToLocal(tmpCenterVec3Ref.current);
-
-            acc.push({
-              center: [x, y],
-              color: getMat(cur).color.clone(),
-            });
-          }
-          return acc;
-        }, []);
+    if (map) {
+      colorMapRef.current = map;
+      return;
+    }
+    colorMapRef.current = [];
+    const children = editGroupRef.current.children;
+    const len = children.length;
+    for (let i = 0, l = len; i < l; i++) {
+      const cur = children[i];
+      if (isMeshState(cur) && cur.userData.meshType === MeshType.Concave) {
+        tmpCenterVec3Ref.current.copy(getCenter(cur));
+        const { x, y } = editMeshRef.current.worldToLocal(tmpCenterVec3Ref.current);
+        colorMapRef.current.push({
+          center: [x, y],
+          color: getMat(cur).color.clone(),
+        });
+      }
+    }
   };
 
   const RePaintConcave = () => {
@@ -316,12 +322,17 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
 
       const targetLocalPos = tmpCenterVec2Ref.current.set(tmpCenterVec3Ref.current.x, tmpCenterVec3Ref.current.y);
 
-      return colorMapRef.current.reduce((prev, curr) => {
+      const len = colorMapRef.current.length;
+      let prev = colorMapRef.current[0];
+
+      for (let i = 1; i < len; i++) {
+        const curr = colorMapRef.current[i];
         const distPrev = targetLocalPos.distanceToSquared(arrToVec2(prev.center));
         const distCurr = targetLocalPos.distanceToSquared(arrToVec2(curr.center));
+        prev = distCurr < distPrev ? curr : prev;
+      }
 
-        return distCurr < distPrev ? curr : prev;
-      }).color;
+      return prev.color;
     };
 
     const setColor = (mesh: THREE.Object3D) => {
@@ -331,18 +342,51 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
       getMat(mesh).color.copy(color);
     };
 
-    editGroupRef.current.children.forEach(setColor);
+    const len = editGroupRef.current.children.length;
+
+    for (let i = 0; i < len; i++) setColor(editGroupRef.current.children[i]);
+
     setColorMap();
   };
 
   const reBuild = async () => {
-    const temConcave = editGroupRef.current.children.reduce<THREE.Mesh>((acc, cur) => {
-      if (isMeshState(cur) && cur.userData.meshType !== MeshType.Concave) {
+    if (!editGroupRef.current || !baseConcaveRef.current) return;
+    const children = editGroupRef.current.children;
+    try {
+      const len = children.length;
+      let concave = baseConcaveRef.current;
+      let isConcaveChange = false;
 
+      for (let i = 0; i < len; i++) {
+        const mesh = children[i];
+        if (isMeshState(mesh) && mesh.userData.meshType !== MeshType.Concave) {
+          const result = await applySubtraction(concave, mesh);
+          if (result) {
+            concave = result;
+            isConcaveChange = true;
+          }
+        }
       }
-      return acc;
-    }, baseConcaveRef.current);
-  }
+
+      if (!isConcaveChange) {
+        setWorking(null);
+        return;
+      }
+
+      setWorking('破片を分離中...');
+      const separatedMeshes = await getSeparateMeshes(concave);
+
+      if (separatedMeshes && separatedMeshes.length > 0) {
+        children.filter(child => isMeshState(child) && child.userData.meshType === MeshType.Concave).forEach(m => editGroupRef.current.remove(m));
+        for (const mesh of separatedMeshes) editGroupRef.current.add(mesh);
+        RePaintConcave();
+      }
+    } catch (error) {
+      console.error('Rebuild failed:', error);
+    } finally {
+      setWorking(null);
+    }
+  };
 
   useEffect(() => {
     if (!editMeshRef.current || !editGroupRef.current) return;
@@ -358,44 +402,53 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
   useEffect(() => {
     if (!action) return;
 
-    const command = ((): History | null => {
-      if (action.type === 'pen') {
-        console.log(action);
-        const geo = new THREE.BufferGeometry();
-        updateGeometryFin(geo, action.points, action.width);
-        const mesh = createMesh(geo, getConvexMat(), MeshType.Stroke, action.id);
-        suncRotation(mesh);
-        editGroupRef.current.add(mesh);
-      }
-      if (action.type === 'bucket') {
-        const { id, newClr, oldClr } = action;
-        const mesh = editGroupRef.current.children.filter(isMeshState).find(m => m.userData.id === id && m.userData.meshType === MeshType.Concave);
-        if (!mesh) return null;
+    const processAction = async () => {
+      const command = await (async (): Promise<History | null> => {
+        if (action.type === 'pen') {
+          const geo = new THREE.BufferGeometry();
+          updateGeometryFin(geo, action.points, action.width);
+          const mesh = createMesh(geo, getConvexMat(), MeshType.Stroke, action.id);
+          suncRotation(mesh);
+          editGroupRef.current.add(mesh);
+          await reBuild();
+          return {
+            undo: async () => {
+              editGroupRef.current.remove(mesh);
+              await reBuild();
+            },
+            redo: async () => {
+              editGroupRef.current.add(mesh);
+              await reBuild();
+            },
+          };
+        }
+        if (action.type === 'bucket') {
+          const { id, newClr, oldClr } = action;
+          const mesh = editGroupRef.current.children.filter(isMeshState).find(m => m.userData.id === id && m.userData.meshType === MeshType.Concave);
+          if (!mesh) return null;
 
-        getMat(mesh).color.copy(newClr);
-        setColorMap();
+          getMat(mesh).color.copy(newClr);
+          setColorMap();
 
-        return {
-          undo: () => {
-            getMat(mesh).color.copy(oldClr);
-            setColorMap();
-          },
-          redo: () => {
-            getMat(mesh).color.copy(newClr);
-            setColorMap();
-          },
-        };
-      }
-      return null;
-    })();
+          return {
+            undo: () => {
+              getMat(mesh).color.copy(oldClr);
+              setColorMap();
+            },
+            redo: () => {
+              getMat(mesh).color.copy(newClr);
+              setColorMap();
+            },
+          };
+        }
+        return null;
+      })();
 
-    if (!command) {
+      if (command) pushHistory(command);
       setAction(null);
-      return;
-    }
+    };
 
-    pushHistory(command);
-    setAction(null);
+    processAction();
   }, [action]);
 
   return {

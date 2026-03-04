@@ -3,13 +3,12 @@
 import { useRef, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { PresentationControls } from '@react-three/drei';
-import { DENT, DIFFERENCE, EXTERNAL_SHAPE, MeshType, THICKNESS, Vec2Arr } from './constants';
+import { DENT, DIFFERENCE, EXTERNAL_SHAPE, THICKNESS } from './constants';
 import { CamCtrl } from './camCtrl';
-import { History, useHistory, useOther, useTools } from './store';
+import {  useOther, useTools } from './store';
 import { useShallow } from 'zustand/react/shallow';
 import useExporter from './export';
-import { type ActionState, useToolHandlers } from './tools';
-import { createMesh, getCenter, getMat, isMeshState, arrToVec2, MeshState } from './threeUnits';
+import { useToolHandlers } from './tools';
 
 type Material = 'metal' | 'plastic';
 
@@ -26,8 +25,6 @@ const lathePoints = [
   new THREE.Vector2(EXTERNAL_SHAPE - DIFFERENCE, THICKNESS - DENT - 0.1),
   new THREE.Vector2(0, THICKNESS - DENT - 0.1),
 ];
-
-
 
 function Manhole({ baseMat }: { baseMat: THREE.MeshStandardMaterial }) {
   const exportGroupRef = useRef<THREE.Group>(null!);

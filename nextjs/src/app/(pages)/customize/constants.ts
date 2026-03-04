@@ -3,31 +3,6 @@ import { type IconType } from 'react-icons';
 import { FaRegHand } from 'react-icons/fa6';
 import { LuPen, LuPaintBucket } from 'react-icons/lu';
 
-export type ManifoldType = 'union' | 'sub' | 'intersect';
-
-export type ManifoldMsg = {
-  type: ManifoldType;
-  obj: {
-    positionA: THREE.TypedArray;
-    normalA: THREE.TypedArray;
-    indexA?: THREE.TypedArray;
-    positionB: THREE.TypedArray;
-    normalB: THREE.TypedArray;
-    indexB?: THREE.TypedArray;
-  };
-};
-
-export type ManifoldAtrr = {
-  position: Float32Array;
-  index: Uint32Array;
-};
-
-export type ManifoldReslt = {
-  success: boolean;
-  result?: ManifoldAtrr[];
-  error?: string;
-};
-
 export type CSGType = 'union' | 'sub' | 'intersect';
 
 export type CSGMsg = {
