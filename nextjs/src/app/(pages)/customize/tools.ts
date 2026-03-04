@@ -303,7 +303,6 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
           }
           return acc;
         }, []);
-    console.log(colorMapRef.current);
   };
 
   const RePaintConcave = () => {
@@ -335,6 +334,15 @@ export function useToolHandlers(baseMat: THREE.MeshStandardMaterial) {
     editGroupRef.current.children.forEach(setColor);
     setColorMap();
   };
+
+  const reBuild = async () => {
+    const temConcave = editGroupRef.current.children.reduce<THREE.Mesh>((acc, cur) => {
+      if (isMeshState(cur) && cur.userData.meshType !== MeshType.Concave) {
+
+      }
+      return acc;
+    }, baseConcaveRef.current);
+  }
 
   useEffect(() => {
     if (!editMeshRef.current || !editGroupRef.current) return;
